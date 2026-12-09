@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { HashRouter, Link, Route, Routes } from 'react-router-dom';
 import { ToastContainer } from './components/common/ToastContainer';
 import { AppDataProvider } from './contexts/AppDataContext';
 import { AdminLayout } from './layouts/AdminLayout';
@@ -49,7 +49,7 @@ const NotFoundPage: React.FC = () => (
 export const App: React.FC = () => {
   return (
     <AppDataProvider>
-      <BrowserRouter>
+      <HashRouter>
         <Routes>
           {/* Public Pages */}
           <Route element={<PublicLayout />}>
@@ -88,7 +88,7 @@ export const App: React.FC = () => {
             <Route path="settings" element={<AdminSettingsPage />} />
           </Route>
         </Routes>
-      </BrowserRouter>
+      </HashRouter>
       <ToastContainer />
     </AppDataProvider>
   );
