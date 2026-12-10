@@ -81,10 +81,10 @@ export const CoursesPage: React.FC = () => {
           <span className="inline-flex items-center gap-2 rounded-full border border-[#3B8BFF]/30 bg-[#3B8BFF]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#8BC2FF]">
             Skill Development &amp; Training
           </span>
-          <h1 className="mt-2 font-display text-3xl font-extrabold sm:text-5xl">
+          <h1 className="mt-5 font-display text-3xl font-extrabold leading-tight sm:text-5xl">
             Courses &amp; Training Tracks
           </h1>
-          <p className="mt-4 max-w-3xl text-base text-neutral-300">
+          <p className="mt-4 max-w-3xl text-base leading-relaxed text-slate-300">
             Browse JJUTEXA&apos;s currently open cohorts and upcoming digital skill tracks. Explore
             full syllabi, review prerequisites, and register directly below.
           </p>
