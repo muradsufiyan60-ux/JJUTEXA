@@ -78,13 +78,13 @@
 }
 .reveal-left {
   opacity: 0;
-  transform: translateX(-56px);
+  transform: translateX(-64px);
   transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
 .reveal-right {
   opacity: 0;
-  transform: translateX(56px);
+  transform: translateX(64px);
   transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
