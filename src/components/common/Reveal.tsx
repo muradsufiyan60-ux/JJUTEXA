@@ -9,6 +9,8 @@ interface RevealProps {
   delay?: number; // ms
   threshold?: number;
   once?: boolean;
+  /** Custom horizontal travel distance for side-entry variants. Defaults to 72px. */
+  distance?: string;
 }
 
 const variantClass: Record<RevealVariant, string> = {
@@ -26,6 +28,7 @@ export const Reveal: React.FC<RevealProps> = ({
   delay = 0,
   threshold = 0.15,
   once = true,
+  distance,
 }) => {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
@@ -37,6 +40,11 @@ export const Reveal: React.FC<RevealProps> = ({
     // Respect reduced motion
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
+      setVisible(true);
+      return;
+    }
+
+    if (typeof IntersectionObserver === 'undefined') {
       setVisible(true);
       return;
     }
@@ -55,19 +63,30 @@ export const Reveal: React.FC<RevealProps> = ({
       { threshold, rootMargin: '0px 0px -6% 0px' }
     );
 
+    // If the page is restored at a lower scroll position, content above the
+    // viewport would otherwise stay hidden because it can never intersect.
+    if (node.getBoundingClientRect().bottom <= 0) {
+      setVisible(true);
+      return;
+    }
+
     observer.observe(node);
     return () => observer.disconnect();
   }, [once, threshold]);
 
-  const style: React.CSSProperties = delay ? { transitionDelay: `${delay}ms` } : {};
+  const style = {
+    ...(delay ? { transitionDelay: `${delay}ms` } : {}),
+    ...(distance ? ({ '--reveal-distance': distance } as React.CSSProperties) : {}),
+  } as React.CSSProperties;
 
   return (
-    <div
-      ref={ref}
-      className={`${variantClass[variant]} ${visible ? 'is-visible' : ''} ${className}`.trim()}
-      style={style}
-    >
-      {children}
+    <div ref={ref} className={className || undefined}>
+      <div
+        className={`${variantClass[variant]} ${visible ? 'is-visible' : ''} h-full`}
+        style={style}
+      >
+        {children}
+      </div>
     </div>
   );
 };

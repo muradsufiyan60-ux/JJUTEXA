@@ -115,7 +115,14 @@ export const LeadershipPage: React.FC = () => {
           {/* Cards with alternating side-entry animation */}
           <div className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
             {filtered.map((member, index) => (
-              <Reveal key={member.id} variant="right" delay={index * 120} className="h-full">
+              <Reveal
+                key={`${groupFilter}-${member.id}`}
+                variant="right"
+                distance="100vw"
+                delay={(index % 4) * 100}
+                threshold={0.1}
+                className="h-full"
+              >
                 <LeadershipCard member={member} onSelect={(m) => setSelected(m)} />
               </Reveal>
             ))}

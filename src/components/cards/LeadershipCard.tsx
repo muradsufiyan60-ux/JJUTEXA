@@ -35,14 +35,10 @@ export const LeadershipCard: React.FC<LeadershipCardProps> = ({ member, onSelect
             className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#102B52] via-[#0D2342] to-[#173A66] px-6 text-center">
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#102B52] via-[#0D2342] to-[#173A66] px-6 text-center">
             <div className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#3B8BFF]/40 bg-[#3B8BFF]/10 font-display text-3xl font-extrabold text-[#6FB0FF] shadow-inner">
               {getInitials(member.fullName)}
             </div>
-            <p className="mt-5 font-display text-base font-bold text-white/90">{member.fullName}</p>
-            <p className="mt-1 text-xs font-medium uppercase tracking-wider text-[#6FB0FF]/80">
-              Photo coming soon
-            </p>
           </div>
         )}
 

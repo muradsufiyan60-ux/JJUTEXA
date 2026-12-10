@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Award,
   BookOpen,
+  Briefcase,
   Calendar,
   CheckCircle2,
   Code2,
@@ -12,12 +13,10 @@ import {
   Cpu,
   Globe2,
   Lightbulb,
-  Rocket,
   Sparkles,
   Target,
   Trophy,
   UserPlus,
-  Users,
 } from 'lucide-react';
 import { CourseCard } from '../../components/cards/CourseCard';
 import { EventCard } from '../../components/cards/EventCard';
@@ -108,12 +107,10 @@ export const HomePage: React.FC = () => {
     .filter((e) => e.eventStatus === 'Published' && e.timelineStatus !== 'Completed')
     .slice(0, 3);
   const visibleLeaders = leadership.filter((l) => l.isPublished !== false);
-  const previewLeaders = visibleLeaders
-    .filter((l) => l.group === 'Executive Committee')
-    .slice(0, 4);
+  const executiveLeaders = visibleLeaders.filter((l) => l.group === 'Executive Committee');
   const approvedMembersCount = applications.filter((a) => a.status === 'Approved').length;
 
-  const objectiveIcons = [Code2, Lightbulb, Rocket, Globe2];
+  const objectiveIcons = [Code2, Lightbulb, Briefcase, Globe2];
 
   return (
     <div className="overflow-x-hidden">
@@ -414,8 +411,14 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* OBJECTIVES */}
-      <section className="bg-[#F6F8FB] py-20 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden bg-[#F6F8FB] py-20 sm:py-24">
+        {/* Subtle brand accents kept inside the section to avoid horizontal overflow */}
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="absolute -right-24 top-16 h-64 w-64 rounded-full bg-[#3B8BFF]/5 blur-3xl" />
+          <div className="absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-[#D4A853]/5 blur-3xl" />
+        </div>
+
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading
               eyebrow="Our Objectives"
@@ -425,23 +428,39 @@ export const HomePage: React.FC = () => {
             />
           </Reveal>
 
-          <div className="mt-14 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-12 grid gap-5 sm:mt-14 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">
             {PROPOSAL_OBJECTIVES.slice(0, 4).map((obj, idx) => {
               const Icon = objectiveIcons[idx] ?? Code2;
               return (
-                <Reveal key={obj.title} delay={idx * 100}>
-                  <div className="group relative h-full overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-7 shadow-card transition-all duration-300 hover:-translate-y-1.5 hover:border-[#3B8BFF]/25 hover:shadow-card-hover">
-                    <div className="absolute -right-6 -top-6 font-display text-7xl font-extrabold text-slate-100 transition-colors duration-300 group-hover:text-[#EEF5FF]">
-                      0{idx + 1}
-                    </div>
-                    <div className="relative">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#EEF5FF] text-[#3B8BFF] ring-1 ring-[#3B8BFF]/10 transition-all duration-300 group-hover:bg-[#3B8BFF] group-hover:text-white group-hover:shadow-lg group-hover:shadow-[#3B8BFF]/25">
-                        <Icon className="h-5 w-5" />
+                <Reveal key={obj.title} variant="right" delay={idx * 120} className="h-full">
+                  <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-6 shadow-card transition-all duration-300 hover:-translate-y-1.5 hover:border-[#3B8BFF]/30 hover:shadow-card-hover sm:p-7">
+                    <span
+                      aria-hidden
+                      className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-[#3B8BFF] to-[#6FB0FF] transition-transform duration-500 group-hover:scale-x-100"
+                    />
+
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EEF5FF] text-[#3B8BFF] ring-1 ring-[#3B8BFF]/10 transition-all duration-300 group-hover:bg-[#3B8BFF] group-hover:text-white group-hover:shadow-lg group-hover:shadow-[#3B8BFF]/25">
+                        <Icon className="h-5 w-5" aria-hidden />
                       </div>
-                      <h3 className="mt-5 font-display text-xl font-bold text-[#0B1F3B]">{obj.title}</h3>
-                      <p className="mt-3 text-sm leading-relaxed text-[#5B6B7F]">{obj.description}</p>
+                      <span
+                        aria-hidden
+                        className="font-display text-sm font-extrabold tracking-[0.18em] text-[#D4A853] transition-colors duration-300 group-hover:text-[#3B8BFF]"
+                      >
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
                     </div>
-                  </div>
+
+                    <h3 className="mt-6 font-display text-lg font-bold leading-snug text-[#0B1F3B]">{obj.title}</h3>
+                    <p className="mt-3 flex-1 text-sm leading-relaxed text-[#5B6B7F]">{obj.description}</p>
+
+                    <div aria-hidden className="mt-6 flex items-center gap-2">
+                      <span className="h-px w-6 bg-[#3B8BFF]/40 transition-all duration-300 group-hover:w-10 group-hover:bg-[#3B8BFF]" />
+                      <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 transition-colors duration-300 group-hover:text-[#3B8BFF]">
+                        Objective
+                      </span>
+                    </div>
+                  </article>
                 </Reveal>
               );
             })}
@@ -565,34 +584,31 @@ export const HomePage: React.FC = () => {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_10%_20%,rgba(59,139,255,0.16),transparent_60%)]" />
         <div className="bg-tech-grid absolute inset-0 opacity-20" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Reveal variant="right">
-            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-              <SectionHeading
-                eyebrow="Student Leadership"
-                title="Meet the team guiding JJUTEXA forward"
-                description="Dedicated student leaders coordinating programs, projects, and partnerships with transparency and purpose."
-                light
-              />
-              <Link
-                to="/leadership"
-                className="group inline-flex items-center gap-2 self-start rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-bold text-white backdrop-blur-sm transition-all hover:bg-white/10 shrink-0"
-              >
-                <Users className="h-4 w-4 text-[#6FB0FF]" />
-                Full leadership directory
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
+          <Reveal variant="right" distance="100vw" threshold={0.2}>
+            <SectionHeading
+              eyebrow="Student Leadership"
+              title="Meet the team guiding JJUTEXA forward"
+              description="Dedicated student leaders coordinating programs, projects, and partnerships with transparency and purpose."
+              light
+            />
           </Reveal>
 
           <div className="mt-14 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-            {previewLeaders.map((leader, idx) => (
-              <Reveal key={leader.id} variant="right" delay={idx * 140}>
+            {executiveLeaders.map((leader, idx) => (
+              <Reveal
+                key={leader.id}
+                variant="right"
+                distance="100vw"
+                delay={120 + (idx % 4) * 120}
+                threshold={0.08}
+                className="h-full"
+              >
                 <LeadershipCard member={leader} />
               </Reveal>
             ))}
           </div>
 
-          <Reveal delay={200}>
+          <Reveal variant="right" distance="100vw" delay={220}>
             <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-slate-400">
               JJUTEXA leadership is student-driven and accountable. View full profiles, duties, and team structure on the leadership page.
             </p>
