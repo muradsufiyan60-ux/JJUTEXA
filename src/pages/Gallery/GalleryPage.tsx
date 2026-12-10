@@ -28,14 +28,14 @@ const VideoPreview: React.FC<{ item: GalleryItem }> = ({ item }) => {
 
   if (isExternalLink) {
     return (
-      <div className="flex flex-col items-center justify-center gap-3 bg-[#111111] p-10 text-center text-white">
-        <Play className="h-12 w-12 text-[#F06427]" />
+      <div className="flex flex-col items-center justify-center gap-3 bg-[#0B1F3B] p-10 text-center text-white">
+        <Play className="h-12 w-12 text-[#3B8BFF]" />
         <p className="text-sm text-neutral-300">External video link attached:</p>
         <a
           href={resolved}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-lg bg-[#F06427] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#D9541C]"
+          className="rounded-lg bg-[#3B8BFF] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#2F74DB]"
         >
           Open Video in New Tab
         </a>
@@ -84,10 +84,12 @@ export const GalleryPage: React.FC = () => {
   }, [activeIndex, filtered.length]);
 
   return (
-    <div className="bg-white">
-      <section className="bg-[#111111] py-14 text-white sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#F06427]">
+    <div className="bg-white overflow-x-hidden">
+      <section className="relative overflow-hidden bg-[#08172C] py-16 text-white sm:py-20">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_75%_20%,rgba(59,139,255,0.26),transparent_60%)]" />
+        <div className="bg-tech-grid absolute inset-0 opacity-30" />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#3B8BFF]/30 bg-[#3B8BFF]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#8BC2FF]">
             Media Archive
           </span>
           <h1 className="mt-2 font-display text-3xl font-extrabold sm:text-5xl">
@@ -111,8 +113,8 @@ export const GalleryPage: React.FC = () => {
                   onClick={() => setCategory(cat)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                     category === cat
-                      ? 'bg-[#F06427] text-white'
-                      : 'bg-[#F5F5F5] text-[#111111] hover:bg-neutral-200'
+                      ? 'bg-[#3B8BFF] text-white'
+                      : 'bg-[#F6F8FB] text-[#0B1F3B] hover:bg-neutral-200'
                   }`}
                 >
                   {cat}
@@ -132,8 +134,8 @@ export const GalleryPage: React.FC = () => {
                   onClick={() => setMediaFilter(tab.value)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                     mediaFilter === tab.value
-                      ? 'bg-[#111111] text-white'
-                      : 'bg-[#F5F5F5] text-[#6B7280] hover:text-[#111111]'
+                      ? 'bg-[#0B1F3B] text-white'
+                      : 'bg-[#F6F8FB] text-[#5B6B7F] hover:text-[#0B1F3B]'
                   }`}
                 >
                   {tab.label}
@@ -154,9 +156,9 @@ export const GalleryPage: React.FC = () => {
                 <article
                   key={item.id}
                   onClick={() => setActiveIndex(idx)}
-                  className="group cursor-pointer overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-card transition hover:-translate-y-0.5 hover:border-[#F06427]/50 hover:shadow-card-hover"
+                  className="group cursor-pointer overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-card transition hover:-translate-y-0.5 hover:border-[#3B8BFF]/50 hover:shadow-card-hover"
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden bg-[#111111]">
+                  <div className="relative aspect-[4/3] overflow-hidden bg-[#0B1F3B]">
                     {item.mediaType === 'image' ? (
                       <MediaImage
                         src={item.mediaUrl}
@@ -165,7 +167,7 @@ export const GalleryPage: React.FC = () => {
                       />
                     ) : (
                       <div className="flex h-full w-full flex-col items-center justify-center bg-[#181818] text-white">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F06427]">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#3B8BFF]">
                           <Play className="h-6 w-6 fill-white" />
                         </div>
                         <span className="mt-2 text-xs font-semibold text-neutral-300">
@@ -174,7 +176,7 @@ export const GalleryPage: React.FC = () => {
                       </div>
                     )}
                     <div className="absolute left-3 top-3 flex gap-1.5">
-                      <span className="rounded-full bg-[#111111]/85 px-2.5 py-0.5 text-xs font-semibold text-white">
+                      <span className="rounded-full bg-[#0B1F3B]/85 px-2.5 py-0.5 text-xs font-semibold text-white">
                         {item.category}
                       </span>
                     </div>
@@ -183,13 +185,13 @@ export const GalleryPage: React.FC = () => {
                     </div>
                   </div>
                   <div className="p-4">
-                    <p className="text-xs font-medium text-[#F06427]">
+                    <p className="text-xs font-medium text-[#3B8BFF]">
                       {formatDisplayDate(item.date)}
                     </p>
-                    <h2 className="mt-1 text-base font-bold text-[#111111] line-clamp-1">
+                    <h2 className="mt-1 text-base font-bold text-[#0B1F3B] line-clamp-1">
                       {item.title}
                     </h2>
-                    <p className="mt-1 text-xs text-[#6B7280] line-clamp-2">{item.description}</p>
+                    <p className="mt-1 text-xs text-[#5B6B7F] line-clamp-2">{item.description}</p>
                   </div>
                 </article>
               ))}
@@ -212,7 +214,7 @@ export const GalleryPage: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <div>
-              <span className="rounded-full bg-[#F06427] px-2.5 py-0.5 text-xs font-bold text-white">
+              <span className="rounded-full bg-[#3B8BFF] px-2.5 py-0.5 text-xs font-bold text-white">
                 {activeItem.category}
               </span>
               <span className="ml-3 text-xs text-neutral-400">
@@ -241,7 +243,7 @@ export const GalleryPage: React.FC = () => {
                     prev === null ? null : (prev - 1 + filtered.length) % filtered.length
                   )
                 }
-                className="absolute left-2 z-10 rounded-full bg-black/70 p-2.5 text-white hover:bg-[#F06427]"
+                className="absolute left-2 z-10 rounded-full bg-black/70 p-2.5 text-white hover:bg-[#3B8BFF]"
                 aria-label="Previous item"
               >
                 <ChevronLeft className="h-6 w-6" />
@@ -266,7 +268,7 @@ export const GalleryPage: React.FC = () => {
                 onClick={() =>
                   setActiveIndex((prev) => (prev === null ? null : (prev + 1) % filtered.length))
                 }
-                className="absolute right-2 z-10 rounded-full bg-black/70 p-2.5 text-white hover:bg-[#F06427]"
+                className="absolute right-2 z-10 rounded-full bg-black/70 p-2.5 text-white hover:bg-[#3B8BFF]"
                 aria-label="Next item"
               >
                 <ChevronRight className="h-6 w-6" />

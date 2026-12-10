@@ -58,16 +58,16 @@ export const AdminOverviewPage: React.FC = () => {
   const hiddenLeaders = leadership.length - publishedLeaders;
 
   const stats = [
-    { label: 'Total Applications', value: totalApplications, icon: Users, accent: 'bg-[#111111] text-white' },
+    { label: 'Total Applications', value: totalApplications, icon: Users, accent: 'bg-[#0B1F3B] text-white' },
     { label: 'Approved Members', value: approvedMembers, icon: CheckCircle2, accent: 'bg-emerald-50 text-emerald-700' },
-    { label: 'Pending Applications', value: pendingApplications, icon: Clock, accent: 'bg-[#FFF3ED] text-[#F06427]' },
+    { label: 'Pending Applications', value: pendingApplications, icon: Clock, accent: 'bg-[#EEF5FF] text-[#3B8BFF]' },
     { label: 'Rejected Applications', value: rejectedApplications, icon: XCircle, accent: 'bg-red-50 text-red-700' },
-    { label: 'Total Courses', value: totalCourses, icon: BookOpen, accent: 'bg-neutral-100 text-[#111111]' },
-    { label: 'Active Courses', value: activeCourses, icon: BookOpen, accent: 'bg-[#FFF3ED] text-[#F06427]' },
-    { label: 'Upcoming Courses', value: upcomingCourses, icon: Calendar, accent: 'bg-neutral-100 text-[#111111]' },
-    { label: 'Course Enrollments', value: courseEnrollments, icon: GraduationCap, accent: 'bg-[#111111] text-[#F06427]' },
-    { label: 'Upcoming Events', value: upcomingEvents, icon: Calendar, accent: 'bg-[#FFF3ED] text-[#F06427]' },
-    { label: 'Published News', value: publishedNews, icon: Newspaper, accent: 'bg-neutral-100 text-[#111111]' },
+    { label: 'Total Courses', value: totalCourses, icon: BookOpen, accent: 'bg-neutral-100 text-[#0B1F3B]' },
+    { label: 'Active Courses', value: activeCourses, icon: BookOpen, accent: 'bg-[#EEF5FF] text-[#3B8BFF]' },
+    { label: 'Upcoming Courses', value: upcomingCourses, icon: Calendar, accent: 'bg-neutral-100 text-[#0B1F3B]' },
+    { label: 'Course Enrollments', value: courseEnrollments, icon: GraduationCap, accent: 'bg-[#0B1F3B] text-[#3B8BFF]' },
+    { label: 'Upcoming Events', value: upcomingEvents, icon: Calendar, accent: 'bg-[#EEF5FF] text-[#3B8BFF]' },
+    { label: 'Published News', value: publishedNews, icon: Newspaper, accent: 'bg-neutral-100 text-[#0B1F3B]' },
   ];
 
   const recentApplications = [...applications]
@@ -80,16 +80,16 @@ export const AdminOverviewPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-[#111111]">
+          <h1 className="font-display text-2xl font-extrabold text-[#0B1F3B]">
             Dashboard Overview
           </h1>
-          <p className="text-sm text-[#6B7280]">
+          <p className="text-sm text-[#5B6B7F]">
             Real-time metrics computed directly from your browser&apos;s localStorage records.
           </p>
         </div>
         <Link
           to="/admin/applications"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#F06427] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#D9541C]"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#3B8BFF] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#2F74DB]"
         >
           Review Pending Applications ({pendingApplications})
           <ArrowRight className="h-3.5 w-3.5" />
@@ -108,12 +108,12 @@ export const AdminOverviewPage: React.FC = () => {
               className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#6B7280]">{stat.label}</span>
+                <span className="text-xs font-semibold text-[#5B6B7F]">{stat.label}</span>
                 <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${stat.accent}`}>
                   <Icon className="h-4 w-4" />
                 </div>
               </div>
-              <p className="mt-2 font-display text-2xl font-extrabold text-[#111111]">
+              <p className="mt-2 font-display text-2xl font-extrabold text-[#0B1F3B]">
                 {stat.value}
               </p>
             </div>
@@ -125,10 +125,10 @@ export const AdminOverviewPage: React.FC = () => {
       <AdminCharts applications={applications} />
 
       {/* Internal Admin System & Architecture Details */}
-      <div className="rounded-2xl border border-neutral-200 bg-[#111111] p-6 text-white shadow-sm">
+      <div className="rounded-2xl border border-neutral-200 bg-[#0B1F3B] p-6 text-white shadow-sm">
         <div className="flex flex-col justify-between gap-4 border-b border-neutral-800 pb-4 sm:flex-row sm:items-center">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F06427]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#3B8BFF]">
               <Database className="h-3.5 w-3.5" />
               Admin System &amp; Storage Details (Private to Dashboard)
             </span>
@@ -138,7 +138,7 @@ export const AdminOverviewPage: React.FC = () => {
           </div>
           <Link
             to="/admin/settings"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:border-[#F06427] hover:text-[#F06427]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:border-[#3B8BFF] hover:text-[#3B8BFF]"
           >
             <Settings className="h-3.5 w-3.5" />
             Manage Settings &amp; Reset
@@ -148,13 +148,13 @@ export const AdminOverviewPage: React.FC = () => {
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           <div className="rounded-xl border border-neutral-800 bg-white/5 p-4 text-xs leading-relaxed text-neutral-300">
             <p className="mb-1.5 flex items-center gap-1.5 font-bold text-white">
-              <HardDrive className="h-4 w-4 text-[#F06427]" />
+              <HardDrive className="h-4 w-4 text-[#3B8BFF]" />
               Browser Storage Engine
             </p>
             <p>
-              All structured records persist locally in <code className="text-[#F06427]">localStorage</code>{' '}
+              All structured records persist locally in <code className="text-[#3B8BFF]">localStorage</code>{' '}
               (<code className="text-neutral-200">jjutexa_v2_*</code>) and uploaded photos/videos
-              persist in <code className="text-[#F06427]">IndexedDB</code> (
+              persist in <code className="text-[#3B8BFF]">IndexedDB</code> (
               <code className="text-neutral-200">jjutexa_media_db</code>). Public visitors do not
               see these internal system notices.
             </p>
@@ -166,7 +166,7 @@ export const AdminOverviewPage: React.FC = () => {
               Because this runs frontend-only without a backend server, records stay on this
               browser/device and do not sync automatically across devices. Export CSV backups
               regularly from Membership, Enrollments, and Event Registrations before connecting a
-              backend API in <code className="text-[#F06427]">src/services/</code>.
+              backend API in <code className="text-[#3B8BFF]">src/services/</code>.
             </p>
           </div>
 
@@ -174,24 +174,24 @@ export const AdminOverviewPage: React.FC = () => {
             <p className="mb-2 font-bold text-white">Full Content Inventory</p>
             <ul className="grid grid-cols-2 gap-y-1.5">
               <li className="flex items-center gap-1.5">
-                <Users className="h-3.5 w-3.5 text-[#F06427]" />
+                <Users className="h-3.5 w-3.5 text-[#3B8BFF]" />
                 Leaders: <strong className="text-white">{publishedLeaders}</strong> live /{' '}
                 {hiddenLeaders} hidden
               </li>
               <li className="flex items-center gap-1.5">
-                <Calendar className="h-3.5 w-3.5 text-[#F06427]" />
+                <Calendar className="h-3.5 w-3.5 text-[#3B8BFF]" />
                 Event Regs: <strong className="text-white">{eventRegistrations.length}</strong>
               </li>
               <li className="flex items-center gap-1.5">
-                <FolderGit2 className="h-3.5 w-3.5 text-[#F06427]" />
+                <FolderGit2 className="h-3.5 w-3.5 text-[#3B8BFF]" />
                 Projects: <strong className="text-white">{projects.length}</strong>
               </li>
               <li className="flex items-center gap-1.5">
-                <ImageIcon className="h-3.5 w-3.5 text-[#F06427]" />
+                <ImageIcon className="h-3.5 w-3.5 text-[#3B8BFF]" />
                 Gallery: <strong className="text-white">{gallery.length}</strong>
               </li>
               <li className="flex items-center gap-1.5 col-span-2">
-                <Mail className="h-3.5 w-3.5 text-[#F06427]" />
+                <Mail className="h-3.5 w-3.5 text-[#3B8BFF]" />
                 Messages: <strong className="text-white">{contactMessages.length}</strong> total (
                 {contactMessages.filter((m) => m.status === 'Unread').length} unread)
               </li>
@@ -204,10 +204,10 @@ export const AdminOverviewPage: React.FC = () => {
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-[#111111]">Recent Membership Applications</h2>
+            <h2 className="text-base font-bold text-[#0B1F3B]">Recent Membership Applications</h2>
             <Link
               to="/admin/applications"
-              className="text-xs font-semibold text-[#F06427] hover:underline"
+              className="text-xs font-semibold text-[#3B8BFF] hover:underline"
             >
               View All
             </Link>
@@ -216,11 +216,11 @@ export const AdminOverviewPage: React.FC = () => {
             {recentApplications.map((app) => (
               <div
                 key={app.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-neutral-100 bg-[#F5F5F5]/60 p-3"
+                className="flex items-center justify-between gap-3 rounded-xl border border-neutral-100 bg-[#F6F8FB]/60 p-3"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-[#111111]">{app.fullName}</p>
-                  <p className="truncate text-xs text-[#6B7280]">
+                  <p className="truncate text-sm font-bold text-[#0B1F3B]">{app.fullName}</p>
+                  <p className="truncate text-xs text-[#5B6B7F]">
                     {app.studentId} • {app.department} ({app.academicYear})
                   </p>
                 </div>
@@ -232,26 +232,26 @@ export const AdminOverviewPage: React.FC = () => {
 
         <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-[#111111]">Recent Contact Messages</h2>
+            <h2 className="text-base font-bold text-[#0B1F3B]">Recent Contact Messages</h2>
             <Link
               to="/admin/messages"
-              className="text-xs font-semibold text-[#F06427] hover:underline"
+              className="text-xs font-semibold text-[#3B8BFF] hover:underline"
             >
               Open Inbox
             </Link>
           </div>
           <div className="mt-4 space-y-3">
             {recentMessages.length === 0 ? (
-              <p className="text-sm text-[#6B7280]">No contact messages yet.</p>
+              <p className="text-sm text-[#5B6B7F]">No contact messages yet.</p>
             ) : (
               recentMessages.map((msg) => (
                 <div
                   key={msg.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-neutral-100 bg-[#F5F5F5]/60 p-3"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-neutral-100 bg-[#F6F8FB]/60 p-3"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-[#111111]">{msg.subject}</p>
-                    <p className="truncate text-xs text-[#6B7280]">
+                    <p className="truncate text-sm font-bold text-[#0B1F3B]">{msg.subject}</p>
+                    <p className="truncate text-xs text-[#5B6B7F]">
                       {msg.name} • {formatDateTime(msg.submittedAt)}
                     </p>
                   </div>

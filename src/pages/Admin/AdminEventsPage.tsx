@@ -94,17 +94,17 @@ export const AdminEventsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-[#111111]">
+          <h1 className="font-display text-2xl font-extrabold text-[#0B1F3B]">
             Events &amp; Activities Management
           </h1>
-          <p className="text-sm text-[#6B7280]">
+          <p className="text-sm text-[#5B6B7F]">
             Create, publish, or update hackathons, seminars, workshops, and club meetings.
           </p>
         </div>
         <button
           type="button"
           onClick={openNew}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#F06427] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#D9541C]"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#3B8BFF] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#2F74DB]"
         >
           <Plus className="h-4 w-4" />
           Create Event
@@ -113,7 +113,7 @@ export const AdminEventsPage: React.FC = () => {
 
       <div className="flex flex-col gap-3 rounded-2xl border border-neutral-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full max-w-md">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6B7F]" />
           <input
             type="search"
             value={search}
@@ -150,7 +150,7 @@ export const AdminEventsPage: React.FC = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-neutral-200 bg-[#F5F5F5] text-xs font-bold uppercase tracking-wider text-[#6B7280]">
+              <thead className="border-b border-neutral-200 bg-[#F6F8FB] text-xs font-bold uppercase tracking-wider text-[#5B6B7F]">
                 <tr>
                   <th className="px-4 py-3">Event</th>
                   <th className="px-4 py-3">Date &amp; Location</th>
@@ -165,18 +165,18 @@ export const AdminEventsPage: React.FC = () => {
                     (r) => r.eventId === evt.id && r.status !== 'Cancelled'
                   ).length;
                   return (
-                    <tr key={evt.id} className="hover:bg-[#F5F5F5]/50">
+                    <tr key={evt.id} className="hover:bg-[#F6F8FB]/50">
                       <td className="px-4 py-3.5 max-w-sm">
-                        <p className="font-bold text-[#111111] line-clamp-1">{evt.title}</p>
-                        <p className="text-xs font-medium text-[#F06427]">{evt.category}</p>
+                        <p className="font-bold text-[#0B1F3B] line-clamp-1">{evt.title}</p>
+                        <p className="text-xs font-medium text-[#3B8BFF]">{evt.category}</p>
                       </td>
                       <td className="px-4 py-3.5 text-xs">
-                        <p className="font-semibold text-[#111111]">
+                        <p className="font-semibold text-[#0B1F3B]">
                           {formatDisplayDate(evt.date)} • {evt.time}
                         </p>
-                        <p className="text-[#6B7280]">{evt.location}</p>
+                        <p className="text-[#5B6B7F]">{evt.location}</p>
                       </td>
-                      <td className="px-4 py-3.5 text-xs font-bold text-[#111111]">
+                      <td className="px-4 py-3.5 text-xs font-bold text-[#0B1F3B]">
                         {count} / {evt.capacity}
                       </td>
                       <td className="px-4 py-3.5">
@@ -190,7 +190,7 @@ export const AdminEventsPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openEdit(evt)}
-                            className="rounded-lg p-1.5 text-[#6B7280] hover:bg-neutral-100 hover:text-[#111111]"
+                            className="rounded-lg p-1.5 text-[#5B6B7F] hover:bg-neutral-100 hover:text-[#0B1F3B]"
                             title="Edit"
                           >
                             <Edit3 className="h-4 w-4" />
@@ -383,7 +383,7 @@ export const AdminEventsPage: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#F06427] px-5 py-2 text-xs font-bold text-white"
+              className="rounded-lg bg-[#3B8BFF] px-5 py-2 text-xs font-bold text-white"
             >
               Save Event
             </button>

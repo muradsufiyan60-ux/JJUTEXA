@@ -12,9 +12,9 @@ export const PrototypeNoticeBanner: React.FC<PrototypeNoticeBannerProps> = ({
 }) => {
   return (
     <div
-      className={`flex items-start gap-3 rounded-xl border border-[#F06427]/30 bg-[#FFF3ED] px-4 py-3 text-xs sm:text-sm text-[#111111] ${className}`}
+      className={`flex items-start gap-3 rounded-xl border border-[#3B8BFF]/30 bg-[#EEF5FF] px-4 py-3 text-xs sm:text-sm text-[#0B1F3B] ${className}`}
     >
-      <HardDrive className="mt-0.5 h-4 w-4 shrink-0 text-[#F06427]" />
+      <HardDrive className="mt-0.5 h-4 w-4 shrink-0 text-[#3B8BFF]" />
       <p className="leading-relaxed">
         <span className="font-semibold">Frontend Prototype Notice:</span>{' '}
         {compact

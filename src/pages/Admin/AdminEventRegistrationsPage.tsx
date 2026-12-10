@@ -82,17 +82,17 @@ export const AdminEventRegistrationsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-[#111111]">
+          <h1 className="font-display text-2xl font-extrabold text-[#0B1F3B]">
             Event Registrations &amp; Attendees
           </h1>
-          <p className="text-sm text-[#6B7280]">
+          <p className="text-sm text-[#5B6B7F]">
             View registered attendees, mark attendance, and export attendee lists.
           </p>
         </div>
         <button
           type="button"
           onClick={handleExport}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#111111] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#F06427]"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#0B1F3B] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#3B8BFF]"
         >
           <Download className="h-4 w-4" />
           Export Attendees CSV ({filtered.length})
@@ -101,7 +101,7 @@ export const AdminEventRegistrationsPage: React.FC = () => {
 
       <div className="grid gap-3 rounded-2xl border border-neutral-200 bg-white p-4 md:grid-cols-4">
         <div className="relative md:col-span-2">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6B7F]" />
           <input
             type="search"
             value={search}
@@ -154,7 +154,7 @@ export const AdminEventRegistrationsPage: React.FC = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-neutral-200 bg-[#F5F5F5] text-xs font-bold uppercase tracking-wider text-[#6B7280]">
+              <thead className="border-b border-neutral-200 bg-[#F6F8FB] text-xs font-bold uppercase tracking-wider text-[#5B6B7F]">
                 <tr>
                   <th className="px-4 py-3">Attendee</th>
                   <th className="px-4 py-3">Event</th>
@@ -166,25 +166,25 @@ export const AdminEventRegistrationsPage: React.FC = () => {
               </thead>
               <tbody className="divide-y divide-neutral-100">
                 {paginated.map((reg) => (
-                  <tr key={reg.id} className="hover:bg-[#F5F5F5]/50">
+                  <tr key={reg.id} className="hover:bg-[#F6F8FB]/50">
                     <td className="px-4 py-3.5">
-                      <p className="font-bold text-[#111111]">{reg.studentName}</p>
-                      <p className="text-xs text-[#6B7280]">
+                      <p className="font-bold text-[#0B1F3B]">{reg.studentName}</p>
+                      <p className="text-xs text-[#5B6B7F]">
                         {reg.studentId} • {reg.referenceNumber}
                       </p>
                     </td>
                     <td className="px-4 py-3.5 max-w-xs">
-                      <p className="font-medium text-[#111111] line-clamp-1">{reg.eventTitle}</p>
-                      <p className="text-xs text-[#6B7280]">{reg.email}</p>
+                      <p className="font-medium text-[#0B1F3B] line-clamp-1">{reg.eventTitle}</p>
+                      <p className="text-xs text-[#5B6B7F]">{reg.email}</p>
                     </td>
                     <td className="px-4 py-3.5 text-xs">
-                      <p className="font-medium text-[#111111]">{reg.department}</p>
-                      <p className="text-[#6B7280]">{reg.academicYear}</p>
+                      <p className="font-medium text-[#0B1F3B]">{reg.department}</p>
+                      <p className="text-[#5B6B7F]">{reg.academicYear}</p>
                     </td>
                     <td className="px-4 py-3.5">
                       <StatusBadge status={reg.status} />
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-[#6B7280]">
+                    <td className="px-4 py-3.5 text-xs text-[#5B6B7F]">
                       {formatDateTime(reg.registeredAt)}
                     </td>
                     <td className="px-4 py-3.5">

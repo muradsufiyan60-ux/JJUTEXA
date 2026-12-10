@@ -98,17 +98,17 @@ export const AdminGalleryPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-[#111111]">
+          <h1 className="font-display text-2xl font-extrabold text-[#0B1F3B]">
             Gallery &amp; Media Manager
           </h1>
-          <p className="text-sm text-[#6B7280]">
+          <p className="text-sm text-[#5B6B7F]">
             Upload photos/videos locally into browser IndexedDB or link external media.
           </p>
         </div>
         <button
           type="button"
           onClick={openNew}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#F06427] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#D9541C]"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#3B8BFF] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#2F74DB]"
         >
           <Plus className="h-4 w-4" />
           Add Media Item
@@ -117,7 +117,7 @@ export const AdminGalleryPage: React.FC = () => {
 
       <div className="flex flex-col gap-3 rounded-2xl border border-neutral-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full max-w-md">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6B7F]" />
           <input
             type="search"
             value={search}
@@ -156,12 +156,12 @@ export const AdminGalleryPage: React.FC = () => {
               className="flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm"
             >
               <div>
-                <div className="relative aspect-[16/10] bg-[#111111]">
+                <div className="relative aspect-[16/10] bg-[#0B1F3B]">
                   {item.mediaType === 'image' ? (
                     <MediaImage src={item.mediaUrl} alt={item.title} />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-white">
-                      <Video className="h-8 w-8 text-[#F06427]" />
+                      <Video className="h-8 w-8 text-[#3B8BFF]" />
                     </div>
                   )}
                   <span className="absolute left-3 top-3 rounded-full bg-black/80 px-2.5 py-0.5 text-xs font-semibold text-white">
@@ -169,18 +169,18 @@ export const AdminGalleryPage: React.FC = () => {
                   </span>
                 </div>
                 <div className="p-4">
-                  <p className="text-xs font-semibold text-[#F06427]">
+                  <p className="text-xs font-semibold text-[#3B8BFF]">
                     {formatDisplayDate(item.date)} • {item.mediaType.toUpperCase()}
                   </p>
-                  <h3 className="mt-1 font-bold text-[#111111] line-clamp-1">{item.title}</h3>
-                  <p className="mt-1 text-xs text-[#6B7280] line-clamp-2">{item.description}</p>
+                  <h3 className="mt-1 font-bold text-[#0B1F3B] line-clamp-1">{item.title}</h3>
+                  <p className="mt-1 text-xs text-[#5B6B7F] line-clamp-2">{item.description}</p>
                 </div>
               </div>
               <div className="flex justify-end gap-2 border-t border-neutral-100 px-4 py-2.5">
                 <button
                   type="button"
                   onClick={() => openEdit(item)}
-                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-[#111111] hover:bg-[#F5F5F5]"
+                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-[#0B1F3B] hover:bg-[#F6F8FB]"
                 >
                   <Edit3 className="h-3.5 w-3.5" />
                   Edit
@@ -301,7 +301,7 @@ export const AdminGalleryPage: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#F06427] px-5 py-2 text-xs font-bold text-white"
+              className="rounded-lg bg-[#3B8BFF] px-5 py-2 text-xs font-bold text-white"
             >
               Save Media
             </button>

@@ -31,15 +31,17 @@ import { NewsPage } from './pages/News/NewsPage';
 import { ProjectsPage } from './pages/Projects/ProjectsPage';
 
 const NotFoundPage: React.FC = () => (
-  <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
-    <span className="font-display text-6xl font-extrabold text-[#F06427]">404</span>
-    <h1 className="mt-3 font-display text-2xl font-bold text-[#111111]">Page Not Found</h1>
-    <p className="mt-2 max-w-md text-sm text-[#6B7280]">
-      The page you are looking for does not exist on the JJUTEXA web platform.
+  <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 py-20 text-center">
+    <span className="inline-flex h-20 w-20 items-center justify-center rounded-3xl bg-[#EEF5FF] font-display text-3xl font-extrabold text-[#3B8BFF] ring-1 ring-[#3B8BFF]/15">
+      404
+    </span>
+    <h1 className="mt-6 font-display text-3xl font-bold text-[#0B1F3B]">Page not found</h1>
+    <p className="mt-3 max-w-md text-sm leading-relaxed text-[#5B6B7F]">
+      The page you are looking for does not exist or may have been moved. Let’s get you back on track.
     </p>
     <Link
       to="/"
-      className="mt-6 rounded-xl bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#F06427]"
+      className="mt-8 inline-flex items-center gap-2 rounded-xl bg-[#0B1F3B] px-6 py-3 text-sm font-bold text-white transition-all hover:bg-[#3B8BFF] hover:-translate-y-0.5"
     >
       Back to Homepage
     </Link>

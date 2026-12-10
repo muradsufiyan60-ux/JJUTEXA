@@ -50,17 +50,17 @@ export const AdminMessagesPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-extrabold text-[#111111]">
+        <h1 className="font-display text-2xl font-extrabold text-[#0B1F3B]">
           Contact Messages Inbox
         </h1>
-        <p className="text-sm text-[#6B7280]">
+        <p className="text-sm text-[#5B6B7F]">
           Review inquiries submitted through the Contact Us page in this browser.
         </p>
       </div>
 
       <div className="flex flex-col gap-3 rounded-2xl border border-neutral-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full max-w-md">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6B7F]" />
           <input
             type="search"
             value={search}
@@ -99,7 +99,7 @@ export const AdminMessagesPage: React.FC = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-neutral-200 bg-[#F5F5F5] text-xs font-bold uppercase tracking-wider text-[#6B7280]">
+              <thead className="border-b border-neutral-200 bg-[#F6F8FB] text-xs font-bold uppercase tracking-wider text-[#5B6B7F]">
                 <tr>
                   <th className="px-4 py-3">Sender</th>
                   <th className="px-4 py-3">Subject</th>
@@ -110,16 +110,16 @@ export const AdminMessagesPage: React.FC = () => {
               </thead>
               <tbody className="divide-y divide-neutral-100">
                 {paginated.map((msg) => (
-                  <tr key={msg.id} className="hover:bg-[#F5F5F5]/50">
+                  <tr key={msg.id} className="hover:bg-[#F6F8FB]/50">
                     <td className="px-4 py-3.5">
-                      <p className="font-bold text-[#111111]">{msg.name}</p>
-                      <p className="text-xs text-[#6B7280]">{msg.email}</p>
+                      <p className="font-bold text-[#0B1F3B]">{msg.name}</p>
+                      <p className="text-xs text-[#5B6B7F]">{msg.email}</p>
                     </td>
                     <td className="px-4 py-3.5 max-w-sm">
-                      <p className="font-medium text-[#111111] line-clamp-1">{msg.subject}</p>
-                      <p className="text-xs text-[#6B7280] line-clamp-1">{msg.message}</p>
+                      <p className="font-medium text-[#0B1F3B] line-clamp-1">{msg.subject}</p>
+                      <p className="text-xs text-[#5B6B7F] line-clamp-1">{msg.message}</p>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-[#6B7280]">
+                    <td className="px-4 py-3.5 text-xs text-[#5B6B7F]">
                       {formatDateTime(msg.submittedAt)}
                     </td>
                     <td className="px-4 py-3.5">
@@ -130,7 +130,7 @@ export const AdminMessagesPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openMessage(msg)}
-                          className="rounded-lg p-1.5 text-[#111111] hover:bg-neutral-100"
+                          className="rounded-lg p-1.5 text-[#0B1F3B] hover:bg-neutral-100"
                           title="Read Message"
                         >
                           <Eye className="h-4 w-4" />
@@ -181,11 +181,11 @@ export const AdminMessagesPage: React.FC = () => {
           <div className="space-y-4 text-sm">
             <div className="flex items-center justify-between">
               <StatusBadge status={selected.status} />
-              <span className="text-xs text-[#6B7280]">
+              <span className="text-xs text-[#5B6B7F]">
                 {formatDateTime(selected.submittedAt)}
               </span>
             </div>
-            <div className="rounded-xl bg-[#F5F5F5] p-4 leading-relaxed text-[#111111]">
+            <div className="rounded-xl bg-[#F6F8FB] p-4 leading-relaxed text-[#0B1F3B]">
               {selected.message}
             </div>
             <div className="flex justify-end gap-2">

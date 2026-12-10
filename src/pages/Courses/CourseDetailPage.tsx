@@ -62,7 +62,7 @@ export const CourseDetailPage: React.FC = () => {
           action={
             <Link
               to="/courses"
-              className="rounded-lg bg-[#F06427] px-5 py-2.5 text-sm font-semibold text-white"
+              className="rounded-lg bg-[#3B8BFF] px-5 py-2.5 text-sm font-semibold text-white"
             >
               Back to Courses
             </Link>
@@ -140,7 +140,7 @@ export const CourseDetailPage: React.FC = () => {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Link
           to="/courses"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#F06427] hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#3B8BFF] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Courses &amp; Training
@@ -151,22 +151,22 @@ export const CourseDetailPage: React.FC = () => {
           <div className="lg:col-span-7">
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={course.status} />
-              <span className="rounded-full bg-[#111111] px-3 py-0.5 text-xs font-semibold text-white">
+              <span className="rounded-full bg-[#0B1F3B] px-3 py-0.5 text-xs font-semibold text-white">
                 {course.category}
               </span>
-              <span className="rounded-full bg-[#F5F5F5] px-3 py-0.5 text-xs font-semibold text-[#111111]">
+              <span className="rounded-full bg-[#F6F8FB] px-3 py-0.5 text-xs font-semibold text-[#0B1F3B]">
                 {course.level}
               </span>
             </div>
 
-            <h1 className="mt-3 font-display text-3xl font-extrabold text-[#111111] sm:text-4xl">
+            <h1 className="mt-3 font-display text-3xl font-extrabold text-[#0B1F3B] sm:text-4xl">
               {course.title}
             </h1>
-            <p className="mt-3 text-base leading-relaxed text-[#6B7280]">
+            <p className="mt-3 text-base leading-relaxed text-[#5B6B7F]">
               {course.shortDescription}
             </p>
 
-            <div className="mt-6 overflow-hidden rounded-2xl border border-neutral-200 bg-[#111111]">
+            <div className="mt-6 overflow-hidden rounded-2xl border border-neutral-200 bg-[#0B1F3B]">
               <MediaImage
                 src={course.image}
                 alt={course.title}
@@ -174,35 +174,35 @@ export const CourseDetailPage: React.FC = () => {
               />
             </div>
 
-            <div className="mt-8 grid gap-4 rounded-2xl border border-neutral-200 bg-[#F5F5F5] p-5 sm:grid-cols-2">
+            <div className="mt-8 grid gap-4 rounded-2xl border border-neutral-200 bg-[#F6F8FB] p-5 sm:grid-cols-2">
               <div className="flex items-start gap-2.5 text-sm">
-                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#F06427]" />
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#3B8BFF]" />
                 <div>
-                  <p className="text-xs font-semibold text-[#6B7280]">Duration</p>
-                  <p className="font-bold text-[#111111]">{course.duration}</p>
+                  <p className="text-xs font-semibold text-[#5B6B7F]">Duration</p>
+                  <p className="font-bold text-[#0B1F3B]">{course.duration}</p>
                 </div>
               </div>
               <div className="flex items-start gap-2.5 text-sm">
-                <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-[#F06427]" />
+                <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-[#3B8BFF]" />
                 <div>
-                  <p className="text-xs font-semibold text-[#6B7280]">Schedule / Start</p>
-                  <p className="font-bold text-[#111111]">
+                  <p className="text-xs font-semibold text-[#5B6B7F]">Schedule / Start</p>
+                  <p className="font-bold text-[#0B1F3B]">
                     {course.schedule} ({course.startDate})
                   </p>
                 </div>
               </div>
               <div className="flex items-start gap-2.5 text-sm">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#F06427]" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#3B8BFF]" />
                 <div>
-                  <p className="text-xs font-semibold text-[#6B7280]">Location</p>
-                  <p className="font-bold text-[#111111]">{course.deliveryLocation}</p>
+                  <p className="text-xs font-semibold text-[#5B6B7F]">Location</p>
+                  <p className="font-bold text-[#0B1F3B]">{course.deliveryLocation}</p>
                 </div>
               </div>
               <div className="flex items-start gap-2.5 text-sm">
-                <Users className="mt-0.5 h-4 w-4 shrink-0 text-[#F06427]" />
+                <Users className="mt-0.5 h-4 w-4 shrink-0 text-[#3B8BFF]" />
                 <div>
-                  <p className="text-xs font-semibold text-[#6B7280]">Capacity</p>
-                  <p className="font-bold text-[#111111]">
+                  <p className="text-xs font-semibold text-[#5B6B7F]">Capacity</p>
+                  <p className="font-bold text-[#0B1F3B]">
                     {courseEnrollments.length} / {course.capacity} Enrolled
                   </p>
                 </div>
@@ -211,16 +211,16 @@ export const CourseDetailPage: React.FC = () => {
 
             <div className="mt-8 space-y-6">
               <div>
-                <h2 className="text-xl font-bold text-[#111111]">Course Overview</h2>
-                <p className="mt-2 text-sm leading-relaxed text-[#6B7280]">{course.overview}</p>
+                <h2 className="text-xl font-bold text-[#0B1F3B]">Course Overview</h2>
+                <p className="mt-2 text-sm leading-relaxed text-[#5B6B7F]">{course.overview}</p>
               </div>
 
               <div>
-                <h2 className="text-xl font-bold text-[#111111]">Learning Objectives</h2>
-                <ul className="mt-3 space-y-2 text-sm text-[#6B7280]">
+                <h2 className="text-xl font-bold text-[#0B1F3B]">Learning Objectives</h2>
+                <ul className="mt-3 space-y-2 text-sm text-[#5B6B7F]">
                   {course.learningObjectives.map((obj) => (
                     <li key={obj} className="flex items-start gap-2">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#F06427]" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#3B8BFF]" />
                       <span>{obj}</span>
                     </li>
                   ))}
@@ -228,28 +228,28 @@ export const CourseDetailPage: React.FC = () => {
               </div>
 
               <div>
-                <h2 className="text-xl font-bold text-[#111111]">Topics Covered</h2>
+                <h2 className="text-xl font-bold text-[#0B1F3B]">Topics Covered</h2>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
                   {course.topicsCovered.map((topic, idx) => (
                     <div
                       key={topic}
-                      className="rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm font-medium text-[#111111]"
+                      className="rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm font-medium text-[#0B1F3B]"
                     >
-                      <span className="mr-2 font-bold text-[#F06427]">0{idx + 1}.</span>
+                      <span className="mr-2 font-bold text-[#3B8BFF]">0{idx + 1}.</span>
                       {topic}
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-neutral-200 bg-[#111111] p-6 text-white">
+              <div className="rounded-2xl border border-neutral-200 bg-[#0B1F3B] p-6 text-white">
                 <h2 className="flex items-center gap-2 text-lg font-bold">
-                  <GraduationCap className="h-5 w-5 text-[#F06427]" />
+                  <GraduationCap className="h-5 w-5 text-[#3B8BFF]" />
                   Instructor &amp; Facilitation
                 </h2>
-                <p className="mt-2 text-base font-bold text-[#F06427]">{course.instructorName}</p>
+                <p className="mt-2 text-base font-bold text-[#3B8BFF]">{course.instructorName}</p>
                 <p className="text-xs text-neutral-400">{course.instructorRole}</p>
-                <p className="mt-2 text-sm text-neutral-300">{course.instructorBio}</p>
+                <p className="mt-2 text-sm text-slate-300">{course.instructorBio}</p>
                 <p className="mt-3 border-t border-neutral-800 pt-3 text-xs text-neutral-400">
                   <strong>Eligibility:</strong> {course.eligibility} •{' '}
                   <strong>Deadline:</strong> {course.registrationDeadline}
@@ -261,8 +261,8 @@ export const CourseDetailPage: React.FC = () => {
           {/* Enrollment Sidebar */}
           <div className="lg:col-span-5">
             <div className="sticky top-24 rounded-2xl border border-neutral-200 bg-white p-6 shadow-card">
-              <h2 className="text-xl font-extrabold text-[#111111]">Enroll in This Course</h2>
-              <p className="mt-1 text-sm text-[#6B7280]">
+              <h2 className="text-xl font-extrabold text-[#0B1F3B]">Enroll in This Course</h2>
+              <p className="mt-1 text-sm text-[#5B6B7F]">
                 Submit your details below to register. Each Student ID, email address, and phone
                 number can register once per course.
               </p>
@@ -282,15 +282,15 @@ export const CourseDetailPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setReceipt(null)}
-                    className="mt-4 rounded-lg bg-[#111111] px-4 py-2 text-xs font-semibold text-white"
+                    className="mt-4 rounded-lg bg-[#0B1F3B] px-4 py-2 text-xs font-semibold text-white"
                   >
                     Register Another Student
                   </button>
                 </div>
               ) : !canEnroll ? (
-                <div className="mt-5 rounded-xl border border-neutral-200 bg-[#F5F5F5] p-5 text-sm text-[#6B7280]">
+                <div className="mt-5 rounded-xl border border-neutral-200 bg-[#F6F8FB] p-5 text-sm text-[#5B6B7F]">
                   Enrollment is currently unavailable because this course status is{' '}
-                  <strong className="text-[#111111]">{course.status}</strong>. Check back when the
+                  <strong className="text-[#0B1F3B]">{course.status}</strong>. Check back when the
                   Skill Development Team opens registration.
                 </div>
               ) : (
@@ -302,7 +302,7 @@ export const CourseDetailPage: React.FC = () => {
                   )}
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#111111]">
+                    <label className="block text-xs font-semibold text-[#0B1F3B]">
                       Full Name *
                     </label>
                     <input
@@ -311,13 +311,13 @@ export const CourseDetailPage: React.FC = () => {
                       value={studentName}
                       onChange={(e) => setStudentName(e.target.value)}
                       placeholder="e.g., Abdi Hassan"
-                      className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#F06427] focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#3B8BFF] focus:outline-none"
                     />
                   </div>
 
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-semibold text-[#111111]">
+                      <label className="block text-xs font-semibold text-[#0B1F3B]">
                         Student ID *
                       </label>
                       <input
@@ -329,7 +329,7 @@ export const CourseDetailPage: React.FC = () => {
                         className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none ${
                           isDuplicateId
                             ? 'border-red-400 focus:border-red-500'
-                            : 'border-neutral-300 focus:border-[#F06427]'
+                            : 'border-neutral-300 focus:border-[#3B8BFF]'
                         }`}
                       />
                       {isDuplicateId && (
@@ -339,13 +339,13 @@ export const CourseDetailPage: React.FC = () => {
                       )}
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#111111]">
+                      <label className="block text-xs font-semibold text-[#0B1F3B]">
                         Academic Year *
                       </label>
                       <select
                         value={academicYear}
                         onChange={(e) => setAcademicYear(e.target.value as AcademicYear)}
-                        className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#F06427] focus:outline-none"
+                        className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#3B8BFF] focus:outline-none"
                       >
                         {ACADEMIC_YEARS.map((y) => (
                           <option key={y} value={y}>
@@ -358,7 +358,7 @@ export const CourseDetailPage: React.FC = () => {
 
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-semibold text-[#111111]">Email *</label>
+                      <label className="block text-xs font-semibold text-[#0B1F3B]">Email *</label>
                       <input
                         type="email"
                         required
@@ -368,7 +368,7 @@ export const CourseDetailPage: React.FC = () => {
                         className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none ${
                           isDuplicateEmail
                             ? 'border-red-400 focus:border-red-500'
-                            : 'border-neutral-300 focus:border-[#F06427]'
+                            : 'border-neutral-300 focus:border-[#3B8BFF]'
                         }`}
                       />
                       {isDuplicateEmail && (
@@ -378,7 +378,7 @@ export const CourseDetailPage: React.FC = () => {
                       )}
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#111111]">Phone *</label>
+                      <label className="block text-xs font-semibold text-[#0B1F3B]">Phone *</label>
                       <input
                         type="tel"
                         required
@@ -388,7 +388,7 @@ export const CourseDetailPage: React.FC = () => {
                         className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none ${
                           isDuplicatePhone
                             ? 'border-red-400 focus:border-red-500'
-                            : 'border-neutral-300 focus:border-[#F06427]'
+                            : 'border-neutral-300 focus:border-[#3B8BFF]'
                         }`}
                       />
                       {isDuplicatePhone && (
@@ -401,13 +401,13 @@ export const CourseDetailPage: React.FC = () => {
 
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-semibold text-[#111111]">
+                      <label className="block text-xs font-semibold text-[#0B1F3B]">
                         Department *
                       </label>
                       <select
                         value={department}
                         onChange={(e) => setDepartment(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#F06427] focus:outline-none"
+                        className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#3B8BFF] focus:outline-none"
                       >
                         {ALL_DEPARTMENTS.map((d) => (
                           <option key={d} value={d}>
@@ -417,13 +417,13 @@ export const CourseDetailPage: React.FC = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#111111]">
+                      <label className="block text-xs font-semibold text-[#0B1F3B]">
                         Experience Level
                       </label>
                       <select
                         value={experienceLevel}
                         onChange={(e) => setExperienceLevel(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#F06427] focus:outline-none"
+                        className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#3B8BFF] focus:outline-none"
                       >
                         <option value="Beginner">Beginner</option>
                         <option value="Intermediate">Intermediate</option>
@@ -433,7 +433,7 @@ export const CourseDetailPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#111111]">
+                    <label className="block text-xs font-semibold text-[#0B1F3B]">
                       Learning Goal (Optional)
                     </label>
                     <textarea
@@ -441,13 +441,13 @@ export const CourseDetailPage: React.FC = () => {
                       value={motivation}
                       onChange={(e) => setMotivation(e.target.value)}
                       placeholder="What do you hope to build or learn?"
-                      className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#F06427] focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#3B8BFF] focus:outline-none"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full rounded-xl bg-[#F06427] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#D9541C]"
+                    className="w-full rounded-xl bg-[#3B8BFF] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#2F74DB]"
                   >
                     Submit Course Registration
                   </button>

@@ -206,16 +206,18 @@ export const MembershipPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-white">
-      <section className="bg-[#111111] py-14 text-white sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#F06427]">
+    <div className="bg-white overflow-x-hidden">
+      <section className="relative overflow-hidden bg-[#08172C] py-16 text-white sm:py-20">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_75%_20%,rgba(59,139,255,0.26),transparent_60%)]" />
+        <div className="bg-tech-grid absolute inset-0 opacity-30" />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#3B8BFF]/30 bg-[#3B8BFF]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#8BC2FF]">
             Join the Community
           </span>
-          <h1 className="mt-2 font-display text-3xl font-extrabold sm:text-5xl">
+          <h1 className="mt-5 font-display text-3xl font-extrabold leading-tight sm:text-5xl">
             JJUTEXA Student Membership
           </h1>
-          <p className="mt-4 max-w-3xl text-base text-neutral-300">
+          <p className="mt-4 max-w-3xl text-base text-slate-300">
             Open to undergraduate and graduate students in the Institute of Technology and interested
             students across Jigjiga University colleges.
           </p>
@@ -231,8 +233,8 @@ export const MembershipPage: React.FC = () => {
               onClick={() => setActiveTab('apply')}
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
                 activeTab === 'apply'
-                  ? 'bg-[#F06427] text-white'
-                  : 'bg-[#F5F5F5] text-[#111111] hover:bg-neutral-200'
+                  ? 'bg-[#3B8BFF] text-white'
+                  : 'bg-[#F6F8FB] text-[#0B1F3B] hover:bg-neutral-200'
               }`}
             >
               <UserPlus className="h-4 w-4" />
@@ -243,8 +245,8 @@ export const MembershipPage: React.FC = () => {
               onClick={() => setActiveTab('status')}
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
                 activeTab === 'status'
-                  ? 'bg-[#F06427] text-white'
-                  : 'bg-[#F5F5F5] text-[#111111] hover:bg-neutral-200'
+                  ? 'bg-[#3B8BFF] text-white'
+                  : 'bg-[#F6F8FB] text-[#0B1F3B] hover:bg-neutral-200'
               }`}
             >
               <ClipboardCheck className="h-4 w-4" />
@@ -255,8 +257,8 @@ export const MembershipPage: React.FC = () => {
               onClick={() => setActiveTab('guide')}
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
                 activeTab === 'guide'
-                  ? 'bg-[#F06427] text-white'
-                  : 'bg-[#F5F5F5] text-[#111111] hover:bg-neutral-200'
+                  ? 'bg-[#3B8BFF] text-white'
+                  : 'bg-[#F6F8FB] text-[#0B1F3B] hover:bg-neutral-200'
               }`}
             >
               <FileText className="h-4 w-4" />
@@ -282,17 +284,17 @@ export const MembershipPage: React.FC = () => {
 
                   <div className="mt-6 grid gap-4 rounded-2xl border border-emerald-200 bg-white p-5 sm:grid-cols-3">
                     <div>
-                      <p className="text-xs font-semibold text-[#6B7280]">Reference Number</p>
-                      <p className="mt-1 font-display text-lg font-extrabold text-[#F06427]">
+                      <p className="text-xs font-semibold text-[#5B6B7F]">Reference Number</p>
+                      <p className="mt-1 font-display text-lg font-extrabold text-[#3B8BFF]">
                         {submittedApp.referenceNumber}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-[#6B7280]">Student ID</p>
-                      <p className="mt-1 font-bold text-[#111111]">{submittedApp.studentId}</p>
+                      <p className="text-xs font-semibold text-[#5B6B7F]">Student ID</p>
+                      <p className="mt-1 font-bold text-[#0B1F3B]">{submittedApp.studentId}</p>
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-[#6B7280]">Current Status</p>
+                      <p className="text-xs font-semibold text-[#5B6B7F]">Current Status</p>
                       <div className="mt-1">
                         <StatusBadge status={submittedApp.status} />
                       </div>
@@ -308,14 +310,14 @@ export const MembershipPage: React.FC = () => {
                         setLookupSearched(true);
                         setActiveTab('status');
                       }}
-                      className="rounded-xl bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#F06427]"
+                      className="rounded-xl bg-[#0B1F3B] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3B8BFF]"
                     >
                       Verify Status Now
                     </button>
                     <button
                       type="button"
                       onClick={() => setSubmittedApp(null)}
-                      className="rounded-xl border border-neutral-300 bg-white px-5 py-2.5 text-sm font-semibold text-[#111111] hover:bg-[#F5F5F5]"
+                      className="rounded-xl border border-neutral-300 bg-white px-5 py-2.5 text-sm font-semibold text-[#0B1F3B] hover:bg-[#F6F8FB]"
                     >
                       Submit Another Application
                     </button>
@@ -327,10 +329,10 @@ export const MembershipPage: React.FC = () => {
                   className="space-y-6 rounded-3xl border border-neutral-200 bg-white p-6 shadow-card sm:p-8"
                 >
                   <div>
-                    <h2 className="text-2xl font-extrabold text-[#111111]">
+                    <h2 className="text-2xl font-extrabold text-[#0B1F3B]">
                       Student Membership Application Form
                     </h2>
-                    <p className="mt-1 text-sm text-[#6B7280]">
+                    <p className="mt-1 text-sm text-[#5B6B7F]">
                       Applications are reviewed by the Executive Committee. Duplicate applications
                       for the same Student ID are automatically blocked.
                     </p>
@@ -346,7 +348,7 @@ export const MembershipPage: React.FC = () => {
                   {/* Personal & Academic Info */}
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div>
-                      <label className="block text-sm font-semibold text-[#111111]">
+                      <label className="block text-sm font-semibold text-[#0B1F3B]">
                         1. Full Name *
                       </label>
                       <input
@@ -355,12 +357,12 @@ export const MembershipPage: React.FC = () => {
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="Enter your full name"
-                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#F06427] focus:outline-none focus:ring-2 focus:ring-[#F06427]/20"
+                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#3B8BFF] focus:outline-none focus:ring-2 focus:ring-[#3B8BFF]/20"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-semibold text-[#111111]">
+                      <label className="block text-sm font-semibold text-[#0B1F3B]">
                         2. Student ID *
                       </label>
                       <input
@@ -372,7 +374,7 @@ export const MembershipPage: React.FC = () => {
                         className={`mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 ${
                           isDuplicateId
                             ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
-                            : 'border-neutral-300 focus:border-[#F06427] focus:ring-[#F06427]/20'
+                            : 'border-neutral-300 focus:border-[#3B8BFF] focus:ring-[#3B8BFF]/20'
                         }`}
                       />
                       {isDuplicateId && (
@@ -383,15 +385,15 @@ export const MembershipPage: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-semibold text-[#111111]">
-                        3. Gender <span className="font-normal text-[#6B7280]">(Optional)</span>
+                      <label className="block text-sm font-semibold text-[#0B1F3B]">
+                        3. Gender <span className="font-normal text-[#5B6B7F]">(Optional)</span>
                       </label>
                       <select
                         value={gender}
                         onChange={(e) =>
                           setGender(e.target.value as 'Male' | 'Female' | 'Prefer not to say' | '')
                         }
-                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#F06427] focus:outline-none"
+                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#3B8BFF] focus:outline-none"
                       >
                         <option value="">Prefer not to specify</option>
                         <option value="Male">Male</option>
@@ -401,7 +403,7 @@ export const MembershipPage: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-semibold text-[#111111]">
+                      <label className="block text-sm font-semibold text-[#0B1F3B]">
                         4. University Email *
                       </label>
                       <input
@@ -410,12 +412,12 @@ export const MembershipPage: React.FC = () => {
                         value={universityEmail}
                         onChange={(e) => setUniversityEmail(e.target.value)}
                         placeholder="your.name@jju.edu.et"
-                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#F06427] focus:outline-none focus:ring-2 focus:ring-[#F06427]/20"
+                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#3B8BFF] focus:outline-none focus:ring-2 focus:ring-[#3B8BFF]/20"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-semibold text-[#111111]">
+                      <label className="block text-sm font-semibold text-[#0B1F3B]">
                         5. Phone Number *
                       </label>
                       <input
@@ -424,18 +426,18 @@ export const MembershipPage: React.FC = () => {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+251 9..."
-                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#F06427] focus:outline-none focus:ring-2 focus:ring-[#F06427]/20"
+                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#3B8BFF] focus:outline-none focus:ring-2 focus:ring-[#3B8BFF]/20"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-semibold text-[#111111]">
+                      <label className="block text-sm font-semibold text-[#0B1F3B]">
                         6. College / Institute *
                       </label>
                       <select
                         value={college}
                         onChange={(e) => handleCollegeChange(e.target.value)}
-                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#F06427] focus:outline-none"
+                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#3B8BFF] focus:outline-none"
                       >
                         {COLLEGES.map((col) => (
                           <option key={col} value={col}>
@@ -446,13 +448,13 @@ export const MembershipPage: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-semibold text-[#111111]">
+                      <label className="block text-sm font-semibold text-[#0B1F3B]">
                         7. Department *
                       </label>
                       <select
                         value={department}
                         onChange={(e) => setDepartment(e.target.value)}
-                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#F06427] focus:outline-none"
+                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#3B8BFF] focus:outline-none"
                       >
                         {availableDepartments.map((dep) => (
                           <option key={dep} value={dep}>
@@ -466,19 +468,19 @@ export const MembershipPage: React.FC = () => {
                           value={customDepartment}
                           onChange={(e) => setCustomDepartment(e.target.value)}
                           placeholder="Specify your department"
-                          className="mt-2 w-full rounded-xl border border-neutral-300 px-3.5 py-2 text-sm focus:border-[#F06427] focus:outline-none"
+                          className="mt-2 w-full rounded-xl border border-neutral-300 px-3.5 py-2 text-sm focus:border-[#3B8BFF] focus:outline-none"
                         />
                       )}
                     </div>
 
                     <div>
-                      <label className="block text-sm font-semibold text-[#111111]">
+                      <label className="block text-sm font-semibold text-[#0B1F3B]">
                         8. Academic Year *
                       </label>
                       <select
                         value={academicYear}
                         onChange={(e) => setAcademicYear(e.target.value as AcademicYear)}
-                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#F06427] focus:outline-none"
+                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#3B8BFF] focus:outline-none"
                       >
                         {ACADEMIC_YEARS.map((y) => (
                           <option key={y} value={y}>
@@ -491,9 +493,9 @@ export const MembershipPage: React.FC = () => {
 
                   {/* 9. Technical Skills */}
                   <div className="border-t border-neutral-100 pt-5">
-                    <label className="block text-sm font-semibold text-[#111111]">
+                    <label className="block text-sm font-semibold text-[#0B1F3B]">
                       9. Technical Skills *{' '}
-                      <span className="text-xs font-normal text-[#6B7280]">
+                      <span className="text-xs font-normal text-[#5B6B7F]">
                         (Select existing or add your own)
                       </span>
                     </label>
@@ -509,8 +511,8 @@ export const MembershipPage: React.FC = () => {
                             }
                             className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                               active
-                                ? 'border-[#F06427] bg-[#F06427] text-white'
-                                : 'border-neutral-200 bg-[#F5F5F5] text-[#111111] hover:border-[#F06427]'
+                                ? 'border-[#3B8BFF] bg-[#3B8BFF] text-white'
+                                : 'border-neutral-200 bg-[#F6F8FB] text-[#0B1F3B] hover:border-[#3B8BFF]'
                             }`}
                           >
                             {skill}
@@ -529,7 +531,7 @@ export const MembershipPage: React.FC = () => {
                             onClick={() =>
                               toggleItem(technicalSkills, setTechnicalSkills, custom)
                             }
-                            className="rounded-lg border border-[#F06427] bg-[#F06427] px-3 py-1.5 text-xs font-semibold text-white"
+                            className="rounded-lg border border-[#3B8BFF] bg-[#3B8BFF] px-3 py-1.5 text-xs font-semibold text-white"
                           >
                             {custom} ×
                           </button>
@@ -552,7 +554,7 @@ export const MembershipPage: React.FC = () => {
                           }
                         }}
                         placeholder="Add another skill..."
-                        className="w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-xs focus:border-[#F06427] focus:outline-none"
+                        className="w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-xs focus:border-[#3B8BFF] focus:outline-none"
                       />
                       <button
                         type="button"
@@ -564,7 +566,7 @@ export const MembershipPage: React.FC = () => {
                             setTechnicalSkills
                           )
                         }
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#111111] px-3 py-1.5 text-xs font-semibold text-white"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#0B1F3B] px-3 py-1.5 text-xs font-semibold text-white"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         Add
@@ -574,7 +576,7 @@ export const MembershipPage: React.FC = () => {
 
                   {/* 10. Technology Interests */}
                   <div className="border-t border-neutral-100 pt-5">
-                    <label className="block text-sm font-semibold text-[#111111]">
+                    <label className="block text-sm font-semibold text-[#0B1F3B]">
                       10. Technology Interests *
                     </label>
                     <div className="mt-2.5 flex flex-wrap gap-2">
@@ -589,8 +591,8 @@ export const MembershipPage: React.FC = () => {
                             }
                             className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                               active
-                                ? 'border-[#111111] bg-[#111111] text-white'
-                                : 'border-neutral-200 bg-[#F5F5F5] text-[#111111] hover:border-[#111111]'
+                                ? 'border-[#0B1F3B] bg-[#0B1F3B] text-white'
+                                : 'border-neutral-200 bg-[#F6F8FB] text-[#0B1F3B] hover:border-[#0B1F3B]'
                             }`}
                           >
                             {interest}
@@ -606,7 +608,7 @@ export const MembershipPage: React.FC = () => {
                             onClick={() =>
                               toggleItem(technologyInterests, setTechnologyInterests, custom)
                             }
-                            className="rounded-lg border border-[#111111] bg-[#111111] px-3 py-1.5 text-xs font-semibold text-white"
+                            className="rounded-lg border border-[#0B1F3B] bg-[#0B1F3B] px-3 py-1.5 text-xs font-semibold text-white"
                           >
                             {custom} ×
                           </button>
@@ -629,7 +631,7 @@ export const MembershipPage: React.FC = () => {
                           }
                         }}
                         placeholder="Add another interest..."
-                        className="w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-xs focus:border-[#F06427] focus:outline-none"
+                        className="w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-xs focus:border-[#3B8BFF] focus:outline-none"
                       />
                       <button
                         type="button"
@@ -641,7 +643,7 @@ export const MembershipPage: React.FC = () => {
                             setTechnologyInterests
                           )
                         }
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#111111] px-3 py-1.5 text-xs font-semibold text-white"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#0B1F3B] px-3 py-1.5 text-xs font-semibold text-white"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         Add
@@ -652,21 +654,21 @@ export const MembershipPage: React.FC = () => {
                   {/* Narrative Fields */}
                   <div className="space-y-4 border-t border-neutral-100 pt-5">
                     <div>
-                      <label className="block text-sm font-semibold text-[#111111]">
+                      <label className="block text-sm font-semibold text-[#0B1F3B]">
                         11. Previous Experience{' '}
-                        <span className="font-normal text-[#6B7280]">(Projects, clubs, coursework)</span>
+                        <span className="font-normal text-[#5B6B7F]">(Projects, clubs, coursework)</span>
                       </label>
                       <textarea
                         rows={3}
                         value={previousExperience}
                         onChange={(e) => setPreviousExperience(e.target.value)}
                         placeholder="Share any prior coding, hardware, design, or volunteer experiences (optional for beginners)..."
-                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#F06427] focus:outline-none focus:ring-2 focus:ring-[#F06427]/20"
+                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#3B8BFF] focus:outline-none focus:ring-2 focus:ring-[#3B8BFF]/20"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-semibold text-[#111111]">
+                      <label className="block text-sm font-semibold text-[#0B1F3B]">
                         12. Why do you want to join JJUTEXA? *
                       </label>
                       <textarea
@@ -675,12 +677,12 @@ export const MembershipPage: React.FC = () => {
                         value={motivation}
                         onChange={(e) => setMotivation(e.target.value)}
                         placeholder="Explain your goals and what motivates you to join..."
-                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#F06427] focus:outline-none focus:ring-2 focus:ring-[#F06427]/20"
+                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#3B8BFF] focus:outline-none focus:ring-2 focus:ring-[#3B8BFF]/20"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-semibold text-[#111111]">
+                      <label className="block text-sm font-semibold text-[#0B1F3B]">
                         13. What contribution can you make? *
                       </label>
                       <textarea
@@ -689,26 +691,26 @@ export const MembershipPage: React.FC = () => {
                         value={contribution}
                         onChange={(e) => setContribution(e.target.value)}
                         placeholder="How would you support JJUTEXA projects, events, workshops, or outreach?"
-                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#F06427] focus:outline-none focus:ring-2 focus:ring-[#F06427]/20"
+                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#3B8BFF] focus:outline-none focus:ring-2 focus:ring-[#3B8BFF]/20"
                       />
                     </div>
                   </div>
 
                   {/* 14. Rules Agreement */}
-                  <div className="rounded-2xl border border-neutral-200 bg-[#F5F5F5] p-4">
+                  <div className="rounded-2xl border border-neutral-200 bg-[#F6F8FB] p-4">
                     <label className="flex cursor-pointer items-start gap-3">
                       <input
                         type="checkbox"
                         checked={agreedToRules}
                         onChange={(e) => setAgreedToRules(e.target.checked)}
-                        className="mt-1 h-4 w-4 rounded border-neutral-300 accent-[#F06427]"
+                        className="mt-1 h-4 w-4 rounded border-neutral-300 accent-[#3B8BFF]"
                       />
-                      <span className="text-sm leading-relaxed text-[#111111]">
+                      <span className="text-sm leading-relaxed text-[#0B1F3B]">
                         14. I have read and agree to follow JJUTEXA&apos;s{' '}
                         <button
                           type="button"
                           onClick={() => setRulesModalOpen(true)}
-                          className="font-bold text-[#F06427] underline"
+                          className="font-bold text-[#3B8BFF] underline"
                         >
                           Rules, Code of Conduct, and Participation Expectations
                         </button>
@@ -720,7 +722,7 @@ export const MembershipPage: React.FC = () => {
 
                   <button
                     type="submit"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F06427] px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#D9541C] sm:w-auto"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#3B8BFF] px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#2F74DB] sm:w-auto"
                   >
                     <UserPlus className="h-4 w-4" />
                     Submit Membership Application
@@ -733,29 +735,29 @@ export const MembershipPage: React.FC = () => {
           {/* TAB 2: STATUS CHECKER */}
           {activeTab === 'status' && (
             <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-card sm:p-8">
-              <h2 className="text-2xl font-extrabold text-[#111111]">
+              <h2 className="text-2xl font-extrabold text-[#0B1F3B]">
                 Check Application Status
               </h2>
-              <p className="mt-1 text-sm text-[#6B7280]">
-                Enter your Student ID (e.g., <code className="text-[#F06427]">JJU/0101/16</code>) or
-                Application Reference Number (<code className="text-[#F06427]">JJUTEXA-2026-...</code>).
+              <p className="mt-1 text-sm text-[#5B6B7F]">
+                Enter your Student ID (e.g., <code className="text-[#3B8BFF]">JJU/0101/16</code>) or
+                Application Reference Number (<code className="text-[#3B8BFF]">JJUTEXA-2026-...</code>).
               </p>
 
               <form onSubmit={handleStatusSearch} className="mt-5 flex flex-col gap-3 sm:flex-row">
                 <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6B7F]" />
                   <input
                     type="text"
                     required
                     value={lookupQuery}
                     onChange={(e) => setLookupQuery(e.target.value)}
                     placeholder="Enter Student ID or Reference Number..."
-                    className="w-full rounded-xl border border-neutral-300 py-2.5 pl-10 pr-4 text-sm focus:border-[#F06427] focus:outline-none focus:ring-2 focus:ring-[#F06427]/20"
+                    className="w-full rounded-xl border border-neutral-300 py-2.5 pl-10 pr-4 text-sm focus:border-[#3B8BFF] focus:outline-none focus:ring-2 focus:ring-[#3B8BFF]/20"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="rounded-xl bg-[#111111] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#F06427]"
+                  className="rounded-xl bg-[#0B1F3B] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3B8BFF]"
                 >
                   Check Status
                 </button>
@@ -764,20 +766,20 @@ export const MembershipPage: React.FC = () => {
               {lookupSearched && (
                 <div className="mt-6">
                   {!lookupResult ? (
-                    <div className="rounded-xl border border-neutral-200 bg-[#F5F5F5] p-5 text-sm text-[#6B7280]">
+                    <div className="rounded-xl border border-neutral-200 bg-[#F6F8FB] p-5 text-sm text-[#5B6B7F]">
                       No membership application matched <strong>&ldquo;{lookupQuery}&rdquo;</strong>.
                     </div>
                   ) : (
-                    <div className="rounded-2xl border border-neutral-200 bg-[#F5F5F5]/60 p-6">
+                    <div className="rounded-2xl border border-neutral-200 bg-[#F6F8FB]/60 p-6">
                       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-neutral-200 pb-4">
                         <div>
-                          <span className="text-xs font-bold uppercase tracking-wider text-[#F06427]">
+                          <span className="text-xs font-bold uppercase tracking-wider text-[#3B8BFF]">
                             {lookupResult.referenceNumber}
                           </span>
-                          <h3 className="mt-1 text-xl font-extrabold text-[#111111]">
+                          <h3 className="mt-1 text-xl font-extrabold text-[#0B1F3B]">
                             {lookupResult.fullName}
                           </h3>
-                          <p className="text-sm text-[#6B7280]">
+                          <p className="text-sm text-[#5B6B7F]">
                             {lookupResult.studentId} • {lookupResult.department} (
                             {lookupResult.academicYear})
                           </p>
@@ -792,15 +794,15 @@ export const MembershipPage: React.FC = () => {
 
                       <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
                         <div>
-                          <dt className="text-xs font-semibold text-[#6B7280]">Submitted At</dt>
-                          <dd className="mt-0.5 font-medium text-[#111111]">
+                          <dt className="text-xs font-semibold text-[#5B6B7F]">Submitted At</dt>
+                          <dd className="mt-0.5 font-medium text-[#0B1F3B]">
                             {formatDateTime(lookupResult.submittedAt)}
                           </dd>
                         </div>
                         {lookupResult.reviewedAt && (
                           <div>
-                            <dt className="text-xs font-semibold text-[#6B7280]">Last Reviewed</dt>
-                            <dd className="mt-0.5 font-medium text-[#111111]">
+                            <dt className="text-xs font-semibold text-[#5B6B7F]">Last Reviewed</dt>
+                            <dd className="mt-0.5 font-medium text-[#0B1F3B]">
                               {formatDateTime(lookupResult.reviewedAt)}
                             </dd>
                           </div>
@@ -809,10 +811,10 @@ export const MembershipPage: React.FC = () => {
 
                       {lookupResult.adminNotes && (
                         <div className="mt-4 rounded-xl border border-neutral-200 bg-white p-4 text-sm">
-                          <p className="text-xs font-bold uppercase tracking-wider text-[#6B7280]">
+                          <p className="text-xs font-bold uppercase tracking-wider text-[#5B6B7F]">
                             Executive Review Notes
                           </p>
-                          <p className="mt-1 text-[#111111]">{lookupResult.adminNotes}</p>
+                          <p className="mt-1 text-[#0B1F3B]">{lookupResult.adminNotes}</p>
                         </div>
                       )}
                     </div>
@@ -826,31 +828,31 @@ export const MembershipPage: React.FC = () => {
           {activeTab === 'guide' && (
             <div className="space-y-6">
               <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-card">
-                <h2 className="text-xl font-bold text-[#111111]">Eligibility (Proposal-Based)</h2>
-                <p className="mt-2 text-sm leading-relaxed text-[#6B7280]">
+                <h2 className="text-xl font-bold text-[#0B1F3B]">Eligibility (Proposal-Based)</h2>
+                <p className="mt-2 text-sm leading-relaxed text-[#5B6B7F]">
                   {MEMBERSHIP_GUIDE.eligibility}
                 </p>
               </div>
 
               <div className="grid gap-6 md:grid-cols-2">
                 <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-card">
-                  <h3 className="text-lg font-bold text-[#111111]">General Members</h3>
-                  <ul className="mt-3 space-y-2 text-sm text-[#6B7280]">
+                  <h3 className="text-lg font-bold text-[#0B1F3B]">General Members</h3>
+                  <ul className="mt-3 space-y-2 text-sm text-[#5B6B7F]">
                     {MEMBERSHIP_GUIDE.generalMembers.map((item) => (
                       <li key={item} className="flex items-start gap-2">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#F06427]" />
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#3B8BFF]" />
                         <span>{item}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="rounded-2xl border border-[#F06427]/30 bg-[#FFF3ED]/50 p-6 shadow-card">
-                  <h3 className="text-lg font-bold text-[#111111]">Active Members</h3>
-                  <ul className="mt-3 space-y-2 text-sm text-[#6B7280]">
+                <div className="rounded-2xl border border-[#3B8BFF]/30 bg-[#EEF5FF]/50 p-6 shadow-card">
+                  <h3 className="text-lg font-bold text-[#0B1F3B]">Active Members</h3>
+                  <ul className="mt-3 space-y-2 text-sm text-[#5B6B7F]">
                     {MEMBERSHIP_GUIDE.activeMembers.map((item) => (
                       <li key={item} className="flex items-start gap-2">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#F06427]" />
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#3B8BFF]" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -859,11 +861,11 @@ export const MembershipPage: React.FC = () => {
               </div>
 
               <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-card">
-                <h3 className="text-lg font-bold text-[#111111]">Application &amp; Renewal</h3>
-                <ul className="mt-3 space-y-2 text-sm text-[#6B7280]">
+                <h3 className="text-lg font-bold text-[#0B1F3B]">Application &amp; Renewal</h3>
+                <ul className="mt-3 space-y-2 text-sm text-[#5B6B7F]">
                   {MEMBERSHIP_GUIDE.applicationAndRenewal.map((item) => (
                     <li key={item} className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#F06427]" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#3B8BFF]" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -882,29 +884,29 @@ export const MembershipPage: React.FC = () => {
       >
         <div className="space-y-5 text-sm">
           <div>
-            <h4 className="flex items-center gap-2 font-bold text-[#111111]">
-              <ShieldCheck className="h-4 w-4 text-[#F06427]" />
+            <h4 className="flex items-center gap-2 font-bold text-[#0B1F3B]">
+              <ShieldCheck className="h-4 w-4 text-[#3B8BFF]" />
               Code of Conduct
             </h4>
-            <ul className="mt-2 space-y-2 text-[#6B7280]">
+            <ul className="mt-2 space-y-2 text-[#5B6B7F]">
               {RULES_AND_REGULATIONS.codeOfConduct.map((rule) => (
                 <li key={rule.title}>
-                  <strong className="text-[#111111]">{rule.title}:</strong> {rule.detail}
+                  <strong className="text-[#0B1F3B]">{rule.title}:</strong> {rule.detail}
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <h4 className="font-bold text-[#111111]">Event Participation</h4>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-[#6B7280]">
+            <h4 className="font-bold text-[#0B1F3B]">Event Participation</h4>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-[#5B6B7F]">
               {RULES_AND_REGULATIONS.eventParticipation.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
           </div>
           <div>
-            <h4 className="font-bold text-[#111111]">Conflict Resolution</h4>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-[#6B7280]">
+            <h4 className="font-bold text-[#0B1F3B]">Conflict Resolution</h4>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-[#5B6B7F]">
               {RULES_AND_REGULATIONS.conflictResolution.map((step) => (
                 <li key={step}>{step}</li>
               ))}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ExternalLink, GraduationCap, Send } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, GraduationCap, Send } from 'lucide-react';
 import type { LeadershipMember } from '../../types';
 import { MediaImage } from '../common/MediaImage';
 import { StatusBadge } from '../common/StatusBadge';
@@ -20,128 +20,149 @@ export const LeadershipCard: React.FC<LeadershipCardProps> = ({ member, onSelect
   const hasSocials = Object.values(member.socialLinks || {}).some(Boolean);
 
   return (
-    <article className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-[#F06427]/40 hover:shadow-card-hover">
-      <div>
-        <div
-          onClick={() => onSelect?.(member)}
-          className={`relative flex items-center gap-4 border-b border-neutral-100 bg-gradient-to-br from-[#111111] to-[#242424] p-5 text-white ${
-            onSelect ? 'cursor-pointer' : ''
-          }`}
-        >
-          <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 border-[#F06427] bg-white/10">
-            {member.photoUrl ? (
-              <MediaImage src={member.photoUrl} alt={member.fullName} />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center bg-[#F06427]/15 font-display text-lg font-extrabold text-[#F06427]">
-                {getInitials(member.fullName)}
-              </div>
-            )}
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-card transition-all duration-300 hover:-translate-y-1.5 hover:border-[#3B8BFF]/30 hover:shadow-card-hover">
+      {/* Top accent line */}
+      <div className="absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r from-[#3B8BFF] via-[#6FB0FF] to-[#D4A853] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+
+      <div
+        onClick={() => onSelect?.(member)}
+        className={`relative aspect-[4/4.6] overflow-hidden bg-[#0D2342] ${onSelect ? 'cursor-pointer' : ''}`}
+      >
+        {member.photoUrl ? (
+          <MediaImage
+            src={member.photoUrl}
+            alt={member.fullName}
+            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+          />
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#102B52] via-[#0D2342] to-[#173A66] px-6 text-center">
+            <div className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#3B8BFF]/40 bg-[#3B8BFF]/10 font-display text-3xl font-extrabold text-[#6FB0FF] shadow-inner">
+              {getInitials(member.fullName)}
+            </div>
+            <p className="mt-5 font-display text-base font-bold text-white/90">{member.fullName}</p>
+            <p className="mt-1 text-xs font-medium uppercase tracking-wider text-[#6FB0FF]/80">
+              Photo coming soon
+            </p>
           </div>
-          <div className="min-w-0 flex-1">
-            <span className="inline-block rounded-md bg-[#F06427] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
-              {member.position}
-            </span>
-            <h3 className="mt-1.5 truncate text-base font-bold text-white">
-              {member.fullName}
-            </h3>
-            <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-neutral-300">
-              <GraduationCap className="h-3.5 w-3.5 shrink-0 text-[#F06427]" />
+        )}
+
+        {/* Overlay gradient */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#08172C]/95 via-[#08172C]/25 to-transparent opacity-90" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#08172C]/70 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+
+        {/* Top badges */}
+        <div className="absolute left-4 top-4 right-4 flex items-start justify-between gap-2">
+          <span className="inline-flex max-w-[85%] items-center rounded-lg bg-white/10 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white ring-1 ring-white/15 backdrop-blur-md">
+            <span className="truncate">{member.position}</span>
+          </span>
+          {member.confirmationStatus !== 'Confirmed' && (
+            <StatusBadge status={member.confirmationStatus} />
+          )}
+        </div>
+
+        {/* Bottom info over image */}
+        <div className="absolute inset-x-0 bottom-0 p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8BC2FF]">
+            {member.group === 'Executive Committee' ? 'Executive Committee' : 'Working Team'}
+          </p>
+          <h3 className="mt-1.5 font-display text-xl font-bold leading-snug text-white">
+            {member.fullName}
+          </h3>
+          <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-300">
+            <GraduationCap className="h-3.5 w-3.5 shrink-0 text-[#6FB0FF]" />
+            <span className="truncate">
               {member.department}
               {member.academicYear && member.academicYear !== 'To be confirmed'
                 ? ` • ${member.academicYear}`
                 : ''}
-            </p>
-          </div>
-        </div>
-
-        <div className="p-5">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
-              {member.group}
             </span>
-            {member.confirmationStatus !== 'Confirmed' && (
-              <StatusBadge status={member.confirmationStatus} />
-            )}
-          </div>
-
-          <p className="text-sm leading-relaxed text-[#6B7280] line-clamp-3">{member.bio}</p>
-
-          {member.skills.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              {member.skills.slice(0, 4).map((skill) => (
-                <span
-                  key={skill}
-                  className="rounded-md bg-[#F5F5F5] px-2 py-0.5 text-xs font-medium text-[#111111]"
-                >
-                  {skill}
-                </span>
-              ))}
-            </div>
-          )}
+          </p>
         </div>
       </div>
 
-      <div className="flex items-center justify-between border-t border-neutral-100 px-5 py-3.5 bg-[#F5F5F5]/40">
-        {hasSocials ? (
-          <div className="flex items-center gap-2">
-            {member.socialLinks.telegram && (
-              <a
-                href={member.socialLinks.telegram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-md bg-white p-1.5 text-[#111111] shadow-sm transition hover:text-[#F06427]"
-                aria-label={`${member.fullName} Telegram`}
+      <div className="flex flex-1 flex-col p-5">
+        <p className="text-sm leading-relaxed text-[#5B6B7F] line-clamp-3">{member.bio}</p>
+
+        {member.skills.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {member.skills.slice(0, 3).map((skill) => (
+              <span
+                key={skill}
+                className="rounded-md border border-slate-200 bg-[#F6F8FB] px-2 py-1 text-[11px] font-medium text-[#3D4F63]"
               >
-                <Send className="h-3.5 w-3.5" />
-              </a>
-            )}
-            {member.socialLinks.linkedin && (
-              <a
-                href={member.socialLinks.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-md bg-white px-2 py-1 text-xs font-semibold text-[#111111] shadow-sm transition hover:text-[#F06427]"
-              >
-                in
-              </a>
-            )}
-            {member.socialLinks.facebook && (
-              <a
-                href={member.socialLinks.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-md bg-white px-2 py-1 text-xs font-semibold text-[#111111] shadow-sm transition hover:text-[#F06427]"
-              >
-                fb
-              </a>
-            )}
-            {member.socialLinks.other && (
-              <a
-                href={member.socialLinks.other}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-md bg-white p-1.5 text-[#111111] shadow-sm transition hover:text-[#F06427]"
-                aria-label="External link"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            )}
+                {skill}
+              </span>
+            ))}
           </div>
-        ) : (
-          <span className="text-xs text-[#6B7280]">
-            {isTba ? 'Role awaiting appointment' : 'Official profile'}
-          </span>
         )}
 
-        {onSelect && (
-          <button
-            type="button"
-            onClick={() => onSelect(member)}
-            className="text-xs font-semibold text-[#F06427] transition hover:underline"
-          >
-            View Details &amp; Photo →
-          </button>
-        )}
+        <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+          {hasSocials ? (
+            <div className="flex items-center gap-2">
+              {member.socialLinks.telegram && (
+                <a
+                  href={member.socialLinks.telegram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#F6F8FB] text-[#5B6B7F] ring-1 ring-slate-200 transition hover:bg-[#EEF5FF] hover:text-[#3B8BFF] hover:ring-[#3B8BFF]/30"
+                  aria-label={`${member.fullName} Telegram`}
+                >
+                  <Send className="h-3.5 w-3.5" />
+                </a>
+              )}
+              {member.socialLinks.linkedin && (
+                <a
+                  href={member.socialLinks.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex h-8 items-center justify-center rounded-lg bg-[#F6F8FB] px-2.5 text-[11px] font-bold text-[#5B6B7F] ring-1 ring-slate-200 transition hover:bg-[#EEF5FF] hover:text-[#3B8BFF] hover:ring-[#3B8BFF]/30"
+                >
+                  in
+                </a>
+              )}
+              {member.socialLinks.facebook && (
+                <a
+                  href={member.socialLinks.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex h-8 items-center justify-center rounded-lg bg-[#F6F8FB] px-2.5 text-[11px] font-bold text-[#5B6B7F] ring-1 ring-slate-200 transition hover:bg-[#EEF5FF] hover:text-[#3B8BFF] hover:ring-[#3B8BFF]/30"
+                >
+                  fb
+                </a>
+              )}
+              {member.socialLinks.other && (
+                <a
+                  href={member.socialLinks.other}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#F6F8FB] text-[#5B6B7F] ring-1 ring-slate-200 transition hover:bg-[#EEF5FF] hover:text-[#3B8BFF] hover:ring-[#3B8BFF]/30"
+                  aria-label="External link"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              )}
+            </div>
+          ) : (
+            <span className="text-xs text-[#7A8A9C]">
+              {isTba ? 'Role awaiting appointment' : 'Official profile'}
+            </span>
+          )}
+
+          {onSelect && (
+            <button
+              type="button"
+              onClick={() => onSelect(member)}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3B8BFF] transition-all duration-200 group-hover:gap-2 hover:text-[#2F74DB]"
+            >
+              View profile
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </div>
     </article>
   );

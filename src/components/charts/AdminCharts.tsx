@@ -51,7 +51,7 @@ export const AdminCharts: React.FC<AdminChartsProps> = ({ applications }) => {
       total: applications.length,
       items: [
         { label: 'Approved', count: approved, pct: (approved / total) * 100, color: '#16A34A' },
-        { label: 'Pending', count: pending, pct: (pending / total) * 100, color: '#F06427' },
+        { label: 'Pending', count: pending, pct: (pending / total) * 100, color: '#3B8BFF' },
         { label: 'Rejected', count: rejected, pct: (rejected / total) * 100, color: '#DC2626' },
       ],
     };
@@ -90,29 +90,29 @@ export const AdminCharts: React.FC<AdminChartsProps> = ({ applications }) => {
       <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-base font-bold text-[#111111]">Applications by Department</h3>
-            <p className="text-xs text-[#6B7280]">Live distribution across JJU departments</p>
+            <h3 className="text-base font-bold text-[#0B1F3B]">Applications by Department</h3>
+            <p className="text-xs text-[#5B6B7F]">Live distribution across JJU departments</p>
           </div>
-          <span className="rounded-lg bg-[#F5F5F5] px-2.5 py-1 text-xs font-semibold text-[#111111]">
+          <span className="rounded-lg bg-[#F6F8FB] px-2.5 py-1 text-xs font-semibold text-[#0B1F3B]">
             {applications.length} Total
           </span>
         </div>
 
         <div className="mt-5 space-y-3">
           {departmentCounts.length === 0 ? (
-            <p className="text-sm text-[#6B7280]">No applicant records yet.</p>
+            <p className="text-sm text-[#5B6B7F]">No applicant records yet.</p>
           ) : (
             departmentCounts.map((item) => {
               const widthPct = Math.round((item.count / maxDeptCount) * 100);
               return (
                 <div key={item.label}>
                   <div className="mb-1 flex items-center justify-between text-xs">
-                    <span className="truncate font-medium text-[#111111] pr-2">{item.label}</span>
-                    <span className="font-bold text-[#F06427]">{item.count}</span>
+                    <span className="truncate font-medium text-[#0B1F3B] pr-2">{item.label}</span>
+                    <span className="font-bold text-[#3B8BFF]">{item.count}</span>
                   </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#F5F5F5]">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#F6F8FB]">
                     <div
-                      className="h-full rounded-full bg-[#F06427] transition-all duration-500"
+                      className="h-full rounded-full bg-[#3B8BFF] transition-all duration-500"
                       style={{ width: `${widthPct}%` }}
                     />
                   </div>
@@ -126,8 +126,8 @@ export const AdminCharts: React.FC<AdminChartsProps> = ({ applications }) => {
       {/* Chart 2: Application Status Distribution (SVG Donut) */}
       <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
         <div>
-          <h3 className="text-base font-bold text-[#111111]">Application Status Distribution</h3>
-          <p className="text-xs text-[#6B7280]">Breakdown of Approved, Pending, and Rejected</p>
+          <h3 className="text-base font-bold text-[#0B1F3B]">Application Status Distribution</h3>
+          <p className="text-xs text-[#5B6B7F]">Breakdown of Approved, Pending, and Rejected</p>
         </div>
 
         <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row">
@@ -138,7 +138,7 @@ export const AdminCharts: React.FC<AdminChartsProps> = ({ applications }) => {
                 cy="70"
                 r={radius}
                 fill="none"
-                stroke="#F5F5F5"
+                stroke="#F6F8FB"
                 strokeWidth="18"
               />
               {statusStats.total > 0 &&
@@ -163,10 +163,10 @@ export const AdminCharts: React.FC<AdminChartsProps> = ({ applications }) => {
                 })}
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="font-display text-2xl font-extrabold text-[#111111]">
+              <span className="font-display text-2xl font-extrabold text-[#0B1F3B]">
                 {statusStats.total}
               </span>
-              <span className="text-[11px] font-medium text-[#6B7280]">Applicants</span>
+              <span className="text-[11px] font-medium text-[#5B6B7F]">Applicants</span>
             </div>
           </div>
 
@@ -174,18 +174,18 @@ export const AdminCharts: React.FC<AdminChartsProps> = ({ applications }) => {
             {statusStats.items.map((item) => (
               <div
                 key={item.label}
-                className="flex items-center justify-between rounded-xl border border-neutral-100 bg-[#F5F5F5]/60 px-3.5 py-2.5"
+                className="flex items-center justify-between rounded-xl border border-neutral-100 bg-[#F6F8FB]/60 px-3.5 py-2.5"
               >
-                <span className="flex items-center gap-2 text-sm font-semibold text-[#111111]">
+                <span className="flex items-center gap-2 text-sm font-semibold text-[#0B1F3B]">
                   <span
                     className="h-3 w-3 rounded-full"
                     style={{ backgroundColor: item.color }}
                   />
                   {item.label}
                 </span>
-                <span className="text-sm font-bold text-[#111111]">
+                <span className="text-sm font-bold text-[#0B1F3B]">
                   {item.count}{' '}
-                  <span className="text-xs font-normal text-[#6B7280]">
+                  <span className="text-xs font-normal text-[#5B6B7F]">
                     ({statusStats.total ? Math.round(item.pct) : 0}%)
                   </span>
                 </span>
@@ -198,8 +198,8 @@ export const AdminCharts: React.FC<AdminChartsProps> = ({ applications }) => {
       {/* Chart 3: Membership by Academic Year */}
       <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
         <div>
-          <h3 className="text-base font-bold text-[#111111]">Membership by Academic Year</h3>
-          <p className="text-xs text-[#6B7280]">Student year representation</p>
+          <h3 className="text-base font-bold text-[#0B1F3B]">Membership by Academic Year</h3>
+          <p className="text-xs text-[#5B6B7F]">Student year representation</p>
         </div>
 
         <div className="mt-6 flex h-48 items-end justify-between gap-2 border-b border-neutral-200 pb-2 pt-4">
@@ -207,11 +207,11 @@ export const AdminCharts: React.FC<AdminChartsProps> = ({ applications }) => {
             const heightPct = item.count === 0 ? 4 : Math.max(12, Math.round((item.count / maxYearCount) * 100));
             return (
               <div key={item.year} className="flex flex-1 flex-col items-center gap-2 h-full justify-end">
-                <span className="text-xs font-bold text-[#111111]">{item.count}</span>
+                <span className="text-xs font-bold text-[#0B1F3B]">{item.count}</span>
                 <div className="flex w-full max-w-[44px] flex-1 items-end">
                   <div
                     className={`w-full rounded-t-lg transition-all duration-500 ${
-                      item.count > 0 ? 'bg-[#111111] hover:bg-[#F06427]' : 'bg-neutral-200'
+                      item.count > 0 ? 'bg-[#0B1F3B] hover:bg-[#3B8BFF]' : 'bg-neutral-200'
                     }`}
                     style={{ height: `${heightPct}%` }}
                     title={`${item.year}: ${item.count}`}
@@ -223,7 +223,7 @@ export const AdminCharts: React.FC<AdminChartsProps> = ({ applications }) => {
         </div>
         <div className="mt-2 flex justify-between gap-2 text-center">
           {yearCounts.map((item) => (
-            <span key={item.year} className="flex-1 text-[11px] font-medium text-[#6B7280]">
+            <span key={item.year} className="flex-1 text-[11px] font-medium text-[#5B6B7F]">
               {item.short}
             </span>
           ))}
@@ -233,12 +233,12 @@ export const AdminCharts: React.FC<AdminChartsProps> = ({ applications }) => {
       {/* Chart 4: Cumulative Membership Growth */}
       <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
         <div>
-          <h3 className="text-base font-bold text-[#111111]">Membership Growth</h3>
-          <p className="text-xs text-[#6B7280]">Cumulative applications over time (localStorage)</p>
+          <h3 className="text-base font-bold text-[#0B1F3B]">Membership Growth</h3>
+          <p className="text-xs text-[#5B6B7F]">Cumulative applications over time (localStorage)</p>
         </div>
 
         {growthSeries.length === 0 ? (
-          <p className="mt-8 text-sm text-[#6B7280]">No timestamped application data yet.</p>
+          <p className="mt-8 text-sm text-[#5B6B7F]">No timestamped application data yet.</p>
         ) : (
           <div className="mt-5">
             {(() => {
@@ -280,10 +280,10 @@ export const AdminCharts: React.FC<AdminChartsProps> = ({ applications }) => {
                     />
                     {points.length > 1 && (
                       <>
-                        <path d={areaPath} fill="#F06427" fillOpacity="0.12" />
+                        <path d={areaPath} fill="#3B8BFF" fillOpacity="0.12" />
                         <polyline
                           fill="none"
-                          stroke="#F06427"
+                          stroke="#3B8BFF"
                           strokeWidth="3"
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -297,7 +297,7 @@ export const AdminCharts: React.FC<AdminChartsProps> = ({ applications }) => {
                           cx={p.x}
                           cy={p.y}
                           r="5"
-                          fill="#111111"
+                          fill="#0B1F3B"
                           stroke="#FFFFFF"
                           strokeWidth="2"
                         />
@@ -307,14 +307,14 @@ export const AdminCharts: React.FC<AdminChartsProps> = ({ applications }) => {
                           textAnchor="middle"
                           fontSize="11"
                           fontWeight="700"
-                          fill="#111111"
+                          fill="#0B1F3B"
                         >
                           {p.cumulative}
                         </text>
                       </g>
                     ))}
                   </svg>
-                  <div className="mt-1 flex justify-between px-4 text-[11px] font-medium text-[#6B7280]">
+                  <div className="mt-1 flex justify-between px-4 text-[11px] font-medium text-[#5B6B7F]">
                     {growthSeries.map((pt) => (
                       <span key={pt.month}>
                         {pt.month} (+{pt.added})

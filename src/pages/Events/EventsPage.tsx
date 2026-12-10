@@ -133,10 +133,12 @@ export const EventsPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-white">
-      <section className="bg-[#111111] py-14 text-white sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#F06427]">
+    <div className="bg-white overflow-x-hidden">
+      <section className="relative overflow-hidden bg-[#08172C] py-16 text-white sm:py-20">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_75%_20%,rgba(59,139,255,0.26),transparent_60%)]" />
+        <div className="bg-tech-grid absolute inset-0 opacity-30" />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#3B8BFF]/30 bg-[#3B8BFF]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#8BC2FF]">
             JJUTEXA Calendar
           </span>
           <h1 className="mt-2 font-display text-3xl font-extrabold sm:text-5xl">
@@ -156,13 +158,13 @@ export const EventsPage: React.FC = () => {
           <div className="mb-8 space-y-4 border-b border-neutral-200 pb-6">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div className="relative w-full max-w-md">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6B7F]" />
                 <input
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search events, locations, workshops..."
-                  className="w-full rounded-xl border border-neutral-300 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-[#F06427] focus:outline-none focus:ring-2 focus:ring-[#F06427]/20"
+                  className="w-full rounded-xl border border-neutral-300 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-[#3B8BFF] focus:outline-none focus:ring-2 focus:ring-[#3B8BFF]/20"
                 />
               </div>
 
@@ -174,8 +176,8 @@ export const EventsPage: React.FC = () => {
                     onClick={() => setTimeline(t)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                       timeline === t
-                        ? 'bg-[#111111] text-white'
-                        : 'bg-[#F5F5F5] text-[#6B7280] hover:text-[#111111]'
+                        ? 'bg-[#0B1F3B] text-white'
+                        : 'bg-[#F6F8FB] text-[#5B6B7F] hover:text-[#0B1F3B]'
                     }`}
                   >
                     {t}
@@ -192,8 +194,8 @@ export const EventsPage: React.FC = () => {
                   onClick={() => setCategory(cat)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                     category === cat
-                      ? 'bg-[#F06427] text-white'
-                      : 'bg-[#F5F5F5] text-[#111111] hover:bg-neutral-200'
+                      ? 'bg-[#3B8BFF] text-white'
+                      : 'bg-[#F6F8FB] text-[#0B1F3B] hover:bg-neutral-200'
                   }`}
                 >
                   {cat}
@@ -215,7 +217,7 @@ export const EventsPage: React.FC = () => {
                     setCategory('All');
                     setTimeline('All');
                   }}
-                  className="rounded-lg bg-[#F06427] px-4 py-2 text-xs font-semibold text-white"
+                  className="rounded-lg bg-[#3B8BFF] px-4 py-2 text-xs font-semibold text-white"
                 >
                   Reset Filters
                 </button>
@@ -239,22 +241,22 @@ export const EventsPage: React.FC = () => {
           )}
 
           {/* Check Event Registration */}
-          <div className="mt-14 rounded-2xl border border-neutral-200 bg-[#F5F5F5] p-6 sm:p-8">
-            <h2 className="text-xl font-bold text-[#111111]">Verify Event Registration</h2>
-            <p className="mt-1 text-sm text-[#6B7280]">
-              Enter your Student ID or Event Reference Number (<code className="text-[#F06427]">EVT-...</code>).
+          <div className="mt-14 rounded-2xl border border-neutral-200 bg-[#F6F8FB] p-6 sm:p-8">
+            <h2 className="text-xl font-bold text-[#0B1F3B]">Verify Event Registration</h2>
+            <p className="mt-1 text-sm text-[#5B6B7F]">
+              Enter your Student ID or Event Reference Number (<code className="text-[#3B8BFF]">EVT-...</code>).
             </p>
             <input
               type="text"
               value={lookupQuery}
               onChange={(e) => setLookupQuery(e.target.value)}
               placeholder="e.g., JJU/0101/16 or EVT-2026-9012"
-              className="mt-4 w-full max-w-md rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm focus:border-[#F06427] focus:outline-none"
+              className="mt-4 w-full max-w-md rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm focus:border-[#3B8BFF] focus:outline-none"
             />
             {lookupQuery.trim() && (
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {matchingRegistrations.length === 0 ? (
-                  <p className="text-sm text-[#6B7280]">
+                  <p className="text-sm text-[#5B6B7F]">
                     No event registrations found for &ldquo;{lookupQuery}&rdquo;.
                   </p>
                 ) : (
@@ -264,13 +266,13 @@ export const EventsPage: React.FC = () => {
                       className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[#F06427]">
+                        <span className="text-xs font-bold text-[#3B8BFF]">
                           {reg.referenceNumber}
                         </span>
                         <StatusBadge status={reg.status} />
                       </div>
-                      <p className="mt-1.5 text-sm font-bold text-[#111111]">{reg.eventTitle}</p>
-                      <p className="mt-1 text-xs text-[#6B7280]">
+                      <p className="mt-1.5 text-sm font-bold text-[#0B1F3B]">{reg.eventTitle}</p>
+                      <p className="mt-1 text-xs text-[#5B6B7F]">
                         {reg.studentName} ({reg.studentId}) • {formatDateTime(reg.registeredAt)}
                       </p>
                     </div>
@@ -307,7 +309,7 @@ export const EventsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveEvent(null)}
-                  className="mt-4 rounded-lg bg-[#111111] px-4 py-2 text-xs font-semibold text-white"
+                  className="mt-4 rounded-lg bg-[#0B1F3B] px-4 py-2 text-xs font-semibold text-white"
                 >
                   Done
                 </button>
@@ -322,7 +324,7 @@ export const EventsPage: React.FC = () => {
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-semibold text-[#111111]">
+                    <label className="block text-xs font-semibold text-[#0B1F3B]">
                       Full Name *
                     </label>
                     <input
@@ -330,11 +332,11 @@ export const EventsPage: React.FC = () => {
                       required
                       value={studentName}
                       onChange={(e) => setStudentName(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#F06427] focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#3B8BFF] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#111111]">
+                    <label className="block text-xs font-semibold text-[#0B1F3B]">
                       Student ID *
                     </label>
                     <input
@@ -342,43 +344,43 @@ export const EventsPage: React.FC = () => {
                       required
                       value={studentId}
                       onChange={(e) => setStudentId(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#F06427] focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#3B8BFF] focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-semibold text-[#111111]">Email *</label>
+                    <label className="block text-xs font-semibold text-[#0B1F3B]">Email *</label>
                     <input
                       type="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#F06427] focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#3B8BFF] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#111111]">Phone *</label>
+                    <label className="block text-xs font-semibold text-[#0B1F3B]">Phone *</label>
                     <input
                       type="tel"
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#F06427] focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#3B8BFF] focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-semibold text-[#111111]">
+                    <label className="block text-xs font-semibold text-[#0B1F3B]">
                       Department *
                     </label>
                     <select
                       value={department}
                       onChange={(e) => setDepartment(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#F06427] focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#3B8BFF] focus:outline-none"
                     >
                       {DEPARTMENTS.map((d) => (
                         <option key={d} value={d}>
@@ -388,13 +390,13 @@ export const EventsPage: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#111111]">
+                    <label className="block text-xs font-semibold text-[#0B1F3B]">
                       Academic Year *
                     </label>
                     <select
                       value={academicYear}
                       onChange={(e) => setAcademicYear(e.target.value as AcademicYear)}
-                      className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#F06427] focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#3B8BFF] focus:outline-none"
                     >
                       {ACADEMIC_YEARS.map((y) => (
                         <option key={y} value={y}>
@@ -406,14 +408,14 @@ export const EventsPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#111111]">
+                  <label className="block text-xs font-semibold text-[#0B1F3B]">
                     Notes or Questions (Optional)
                   </label>
                   <textarea
                     rows={2}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#F06427] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#3B8BFF] focus:outline-none"
                   />
                 </div>
 
@@ -421,13 +423,13 @@ export const EventsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActiveEvent(null)}
-                    className="rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium text-[#111111]"
+                    className="rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium text-[#0B1F3B]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="rounded-lg bg-[#F06427] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#D9541C]"
+                    className="rounded-lg bg-[#3B8BFF] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#2F74DB]"
                   >
                     Confirm Registration
                   </button>

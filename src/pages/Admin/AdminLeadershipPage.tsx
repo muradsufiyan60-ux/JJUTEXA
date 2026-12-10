@@ -118,17 +118,17 @@ export const AdminLeadershipPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-[#111111]">
+          <h1 className="font-display text-2xl font-extrabold text-[#0B1F3B]">
             Leadership Management
           </h1>
-          <p className="text-sm text-[#6B7280]">
+          <p className="text-sm text-[#5B6B7F]">
             Add, edit, upload profile photos, and manage executive &amp; team head positions.
           </p>
         </div>
         <button
           type="button"
           onClick={openNew}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#F06427] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#D9541C]"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#3B8BFF] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#2F74DB]"
         >
           <Plus className="h-4 w-4" />
           Add Leader
@@ -137,7 +137,7 @@ export const AdminLeadershipPage: React.FC = () => {
 
       <div className="flex flex-col gap-3 rounded-2xl border border-neutral-200 bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative w-full max-w-md">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6B7F]" />
           <input
             type="search"
             value={search}
@@ -146,7 +146,7 @@ export const AdminLeadershipPage: React.FC = () => {
               setPage(1);
             }}
             placeholder="Search name, position, department..."
-            className="w-full rounded-lg border border-neutral-300 py-2 pl-9 pr-3 text-sm focus:border-[#F06427] focus:outline-none"
+            className="w-full rounded-lg border border-neutral-300 py-2 pl-9 pr-3 text-sm focus:border-[#3B8BFF] focus:outline-none"
           />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -159,7 +159,7 @@ export const AdminLeadershipPage: React.FC = () => {
                 setPage(1);
               }}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                groupFilter === g ? 'bg-[#111111] text-white' : 'bg-[#F5F5F5] text-[#6B7280]'
+                groupFilter === g ? 'bg-[#0B1F3B] text-white' : 'bg-[#F6F8FB] text-[#5B6B7F]'
               }`}
             >
               {g}
@@ -171,7 +171,7 @@ export const AdminLeadershipPage: React.FC = () => {
               setVisibilityFilter(e.target.value as 'All' | 'Published' | 'Hidden');
               setPage(1);
             }}
-            className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-semibold text-[#111111]"
+            className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-semibold text-[#0B1F3B]"
             aria-label="Filter by website visibility"
           >
             <option value="All">All Visibility</option>
@@ -189,7 +189,7 @@ export const AdminLeadershipPage: React.FC = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-neutral-200 bg-[#F5F5F5] text-xs font-bold uppercase tracking-wider text-[#6B7280]">
+              <thead className="border-b border-neutral-200 bg-[#F6F8FB] text-xs font-bold uppercase tracking-wider text-[#5B6B7F]">
                 <tr>
                   <th className="px-4 py-3">Order</th>
                   <th className="px-4 py-3">Leader</th>
@@ -204,28 +204,28 @@ export const AdminLeadershipPage: React.FC = () => {
                 {paginated.map((member) => {
                   const isPub = member.isPublished !== false;
                   return (
-                    <tr key={member.id} className="hover:bg-[#F5F5F5]/50">
+                    <tr key={member.id} className="hover:bg-[#F6F8FB]/50">
                       <td className="px-4 py-3 font-mono text-xs font-bold">
                         #{member.displayOrder}
                       </td>
                       <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <div className="h-9 w-9 overflow-hidden rounded-full bg-[#111111] text-xs font-bold text-[#F06427] flex items-center justify-center shrink-0">
+                        <div className="flex flex-wrap items-center gap-3">
+                          <div className="h-9 w-9 overflow-hidden rounded-full bg-[#0B1F3B] text-xs font-bold text-[#3B8BFF] flex items-center justify-center shrink-0">
                             {member.photoUrl ? (
                               <MediaImage src={member.photoUrl} alt={member.fullName} />
                             ) : (
                               member.fullName.slice(0, 2).toUpperCase()
                             )}
                           </div>
-                          <span className="font-bold text-[#111111]">{member.fullName}</span>
+                          <span className="font-bold text-[#0B1F3B]">{member.fullName}</span>
                         </div>
                       </td>
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-[#F06427]">{member.position}</p>
-                        <p className="text-xs text-[#6B7280]">{member.group}</p>
+                        <p className="font-semibold text-[#3B8BFF]">{member.position}</p>
+                        <p className="text-xs text-[#5B6B7F]">{member.group}</p>
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#6B7280]">
-                        <p className="font-medium text-[#111111]">{member.department}</p>
+                      <td className="px-4 py-3 text-xs text-[#5B6B7F]">
+                        <p className="font-medium text-[#0B1F3B]">{member.department}</p>
                         <p>{member.academicYear}</p>
                       </td>
                       <td className="px-4 py-3">
@@ -241,7 +241,7 @@ export const AdminLeadershipPage: React.FC = () => {
                             onClick={() => toggleLeadershipVisibility(member.id)}
                             className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold transition ${
                               isPub
-                                ? 'bg-neutral-100 text-[#111111] hover:bg-amber-50 hover:text-amber-800'
+                                ? 'bg-neutral-100 text-[#0B1F3B] hover:bg-amber-50 hover:text-amber-800'
                                 : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
                             }`}
                             title={isPub ? 'Hide from public website' : 'Publish to public website'}
@@ -261,7 +261,7 @@ export const AdminLeadershipPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openEdit(member)}
-                            className="rounded-lg p-1.5 text-[#6B7280] hover:bg-neutral-100 hover:text-[#111111]"
+                            className="rounded-lg p-1.5 text-[#5B6B7F] hover:bg-neutral-100 hover:text-[#0B1F3B]"
                             title="Edit"
                           >
                             <Edit3 className="h-4 w-4" />
@@ -385,12 +385,12 @@ export const AdminLeadershipPage: React.FC = () => {
             onChange={(url) => setForm({ ...form, photoUrl: url })}
           />
 
-          <label className="flex items-center gap-2.5 rounded-xl border border-neutral-200 bg-[#F5F5F5] px-3.5 py-2.5 text-xs font-semibold text-[#111111]">
+          <label className="flex items-center gap-2.5 rounded-xl border border-neutral-200 bg-[#F6F8FB] px-3.5 py-2.5 text-xs font-semibold text-[#0B1F3B]">
             <input
               type="checkbox"
               checked={form.isPublished !== false}
               onChange={(e) => setForm({ ...form, isPublished: e.target.checked })}
-              className="h-4 w-4 accent-[#F06427]"
+              className="h-4 w-4 accent-[#3B8BFF]"
             />
             Publish on Public Website (uncheck to keep hidden from public visitors)
           </label>
@@ -496,7 +496,7 @@ export const AdminLeadershipPage: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#F06427] px-5 py-2 text-xs font-bold text-white"
+              className="rounded-lg bg-[#3B8BFF] px-5 py-2 text-xs font-bold text-white"
             >
               Save Profile
             </button>

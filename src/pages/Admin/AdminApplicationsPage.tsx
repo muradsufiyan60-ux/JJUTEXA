@@ -164,10 +164,10 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-[#111111]">
+          <h1 className="font-display text-2xl font-extrabold text-[#0B1F3B]">
             {mode === 'approved' ? 'Approved Members Directory' : 'Membership Applications'}
           </h1>
-          <p className="text-sm text-[#6B7280]">
+          <p className="text-sm text-[#5B6B7F]">
             {mode === 'approved'
               ? 'Manage approved General and Active JJUTEXA members.'
               : 'Review incoming applications, update statuses, add notes, and export CSV records.'}
@@ -176,7 +176,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
         <button
           type="button"
           onClick={handleExportCsv}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#111111] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#F06427]"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#0B1F3B] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#3B8BFF]"
         >
           <Download className="h-4 w-4" />
           Export CSV ({filtered.length})
@@ -186,23 +186,23 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
       {/* Summary Stats */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div className="rounded-2xl border border-neutral-200 bg-white p-4">
-          <p className="text-xs font-semibold text-[#6B7280]">Total Applicants</p>
-          <p className="mt-1 font-display text-2xl font-extrabold text-[#111111]">{stats.total}</p>
+          <p className="text-xs font-semibold text-[#5B6B7F]">Total Applicants</p>
+          <p className="mt-1 font-display text-2xl font-extrabold text-[#0B1F3B]">{stats.total}</p>
         </div>
         <div className="rounded-2xl border border-neutral-200 bg-white p-4">
-          <p className="text-xs font-semibold text-[#6B7280]">Approved Members</p>
+          <p className="text-xs font-semibold text-[#5B6B7F]">Approved Members</p>
           <p className="mt-1 font-display text-2xl font-extrabold text-emerald-600">
             {stats.approved}
           </p>
         </div>
         <div className="rounded-2xl border border-neutral-200 bg-white p-4">
-          <p className="text-xs font-semibold text-[#6B7280]">Pending Review</p>
-          <p className="mt-1 font-display text-2xl font-extrabold text-[#F06427]">
+          <p className="text-xs font-semibold text-[#5B6B7F]">Pending Review</p>
+          <p className="mt-1 font-display text-2xl font-extrabold text-[#3B8BFF]">
             {stats.pending}
           </p>
         </div>
         <div className="rounded-2xl border border-neutral-200 bg-white p-4">
-          <p className="text-xs font-semibold text-[#6B7280]">Rejected</p>
+          <p className="text-xs font-semibold text-[#5B6B7F]">Rejected</p>
           <p className="mt-1 font-display text-2xl font-extrabold text-red-600">
             {stats.rejected}
           </p>
@@ -213,7 +213,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
       <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-5">
           <div className="relative lg:col-span-2">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6B7F]" />
             <input
               type="search"
               value={search}
@@ -222,7 +222,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
                 setPage(1);
               }}
               placeholder="Search name, student ID, or reference..."
-              className="w-full rounded-lg border border-neutral-300 py-2 pl-9 pr-3 text-sm focus:border-[#F06427] focus:outline-none"
+              className="w-full rounded-lg border border-neutral-300 py-2 pl-9 pr-3 text-sm focus:border-[#3B8BFF] focus:outline-none"
             />
           </div>
 
@@ -232,7 +232,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
               setDeptFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#F06427] focus:outline-none"
+            className="rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#3B8BFF] focus:outline-none"
           >
             <option value="All">All Departments</option>
             {departments.map((d) => (
@@ -248,7 +248,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
               setYearFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#F06427] focus:outline-none"
+            className="rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#3B8BFF] focus:outline-none"
           >
             <option value="All">All Academic Years</option>
             {YEARS.map((y) => (
@@ -258,7 +258,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
             ))}
           </select>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {mode === 'all' && (
               <select
                 value={statusFilter}
@@ -266,7 +266,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
                   setStatusFilter(e.target.value as 'All' | ApplicationStatus);
                   setPage(1);
                 }}
-                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#F06427] focus:outline-none"
+                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#3B8BFF] focus:outline-none"
               >
                 <option value="All">All Statuses</option>
                 <option value="Pending">Pending</option>
@@ -277,7 +277,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest' | 'name')}
-              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#F06427] focus:outline-none"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#3B8BFF] focus:outline-none"
             >
               <option value="newest">Newest</option>
               <option value="oldest">Oldest</option>
@@ -299,7 +299,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-neutral-200 bg-[#F5F5F5] text-xs font-bold uppercase tracking-wider text-[#6B7280]">
+              <thead className="border-b border-neutral-200 bg-[#F6F8FB] text-xs font-bold uppercase tracking-wider text-[#5B6B7F]">
                 <tr>
                   <th className="px-4 py-3">Applicant</th>
                   <th className="px-4 py-3">Student ID</th>
@@ -311,17 +311,17 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
               </thead>
               <tbody className="divide-y divide-neutral-100">
                 {paginated.map((app) => (
-                  <tr key={app.id} className="hover:bg-[#F5F5F5]/50">
+                  <tr key={app.id} className="hover:bg-[#F6F8FB]/50">
                     <td className="px-4 py-3.5">
-                      <p className="font-bold text-[#111111]">{app.fullName}</p>
-                      <p className="text-xs text-[#6B7280]">{app.referenceNumber}</p>
+                      <p className="font-bold text-[#0B1F3B]">{app.fullName}</p>
+                      <p className="text-xs text-[#5B6B7F]">{app.referenceNumber}</p>
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-xs font-semibold text-[#111111]">
+                    <td className="px-4 py-3.5 font-mono text-xs font-semibold text-[#0B1F3B]">
                       {app.studentId}
                     </td>
                     <td className="px-4 py-3.5">
-                      <p className="font-medium text-[#111111]">{app.department}</p>
-                      <p className="text-xs text-[#6B7280]">{app.academicYear}</p>
+                      <p className="font-medium text-[#0B1F3B]">{app.department}</p>
+                      <p className="text-xs text-[#5B6B7F]">{app.academicYear}</p>
                     </td>
                     <td className="px-4 py-3.5">
                       <StatusBadge status={app.status} />
@@ -334,7 +334,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
                         <button
                           type="button"
                           onClick={() => openDetails(app)}
-                          className="rounded-lg p-1.5 text-[#111111] hover:bg-neutral-100"
+                          className="rounded-lg p-1.5 text-[#0B1F3B] hover:bg-neutral-100"
                           title="View Details & Review"
                         >
                           <Eye className="h-4 w-4" />
@@ -362,7 +362,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
                         <button
                           type="button"
                           onClick={() => setEditApp(app)}
-                          className="rounded-lg p-1.5 text-[#6B7280] hover:bg-neutral-100 hover:text-[#111111]"
+                          className="rounded-lg p-1.5 text-[#5B6B7F] hover:bg-neutral-100 hover:text-[#0B1F3B]"
                           title="Edit"
                         >
                           <Edit3 className="h-4 w-4" />
@@ -405,28 +405,28 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={detailApp.status} />
               <StatusBadge status={detailApp.membershipTier} />
-              <span className="text-xs text-[#6B7280]">
+              <span className="text-xs text-[#5B6B7F]">
                 Submitted {formatDateTime(detailApp.submittedAt)}
               </span>
             </div>
 
-            <div className="grid gap-3 rounded-xl bg-[#F5F5F5] p-4 sm:grid-cols-2">
+            <div className="grid gap-3 rounded-xl bg-[#F6F8FB] p-4 sm:grid-cols-2">
               <div>
-                <p className="text-xs text-[#6B7280]">Email</p>
+                <p className="text-xs text-[#5B6B7F]">Email</p>
                 <p className="font-semibold">{detailApp.universityEmail}</p>
               </div>
               <div>
-                <p className="text-xs text-[#6B7280]">Phone</p>
+                <p className="text-xs text-[#5B6B7F]">Phone</p>
                 <p className="font-semibold">{detailApp.phone}</p>
               </div>
               <div>
-                <p className="text-xs text-[#6B7280]">College / Department</p>
+                <p className="text-xs text-[#5B6B7F]">College / Department</p>
                 <p className="font-semibold">
                   {detailApp.college} — {detailApp.department}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-[#6B7280]">Academic Year / Gender</p>
+                <p className="text-xs text-[#5B6B7F]">Academic Year / Gender</p>
                 <p className="font-semibold">
                   {detailApp.academicYear} {detailApp.gender ? `• ${detailApp.gender}` : ''}
                 </p>
@@ -434,10 +434,10 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
             </div>
 
             <div>
-              <p className="text-xs font-bold uppercase text-[#6B7280]">Technical Skills</p>
+              <p className="text-xs font-bold uppercase text-[#5B6B7F]">Technical Skills</p>
               <div className="mt-1 flex flex-wrap gap-1.5">
                 {detailApp.technicalSkills.map((s) => (
-                  <span key={s} className="rounded-md bg-[#F5F5F5] px-2.5 py-1 text-xs font-medium">
+                  <span key={s} className="rounded-md bg-[#F6F8FB] px-2.5 py-1 text-xs font-medium">
                     {s}
                   </span>
                 ))}
@@ -445,10 +445,10 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
             </div>
 
             <div>
-              <p className="text-xs font-bold uppercase text-[#6B7280]">Technology Interests</p>
+              <p className="text-xs font-bold uppercase text-[#5B6B7F]">Technology Interests</p>
               <div className="mt-1 flex flex-wrap gap-1.5">
                 {detailApp.technologyInterests.map((i) => (
-                  <span key={i} className="rounded-md bg-[#FFF3ED] px-2.5 py-1 text-xs font-medium text-[#F06427]">
+                  <span key={i} className="rounded-md bg-[#EEF5FF] px-2.5 py-1 text-xs font-medium text-[#3B8BFF]">
                     {i}
                   </span>
                 ))}
@@ -456,26 +456,26 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
             </div>
 
             <div>
-              <p className="text-xs font-bold uppercase text-[#6B7280]">Motivation</p>
-              <p className="mt-1 text-[#111111]">{detailApp.motivation}</p>
+              <p className="text-xs font-bold uppercase text-[#5B6B7F]">Motivation</p>
+              <p className="mt-1 text-[#0B1F3B]">{detailApp.motivation}</p>
             </div>
 
             <div>
-              <p className="text-xs font-bold uppercase text-[#6B7280]">Planned Contribution</p>
-              <p className="mt-1 text-[#111111]">{detailApp.contribution}</p>
+              <p className="text-xs font-bold uppercase text-[#5B6B7F]">Planned Contribution</p>
+              <p className="mt-1 text-[#0B1F3B]">{detailApp.contribution}</p>
             </div>
 
             {detailApp.previousExperience && (
               <div>
-                <p className="text-xs font-bold uppercase text-[#6B7280]">Previous Experience</p>
-                <p className="mt-1 text-[#6B7280]">{detailApp.previousExperience}</p>
+                <p className="text-xs font-bold uppercase text-[#5B6B7F]">Previous Experience</p>
+                <p className="mt-1 text-[#5B6B7F]">{detailApp.previousExperience}</p>
               </div>
             )}
 
             <div className="space-y-3 border-t border-neutral-200 pt-4">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-bold text-[#111111]">
+                  <label className="block text-xs font-bold text-[#0B1F3B]">
                     Membership Tier
                   </label>
                   <select
@@ -490,7 +490,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#111111]">
+                <label className="block text-xs font-bold text-[#0B1F3B]">
                   Administrative Review Notes
                 </label>
                 <textarea
@@ -519,7 +519,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
                     setApplicationStatus(detailApp.id, 'Pending', noteInput, tierInput);
                     setDetailApp(null);
                   }}
-                  className="rounded-lg border border-neutral-300 px-4 py-2 text-xs font-bold text-[#111111] hover:bg-[#F5F5F5]"
+                  className="rounded-lg border border-neutral-300 px-4 py-2 text-xs font-bold text-[#0B1F3B] hover:bg-[#F6F8FB]"
                 >
                   Save Note (Keep Pending)
                 </button>
@@ -663,7 +663,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
               </button>
               <button
                 type="submit"
-                className="rounded-lg bg-[#F06427] px-4 py-2 text-xs font-bold text-white"
+                className="rounded-lg bg-[#3B8BFF] px-4 py-2 text-xs font-bold text-white"
               >
                 Save Changes
               </button>

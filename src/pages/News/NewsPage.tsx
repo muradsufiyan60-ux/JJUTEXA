@@ -51,10 +51,12 @@ export const NewsPage: React.FC = () => {
   }, [category, publishedNews, search]);
 
   return (
-    <div className="bg-white">
-      <section className="bg-[#111111] py-14 text-white sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#F06427]">
+    <div className="bg-white overflow-x-hidden">
+      <section className="relative overflow-hidden bg-[#08172C] py-16 text-white sm:py-20">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_75%_20%,rgba(59,139,255,0.26),transparent_60%)]" />
+        <div className="bg-tech-grid absolute inset-0 opacity-30" />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#3B8BFF]/30 bg-[#3B8BFF]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#8BC2FF]">
             JJUTEXA Newsroom
           </span>
           <h1 className="mt-2 font-display text-3xl font-extrabold sm:text-5xl">
@@ -71,39 +73,39 @@ export const NewsPage: React.FC = () => {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Featured Article */}
           {featuredArticle && category === 'All' && !search.trim() && (
-            <div className="mb-12 overflow-hidden rounded-3xl border border-[#F06427]/30 bg-[#FFF3ED]/40 shadow-card">
+            <div className="mb-12 overflow-hidden rounded-3xl border border-[#3B8BFF]/30 bg-[#EEF5FF]/40 shadow-card">
               <div className="grid items-center lg:grid-cols-12">
-                <div className="relative aspect-[16/10] h-full overflow-hidden bg-[#111111] lg:col-span-6 lg:min-h-[360px]">
+                <div className="relative aspect-[16/10] h-full overflow-hidden bg-[#0B1F3B] lg:col-span-6 lg:min-h-[360px]">
                   <MediaImage
                     src={featuredArticle.featuredImage}
                     alt={featuredArticle.title}
                     className="h-full w-full object-cover"
                   />
-                  <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[#F06427] px-3 py-1 text-xs font-bold text-white">
+                  <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[#3B8BFF] px-3 py-1 text-xs font-bold text-white">
                     <Trophy className="h-3.5 w-3.5" />
                     Featured {featuredArticle.category}
                   </span>
                 </div>
                 <div className="p-6 sm:p-10 lg:col-span-6">
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#6B7280]">
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#5B6B7F]">
                     <span className="inline-flex items-center gap-1">
-                      <Calendar className="h-3.5 w-3.5 text-[#F06427]" />
+                      <Calendar className="h-3.5 w-3.5 text-[#3B8BFF]" />
                       {formatDisplayDate(featuredArticle.publishedDate)}
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <User className="h-3.5 w-3.5 text-[#F06427]" />
+                      <User className="h-3.5 w-3.5 text-[#3B8BFF]" />
                       {featuredArticle.author}
                     </span>
                   </div>
-                  <h2 className="mt-3 font-display text-2xl font-extrabold leading-snug text-[#111111] sm:text-3xl">
+                  <h2 className="mt-3 font-display text-2xl font-extrabold leading-snug text-[#0B1F3B] sm:text-3xl">
                     {featuredArticle.title}
                   </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-[#6B7280] sm:text-base">
+                  <p className="mt-3 text-sm leading-relaxed text-[#5B6B7F] sm:text-base">
                     {featuredArticle.description}
                   </p>
                   <Link
                     to={`/news/${featuredArticle.id}`}
-                    className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#111111] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#F06427]"
+                    className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#0B1F3B] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#3B8BFF]"
                   >
                     Read Full Story
                     <ArrowRight className="h-4 w-4" />
@@ -116,13 +118,13 @@ export const NewsPage: React.FC = () => {
           {/* Search & Category Filter */}
           <div className="mb-8 flex flex-col gap-4 border-b border-neutral-200 pb-6">
             <div className="relative max-w-md">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6B7F]" />
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search news, hackathons, announcements..."
-                className="w-full rounded-xl border border-neutral-300 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-[#F06427] focus:outline-none focus:ring-2 focus:ring-[#F06427]/20"
+                className="w-full rounded-xl border border-neutral-300 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-[#3B8BFF] focus:outline-none focus:ring-2 focus:ring-[#3B8BFF]/20"
               />
             </div>
 
@@ -134,8 +136,8 @@ export const NewsPage: React.FC = () => {
                   onClick={() => setCategory(cat)}
                   className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
                     category === cat
-                      ? 'bg-[#F06427] text-white'
-                      : 'bg-[#F5F5F5] text-[#111111] hover:bg-neutral-200'
+                      ? 'bg-[#3B8BFF] text-white'
+                      : 'bg-[#F6F8FB] text-[#0B1F3B] hover:bg-neutral-200'
                   }`}
                 >
                   {cat}
@@ -155,7 +157,7 @@ export const NewsPage: React.FC = () => {
                     setSearch('');
                     setCategory('All');
                   }}
-                  className="rounded-lg bg-[#F06427] px-4 py-2 text-xs font-semibold text-white"
+                  className="rounded-lg bg-[#3B8BFF] px-4 py-2 text-xs font-semibold text-white"
                 >
                   Reset Filters
                 </button>

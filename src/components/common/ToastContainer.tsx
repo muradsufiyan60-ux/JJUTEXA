@@ -6,7 +6,7 @@ const ICON_MAP = {
   success: <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />,
   error: <AlertCircle className="h-5 w-5 text-red-600 shrink-0" />,
   warning: <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0" />,
-  info: <Info className="h-5 w-5 text-[#F06427] shrink-0" />,
+  info: <Info className="h-5 w-5 text-[#3B8BFF] shrink-0" />,
 };
 
 export const ToastContainer: React.FC = () => {
@@ -27,15 +27,15 @@ export const ToastContainer: React.FC = () => {
         >
           {ICON_MAP[toast.type]}
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-[#111111]">{toast.title}</p>
+            <p className="text-sm font-semibold text-[#0B1F3B]">{toast.title}</p>
             {toast.message && (
-              <p className="mt-0.5 text-xs text-[#6B7280] leading-relaxed">{toast.message}</p>
+              <p className="mt-0.5 text-xs text-[#5B6B7F] leading-relaxed">{toast.message}</p>
             )}
           </div>
           <button
             type="button"
             onClick={() => dismissToast(toast.id)}
-            className="rounded-lg p-1 text-[#6B7280] hover:bg-[#F5F5F5] hover:text-[#111111]"
+            className="rounded-lg p-1 text-[#5B6B7F] hover:bg-[#F6F8FB] hover:text-[#0B1F3B]"
             aria-label="Dismiss notification"
           >
             <X className="h-4 w-4" />

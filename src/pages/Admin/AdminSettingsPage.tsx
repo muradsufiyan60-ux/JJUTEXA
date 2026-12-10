@@ -28,10 +28,10 @@ export const AdminSettingsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-[#111111]">
+          <h1 className="font-display text-2xl font-extrabold text-[#0B1F3B]">
             Website Settings &amp; Branding
           </h1>
-          <p className="text-sm text-[#6B7280]">
+          <p className="text-sm text-[#5B6B7F]">
             Update public organization identity, mission, vision, contacts, and social channels.
           </p>
         </div>
@@ -53,7 +53,7 @@ export const AdminSettingsPage: React.FC = () => {
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-bold text-[#111111]">Association Name *</label>
+            <label className="block text-xs font-bold text-[#0B1F3B]">Association Name *</label>
             <input
               type="text"
               required
@@ -63,7 +63,7 @@ export const AdminSettingsPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-[#111111]">Abbreviation *</label>
+            <label className="block text-xs font-bold text-[#0B1F3B]">Abbreviation *</label>
             <input
               type="text"
               required
@@ -73,7 +73,7 @@ export const AdminSettingsPage: React.FC = () => {
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="block text-xs font-bold text-[#111111]">Official Slogan *</label>
+            <label className="block text-xs font-bold text-[#0B1F3B]">Official Slogan *</label>
             <input
               type="text"
               required
@@ -91,7 +91,7 @@ export const AdminSettingsPage: React.FC = () => {
         />
 
         <div className="space-y-4 border-t border-neutral-200 pt-5">
-          <h2 className="text-base font-bold text-[#111111]">Homepage &amp; Identity Text</h2>
+          <h2 className="text-base font-bold text-[#0B1F3B]">Homepage &amp; Identity Text</h2>
           <div>
             <label className="block text-xs font-bold">Hero Badge</label>
             <input
@@ -169,7 +169,7 @@ export const AdminSettingsPage: React.FC = () => {
         </div>
 
         <div className="space-y-4 border-t border-neutral-200 pt-5">
-          <h2 className="text-base font-bold text-[#111111]">Contact &amp; Social Media Links</h2>
+          <h2 className="text-base font-bold text-[#0B1F3B]">Contact &amp; Social Media Links</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-bold">Official Email</label>
@@ -287,7 +287,7 @@ export const AdminSettingsPage: React.FC = () => {
         </div>
 
         <div className="space-y-4 border-t border-neutral-200 pt-5">
-          <h2 className="text-base font-bold text-[#111111]">Footer Information</h2>
+          <h2 className="text-base font-bold text-[#0B1F3B]">Footer Information</h2>
           <div>
             <label className="block text-xs font-bold">Footer Description</label>
             <textarea
@@ -311,7 +311,7 @@ export const AdminSettingsPage: React.FC = () => {
         <div className="flex justify-end pt-2">
           <button
             type="submit"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#F06427] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#D9541C]"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#3B8BFF] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#2F74DB]"
           >
             <Save className="h-4 w-4" />
             Save Website Settings

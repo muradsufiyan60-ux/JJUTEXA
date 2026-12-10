@@ -136,17 +136,17 @@ export const AdminNewsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-[#111111]">
+          <h1 className="font-display text-2xl font-extrabold text-[#0B1F3B]">
             News &amp; Achievements Management
           </h1>
-          <p className="text-sm text-[#6B7280]">
+          <p className="text-sm text-[#5B6B7F]">
             Publish, draft, feature, or edit JJUTEXA news and official achievements.
           </p>
         </div>
         <button
           type="button"
           onClick={openNew}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#F06427] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#D9541C]"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#3B8BFF] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#2F74DB]"
         >
           <Plus className="h-4 w-4" />
           New Article
@@ -155,7 +155,7 @@ export const AdminNewsPage: React.FC = () => {
 
       <div className="grid gap-3 rounded-2xl border border-neutral-200 bg-white p-4 md:grid-cols-4">
         <div className="relative md:col-span-2">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6B7F]" />
           <input
             type="search"
             value={search}
@@ -204,7 +204,7 @@ export const AdminNewsPage: React.FC = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-neutral-200 bg-[#F5F5F5] text-xs font-bold uppercase tracking-wider text-[#6B7280]">
+              <thead className="border-b border-neutral-200 bg-[#F6F8FB] text-xs font-bold uppercase tracking-wider text-[#5B6B7F]">
                 <tr>
                   <th className="px-4 py-3">Title</th>
                   <th className="px-4 py-3">Category</th>
@@ -215,18 +215,18 @@ export const AdminNewsPage: React.FC = () => {
               </thead>
               <tbody className="divide-y divide-neutral-100">
                 {paginated.map((article) => (
-                  <tr key={article.id} className="hover:bg-[#F5F5F5]/50">
+                  <tr key={article.id} className="hover:bg-[#F6F8FB]/50">
                     <td className="px-4 py-3.5 max-w-sm">
-                      <p className="font-bold text-[#111111] line-clamp-1">{article.title}</p>
-                      <p className="text-xs text-[#6B7280]">
+                      <p className="font-bold text-[#0B1F3B] line-clamp-1">{article.title}</p>
+                      <p className="text-xs text-[#5B6B7F]">
                         {article.author}
                         {article.isFeatured && ' • Featured'}
                       </p>
                     </td>
-                    <td className="px-4 py-3.5 text-xs font-semibold text-[#111111]">
+                    <td className="px-4 py-3.5 text-xs font-semibold text-[#0B1F3B]">
                       {article.category}
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-[#6B7280]">
+                    <td className="px-4 py-3.5 text-xs text-[#5B6B7F]">
                       {formatDisplayDate(article.publishedDate)}
                     </td>
                     <td className="px-4 py-3.5">
@@ -237,7 +237,7 @@ export const AdminNewsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => toggleNewsStatus(article.id)}
-                          className="rounded-lg p-1.5 text-[#111111] hover:bg-neutral-100"
+                          className="rounded-lg p-1.5 text-[#0B1F3B] hover:bg-neutral-100"
                           title={article.status === 'Published' ? 'Move to Draft' : 'Publish'}
                         >
                           {article.status === 'Published' ? (
@@ -249,7 +249,7 @@ export const AdminNewsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openEdit(article)}
-                          className="rounded-lg p-1.5 text-[#6B7280] hover:bg-neutral-100 hover:text-[#111111]"
+                          className="rounded-lg p-1.5 text-[#5B6B7F] hover:bg-neutral-100 hover:text-[#0B1F3B]"
                           title="Edit"
                         >
                           <Edit3 className="h-4 w-4" />
@@ -355,7 +355,7 @@ export const AdminNewsPage: React.FC = () => {
                   type="checkbox"
                   checked={form.isFeatured}
                   onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })}
-                  className="accent-[#F06427]"
+                  className="accent-[#3B8BFF]"
                 />
                 Featured Article
               </label>
@@ -364,7 +364,7 @@ export const AdminNewsPage: React.FC = () => {
                   type="checkbox"
                   checked={form.isOfficialAchievement}
                   onChange={(e) => setForm({ ...form, isOfficialAchievement: e.target.checked })}
-                  className="accent-[#F06427]"
+                  className="accent-[#3B8BFF]"
                 />
                 Homepage Achievement
               </label>
@@ -433,7 +433,7 @@ export const AdminNewsPage: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#F06427] px-5 py-2 text-xs font-bold text-white"
+              className="rounded-lg bg-[#3B8BFF] px-5 py-2 text-xs font-bold text-white"
             >
               Save Article
             </button>

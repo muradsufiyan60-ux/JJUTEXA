@@ -56,7 +56,7 @@ export const AdminLayout: React.FC = () => {
   };
 
   const SidebarContent = (
-    <div className="flex h-full flex-col bg-[#111111] text-white">
+    <div className="flex h-full flex-col bg-[#0B1F3B] text-white">
       <div className="flex items-center justify-between border-b border-neutral-800 px-5 py-4">
         <Link to="/" className="flex items-center gap-2.5">
           <div className="h-9 w-9 overflow-hidden rounded-full bg-white p-0.5">
@@ -102,7 +102,7 @@ export const AdminLayout: React.FC = () => {
               className={({ isActive }) =>
                 `flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition ${
                   isActive
-                    ? 'bg-[#F06427] text-white shadow-sm'
+                    ? 'bg-[#3B8BFF] text-white shadow-sm'
                     : 'text-neutral-300 hover:bg-neutral-800 hover:text-white'
                 }`
               }
@@ -135,7 +135,7 @@ export const AdminLayout: React.FC = () => {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F5F5F5] text-[#111111]">
+    <div className="flex min-h-screen bg-[#F6F8FB] text-[#0B1F3B]">
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 lg:block">{SidebarContent}</aside>
 
@@ -162,14 +162,14 @@ export const AdminLayout: React.FC = () => {
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-lg border border-neutral-200 p-2 text-[#111111] hover:bg-[#F5F5F5] lg:hidden"
+              className="rounded-lg border border-neutral-200 p-2 text-[#0B1F3B] hover:bg-[#F6F8FB] lg:hidden"
               aria-label="Open admin sidebar"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div>
-              <p className="text-sm font-bold text-[#111111]">JJUTEXA Administration</p>
-              <p className="text-xs text-[#6B7280]">
+              <p className="text-sm font-bold text-[#0B1F3B]">JJUTEXA Administration</p>
+              <p className="text-xs text-[#5B6B7F]">
                 Signed in as {adminSession.displayName} • {adminSession.role}
               </p>
             </div>
@@ -178,9 +178,9 @@ export const AdminLayout: React.FC = () => {
           <div className="flex items-center gap-2">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#111111] transition hover:bg-[#F5F5F5]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#0B1F3B] transition hover:bg-[#F6F8FB]"
             >
-              <ExternalLink className="h-3.5 w-3.5 text-[#F06427]" />
+              <ExternalLink className="h-3.5 w-3.5 text-[#3B8BFF]" />
               Public Website
             </Link>
           </div>

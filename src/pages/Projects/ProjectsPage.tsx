@@ -46,10 +46,12 @@ export const ProjectsPage: React.FC = () => {
   }, [category, projects, search, status]);
 
   return (
-    <div className="bg-white">
-      <section className="bg-[#111111] py-14 text-white sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#F06427]">
+    <div className="bg-white overflow-x-hidden">
+      <section className="relative overflow-hidden bg-[#08172C] py-16 text-white sm:py-20">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_75%_20%,rgba(59,139,255,0.26),transparent_60%)]" />
+        <div className="bg-tech-grid absolute inset-0 opacity-30" />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#3B8BFF]/30 bg-[#3B8BFF]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#8BC2FF]">
             Student Innovation
           </span>
           <h1 className="mt-2 font-display text-3xl font-extrabold sm:text-5xl">
@@ -67,13 +69,13 @@ export const ProjectsPage: React.FC = () => {
           <div className="mb-8 space-y-4 border-b border-neutral-200 pb-6">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div className="relative w-full max-w-md">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6B7F]" />
                 <input
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search projects, technologies, teams..."
-                  className="w-full rounded-xl border border-neutral-300 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-[#F06427] focus:outline-none focus:ring-2 focus:ring-[#F06427]/20"
+                  className="w-full rounded-xl border border-neutral-300 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-[#3B8BFF] focus:outline-none focus:ring-2 focus:ring-[#3B8BFF]/20"
                 />
               </div>
 
@@ -85,8 +87,8 @@ export const ProjectsPage: React.FC = () => {
                     onClick={() => setStatus(st)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                       status === st
-                        ? 'bg-[#111111] text-white'
-                        : 'bg-[#F5F5F5] text-[#6B7280] hover:text-[#111111]'
+                        ? 'bg-[#0B1F3B] text-white'
+                        : 'bg-[#F6F8FB] text-[#5B6B7F] hover:text-[#0B1F3B]'
                     }`}
                   >
                     {st}
@@ -103,8 +105,8 @@ export const ProjectsPage: React.FC = () => {
                   onClick={() => setCategory(cat)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                     category === cat
-                      ? 'bg-[#F06427] text-white'
-                      : 'bg-[#F5F5F5] text-[#111111] hover:bg-neutral-200'
+                      ? 'bg-[#3B8BFF] text-white'
+                      : 'bg-[#F6F8FB] text-[#0B1F3B] hover:bg-neutral-200'
                   }`}
                 >
                   {cat}
@@ -126,7 +128,7 @@ export const ProjectsPage: React.FC = () => {
                     setCategory('All');
                     setStatus('All');
                   }}
-                  className="rounded-lg bg-[#F06427] px-4 py-2 text-xs font-semibold text-white"
+                  className="rounded-lg bg-[#3B8BFF] px-4 py-2 text-xs font-semibold text-white"
                 >
                   Reset Filters
                 </button>

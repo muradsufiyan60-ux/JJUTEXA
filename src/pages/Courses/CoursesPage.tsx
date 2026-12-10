@@ -73,10 +73,12 @@ export const CoursesPage: React.FC = () => {
   }, [enrollments, lookupQuery]);
 
   return (
-    <div className="bg-white">
-      <section className="bg-[#111111] py-14 text-white sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#F06427]">
+    <div className="bg-white overflow-x-hidden">
+      <section className="relative overflow-hidden bg-[#08172C] py-16 text-white sm:py-20">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_75%_20%,rgba(59,139,255,0.26),transparent_60%)]" />
+        <div className="bg-tech-grid absolute inset-0 opacity-30" />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#3B8BFF]/30 bg-[#3B8BFF]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#8BC2FF]">
             Skill Development &amp; Training
           </span>
           <h1 className="mt-2 font-display text-3xl font-extrabold sm:text-5xl">
@@ -92,11 +94,11 @@ export const CoursesPage: React.FC = () => {
       <section className="py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Editorial Clarity Banner */}
-          <div className="mb-8 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-sm text-[#111111]">
-            <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#F06427]" />
+          <div className="mb-8 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-sm text-[#0B1F3B]">
+            <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#3B8BFF]" />
             <div>
               <p className="font-semibold">Current Cohorts &amp; Upcoming Digital Skills</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-[#6B7280] sm:text-sm">
+              <p className="mt-0.5 text-xs leading-relaxed text-[#5B6B7F] sm:text-sm">
                 Registration is currently open for <strong>Full-Stack Web Development</strong> and{' '}
                 <strong>AI Automation</strong>. Additional digital skill tracks listed below are
                 scheduled as <strong>Upcoming</strong> cohorts and open for registration as each
@@ -106,17 +108,17 @@ export const CoursesPage: React.FC = () => {
           </div>
 
           {/* Proposed Categories Quick Filter */}
-          <div className="mb-8 rounded-2xl border border-neutral-200 bg-[#F5F5F5]/70 p-5">
+          <div className="mb-8 rounded-2xl border border-neutral-200 bg-[#F6F8FB]/70 p-5">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#111111]">
-                <BookOpen className="h-4 w-4 text-[#F06427]" />
+              <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#0B1F3B]">
+                <BookOpen className="h-4 w-4 text-[#3B8BFF]" />
                 Digital Skill Categories ({PROPOSED_COURSE_CATEGORIES.length} Focus Areas)
               </h2>
               {selectedCategory !== 'All' && (
                 <button
                   type="button"
                   onClick={() => setSelectedCategory('All')}
-                  className="text-xs font-semibold text-[#F06427] hover:underline"
+                  className="text-xs font-semibold text-[#3B8BFF] hover:underline"
                 >
                   Show All Categories
                 </button>
@@ -128,8 +130,8 @@ export const CoursesPage: React.FC = () => {
                 onClick={() => setSelectedCategory('All')}
                 className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                   selectedCategory === 'All'
-                    ? 'border-[#F06427] bg-[#F06427] text-white'
-                    : 'border-neutral-200 bg-white text-[#111111] hover:border-[#F06427]'
+                    ? 'border-[#3B8BFF] bg-[#3B8BFF] text-white'
+                    : 'border-neutral-200 bg-white text-[#0B1F3B] hover:border-[#3B8BFF]'
                 }`}
               >
                 All Topics
@@ -141,8 +143,8 @@ export const CoursesPage: React.FC = () => {
                   onClick={() => setSelectedCategory(cat)}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                     selectedCategory === cat
-                      ? 'border-[#F06427] bg-[#F06427] text-white'
-                      : 'border-neutral-200 bg-white text-[#111111] hover:border-[#F06427]'
+                      ? 'border-[#3B8BFF] bg-[#3B8BFF] text-white'
+                      : 'border-neutral-200 bg-white text-[#0B1F3B] hover:border-[#3B8BFF]'
                   }`}
                 >
                   {cat}
@@ -154,13 +156,13 @@ export const CoursesPage: React.FC = () => {
           {/* Search & Status Filters */}
           <div className="mb-8 flex flex-col gap-4 border-b border-neutral-200 pb-6 md:flex-row md:items-center md:justify-between">
             <div className="relative w-full max-w-md">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6B7F]" />
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search courses, skills, instructors..."
-                className="w-full rounded-xl border border-neutral-300 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-[#F06427] focus:outline-none focus:ring-2 focus:ring-[#F06427]/20"
+                className="w-full rounded-xl border border-neutral-300 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-[#3B8BFF] focus:outline-none focus:ring-2 focus:ring-[#3B8BFF]/20"
               />
             </div>
 
@@ -172,8 +174,8 @@ export const CoursesPage: React.FC = () => {
                   onClick={() => setSelectedStatus(st)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                     selectedStatus === st
-                      ? 'bg-[#111111] text-white'
-                      : 'bg-[#F5F5F5] text-[#6B7280] hover:text-[#111111]'
+                      ? 'bg-[#0B1F3B] text-white'
+                      : 'bg-[#F6F8FB] text-[#5B6B7F] hover:text-[#0B1F3B]'
                   }`}
                 >
                   {st}
@@ -194,7 +196,7 @@ export const CoursesPage: React.FC = () => {
                     setSelectedCategory('All');
                     setSelectedStatus('All');
                   }}
-                  className="rounded-lg bg-[#F06427] px-4 py-2 text-xs font-semibold text-white"
+                  className="rounded-lg bg-[#3B8BFF] px-4 py-2 text-xs font-semibold text-white"
                 >
                   Clear Filters
                 </button>
@@ -206,10 +208,10 @@ export const CoursesPage: React.FC = () => {
                 <div>
                   <div className="mb-5 flex items-center justify-between border-b border-neutral-200 pb-3">
                     <div>
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#F06427]">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#3B8BFF]">
                         Active Intake
                       </span>
-                      <h2 className="text-2xl font-extrabold text-[#111111]">
+                      <h2 className="text-2xl font-extrabold text-[#0B1F3B]">
                         Currently Open Courses ({currentOpenCourses.length})
                       </h2>
                     </div>
@@ -234,10 +236,10 @@ export const CoursesPage: React.FC = () => {
                 <div>
                   <div className="mb-5 flex items-center justify-between border-b border-neutral-200 pb-3">
                     <div>
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#6B7280]">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#5B6B7F]">
                         Future Digital Skills Curriculum
                       </span>
-                      <h2 className="text-2xl font-extrabold text-[#111111]">
+                      <h2 className="text-2xl font-extrabold text-[#0B1F3B]">
                         Upcoming Digital Skill Courses ({upcomingDigitalCourses.length})
                       </h2>
                     </div>
@@ -274,11 +276,11 @@ export const CoursesPage: React.FC = () => {
           )}
 
           {/* Enrollment Status Checker */}
-          <div className="mt-14 rounded-2xl border border-neutral-200 bg-[#111111] p-6 text-white sm:p-8">
+          <div className="mt-14 rounded-2xl border border-neutral-200 bg-[#0B1F3B] p-6 text-white sm:p-8">
             <h2 className="text-xl font-bold">Check Your Course Enrollment Status</h2>
             <p className="mt-1 text-sm text-neutral-300">
               Enter your Student ID, Email, or Enrollment Reference Number (
-              <code className="text-[#F06427]">ENR-...</code>) to view your registered courses.
+              <code className="text-[#3B8BFF]">ENR-...</code>) to view your registered courses.
             </p>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
               <input
@@ -286,7 +288,7 @@ export const CoursesPage: React.FC = () => {
                 value={lookupQuery}
                 onChange={(e) => setLookupQuery(e.target.value)}
                 placeholder="Student ID, Email, or ENR-2026-XXXX"
-                className="w-full max-w-md rounded-xl border border-neutral-700 bg-neutral-900 px-4 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:border-[#F06427] focus:outline-none"
+                className="w-full max-w-md rounded-xl border border-neutral-700 bg-neutral-900 px-4 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:border-[#3B8BFF] focus:outline-none"
               />
             </div>
 
@@ -304,7 +306,7 @@ export const CoursesPage: React.FC = () => {
                         className="rounded-xl border border-neutral-800 bg-white/5 p-4"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold text-[#F06427]">
+                          <span className="text-xs font-bold text-[#3B8BFF]">
                             {enr.referenceNumber}
                           </span>
                           <StatusBadge status={enr.status} />

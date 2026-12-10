@@ -25,7 +25,7 @@ export const MediaImage: React.FC<MediaImageProps> = ({
   if (!resolved || failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-[#F5F5F5] text-[#6B7280] ${className}`}
+        className={`flex flex-col items-center justify-center bg-[#F6F8FB] text-[#5B6B7F] ${className}`}
         role="img"
         aria-label={alt}
       >

@@ -18,22 +18,27 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
   return (
     <div className={align === 'center' ? 'mx-auto max-w-3xl text-center' : 'max-w-3xl'}>
       {eyebrow && (
-        <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#F06427]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#F06427]" />
+        <span
+          className={`inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.22em] ${
+            light ? 'text-[#6FB0FF]' : 'text-[#3B8BFF]'
+          }`}
+        >
+          <span className={`h-px w-6 ${light ? 'bg-[#6FB0FF]/70' : 'bg-[#3B8BFF]/70'}`} />
           {eyebrow}
+          {align === 'center' && <span className={`h-px w-6 ${light ? 'bg-[#6FB0FF]/70' : 'bg-[#3B8BFF]/70'}`} />}
         </span>
       )}
       <h2
-        className={`mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl ${
-          light ? 'text-white' : 'text-[#111111]'
+        className={`mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight text-balance sm:text-4xl lg:text-[2.65rem] ${
+          light ? 'text-white' : 'text-[#0B1F3B]'
         }`}
       >
         {title}
       </h2>
       {description && (
         <p
-          className={`mt-3 text-base leading-relaxed ${
-            light ? 'text-neutral-300' : 'text-[#6B7280]'
+          className={`mt-4 text-base leading-relaxed sm:text-lg ${
+            light ? 'text-slate-300' : 'text-[#5B6B7F]'
           }`}
         >
           {description}
