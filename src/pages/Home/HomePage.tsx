@@ -620,7 +620,7 @@ export const HomePage: React.FC = () => {
             />
           </div>
 
-          <div ref={leadershipGridRef} className="mt-14 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+          <div ref={leadershipGridRef} className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
             {executiveLeaders.map((leader, idx) => (
               <div
                 key={leader.id}

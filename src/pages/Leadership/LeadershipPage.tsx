@@ -113,7 +113,7 @@ export const LeadershipPage: React.FC = () => {
           </Reveal>
 
           {/* Cards with alternating side-entry animation */}
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
             {filtered.map((member, index) => (
               <Reveal
                 key={`${groupFilter}-${member.id}`}
