@@ -581,8 +581,13 @@ export const HomePage: React.FC = () => {
 
       {/* LEADERSHIP PREVIEW (Continuous full-viewport conveyor) */}
       <section className="relative overflow-hidden bg-[#08172C] py-20 text-white sm:py-24">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_10%_20%,rgba(59,139,255,0.16),transparent_60%)]" />
-        <div className="bg-tech-grid absolute inset-0 opacity-20" />
+        {/* Layered navy backdrop with a subtle dot matrix */}
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_65%_55%_at_12%_8%,rgba(59,139,255,0.2),transparent_62%),radial-gradient(ellipse_50%_45%_at_90%_88%,rgba(212,168,83,0.1),transparent_60%)]" />
+          <div className="leadership-section-dots absolute inset-0" />
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+        </div>
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             eyebrow="Student Leadership"
