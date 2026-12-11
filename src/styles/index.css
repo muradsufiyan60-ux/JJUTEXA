@@ -125,48 +125,19 @@
   transform: translate3d(0, 0, 0);
 }
 
-/* Home leadership card marquee */
-@keyframes scroll-left {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-33.333333%, 0, 0);
-  }
-}
-
-.leadership-marquee {
-  scrollbar-width: thin;
-}
-
-.leadership-marquee-track {
-  display: flex;
-  width: max-content;
-  animation: scroll-left 15s linear infinite;
-  will-change: transform;
+/* Home leadership cards: full-viewport right-to-left entry */
+.leadership-card-enter {
+  opacity: 0;
+  transform: translate3d(calc(100vw + 100%), 0, 0);
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
   backface-visibility: hidden;
 }
-
-.leadership-marquee:hover .leadership-marquee-track,
-.leadership-marquee:focus-within .leadership-marquee-track {
-  animation-play-state: paused;
-}
-
-.leadership-marquee-card {
-  width: min(82vw, 320px);
-  scroll-snap-align: start;
-}
-
-@media (min-width: 640px) {
-  .leadership-marquee-card {
-    width: 300px;
-  }
-}
-
-@media (min-width: 1280px) {
-  .leadership-marquee-card {
-    width: calc((min(100vw, 80rem) - 4rem - 4.5rem) / 4);
-  }
+.leadership-card-enter.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 /* Stagger delays */
@@ -198,17 +169,10 @@
   .animate-slide-in-right {
     animation: none !important;
   }
-  .leadership-marquee {
-    overflow-x: auto !important;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-  }
-  .leadership-marquee-track {
-    animation: none !important;
-  }
-  .leadership-marquee-group[data-duplicate='true'],
-  .leadership-marquee-fade {
-    display: none;
+  .leadership-card-enter {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }
 
