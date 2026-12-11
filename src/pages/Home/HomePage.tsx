@@ -579,7 +579,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* LEADERSHIP PREVIEW (Premium side-entry animation) */}
+      {/* LEADERSHIP PREVIEW (Continuous marquee) */}
       <section className="relative overflow-hidden bg-[#08172C] py-20 text-white sm:py-24">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_10%_20%,rgba(59,139,255,0.16),transparent_60%)]" />
         <div className="bg-tech-grid absolute inset-0 opacity-20" />
@@ -593,19 +593,36 @@ export const HomePage: React.FC = () => {
             />
           </div>
 
-          <div className="mt-14 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-            {executiveLeaders.map((leader, idx) => (
-              <Reveal
-                key={leader.id}
-                variant="card"
-                distance="100vw"
-                delay={(idx % 4) * 170}
-                threshold={0.08}
-                className="h-full"
-              >
-                <LeadershipCard member={leader} />
-              </Reveal>
-            ))}
+          <div
+            className="leadership-marquee relative mt-14 overflow-x-clip"
+            role="region"
+            aria-label="Student leadership profiles"
+          >
+            <div
+              aria-hidden
+              className="leadership-marquee-fade pointer-events-none absolute inset-y-0 left-0 z-20 w-8 bg-gradient-to-r from-[#08172C] to-transparent sm:w-12"
+            />
+            <div
+              aria-hidden
+              className="leadership-marquee-fade pointer-events-none absolute inset-y-0 right-0 z-20 w-8 bg-gradient-to-l from-[#08172C] to-transparent sm:w-12"
+            />
+            <div className="leadership-marquee-track">
+              {[0, 1, 2].map((groupIndex) => (
+                <div
+                  key={groupIndex}
+                  data-duplicate={groupIndex > 0 ? 'true' : undefined}
+                  aria-hidden={groupIndex > 0 ? true : undefined}
+                  {...(groupIndex > 0 ? ({ inert: '' } as Record<string, string>) : {})}
+                  className="leadership-marquee-group flex shrink-0 gap-6 pr-6"
+                >
+                  {executiveLeaders.map((leader) => (
+                    <div key={leader.id} className="leadership-marquee-card shrink-0">
+                      <LeadershipCard member={leader} />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
 
           <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-slate-400">
