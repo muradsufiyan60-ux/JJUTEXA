@@ -110,33 +110,6 @@ export const HomePage: React.FC = () => {
   const executiveLeaders = visibleLeaders.filter((l) => l.group === 'Executive Committee');
   const approvedMembersCount = applications.filter((a) => a.status === 'Approved').length;
 
-  const leadershipGridRef = useRef<HTMLDivElement | null>(null);
-  const [leadershipCardsVisible, setLeadershipCardsVisible] = useState(false);
-
-  useEffect(() => {
-    const node = leadershipGridRef.current;
-    if (!node) return;
-
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || typeof IntersectionObserver === 'undefined') {
-      setLeadershipCardsVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setLeadershipCardsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.01, rootMargin: '0px 0px -8% 0px' }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
   const objectiveIcons = [Code2, Lightbulb, Briefcase, Globe2];
 
   return (
@@ -606,36 +579,45 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* LEADERSHIP PREVIEW (Full-viewport card entry) */}
+      {/* LEADERSHIP PREVIEW (Continuous full-viewport conveyor) */}
       <section className="relative overflow-hidden bg-[#08172C] py-20 text-white sm:py-24">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_10%_20%,rgba(59,139,255,0.16),transparent_60%)]" />
         <div className="bg-tech-grid absolute inset-0 opacity-20" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div>
-            <SectionHeading
-              eyebrow="Student Leadership"
-              title="Meet the team guiding JJUTEXA forward"
-              description="Dedicated student leaders coordinating programs, projects, and partnerships with transparency and purpose."
-              light
-            />
-          </div>
+          <SectionHeading
+            eyebrow="Student Leadership"
+            title="Meet the team guiding JJUTEXA forward"
+            description="Dedicated student leaders coordinating programs, projects, and partnerships with transparency and purpose."
+            light
+          />
+        </div>
 
-          <div ref={leadershipGridRef} className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-            {executiveLeaders.map((leader, idx) => (
+        <div
+          className="leadership-conveyor relative mt-14 w-full"
+          role="region"
+          aria-label="Student leadership profiles"
+        >
+          {/* Four identical groups keep the loop seamless; only the first is exposed to assistive tech. */}
+          <div className="leadership-conveyor-track">
+            {[0, 1, 2, 3].map((groupIndex) => (
               <div
-                key={leader.id}
-                className={`leadership-card-enter h-full ${
-                  leadershipCardsVisible ? 'is-visible' : ''
-                }`}
-                style={{
-                  transitionDelay: leadershipCardsVisible ? `${idx * 150}ms` : undefined,
-                }}
+                key={groupIndex}
+                data-duplicate={groupIndex > 0 ? 'true' : undefined}
+                aria-hidden={groupIndex > 0 ? true : undefined}
+                {...(groupIndex > 0 ? ({ inert: '' } as Record<string, string>) : {})}
+                className="leadership-conveyor-group"
               >
-                <LeadershipCard member={leader} />
+                {executiveLeaders.map((leader) => (
+                  <div key={leader.id} className="leadership-conveyor-card">
+                    <LeadershipCard member={leader} />
+                  </div>
+                ))}
               </div>
             ))}
           </div>
+        </div>
 
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-slate-400">
             JJUTEXA leadership is student-driven and accountable. View full profiles, duties, and team structure on the leadership page.
           </p>
