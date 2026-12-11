@@ -584,22 +584,22 @@ export const HomePage: React.FC = () => {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_10%_20%,rgba(59,139,255,0.16),transparent_60%)]" />
         <div className="bg-tech-grid absolute inset-0 opacity-20" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Reveal variant="right" distance="100vw" threshold={0.2}>
+          <div>
             <SectionHeading
               eyebrow="Student Leadership"
               title="Meet the team guiding JJUTEXA forward"
               description="Dedicated student leaders coordinating programs, projects, and partnerships with transparency and purpose."
               light
             />
-          </Reveal>
+          </div>
 
           <div className="mt-14 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
             {executiveLeaders.map((leader, idx) => (
               <Reveal
                 key={leader.id}
-                variant="right"
+                variant="card"
                 distance="100vw"
-                delay={120 + (idx % 4) * 120}
+                delay={(idx % 4) * 170}
                 threshold={0.08}
                 className="h-full"
               >
@@ -608,11 +608,9 @@ export const HomePage: React.FC = () => {
             ))}
           </div>
 
-          <Reveal variant="right" distance="100vw" delay={220}>
-            <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-slate-400">
-              JJUTEXA leadership is student-driven and accountable. View full profiles, duties, and team structure on the leadership page.
-            </p>
-          </Reveal>
+          <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-slate-400">
+            JJUTEXA leadership is student-driven and accountable. View full profiles, duties, and team structure on the leadership page.
+          </p>
         </div>
       </section>
 

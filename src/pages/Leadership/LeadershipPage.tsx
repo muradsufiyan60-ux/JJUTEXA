@@ -79,7 +79,7 @@ export const LeadershipPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="py-14 sm:py-20">
+      <section className="overflow-x-clip py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Filter Tabs */}
           <Reveal>
@@ -117,9 +117,9 @@ export const LeadershipPage: React.FC = () => {
             {filtered.map((member, index) => (
               <Reveal
                 key={`${groupFilter}-${member.id}`}
-                variant="right"
+                variant="card"
                 distance="100vw"
-                delay={(index % 4) * 100}
+                delay={(index % 4) * 170}
                 threshold={0.1}
                 className="h-full"
               >

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-type RevealVariant = 'up' | 'left' | 'right' | 'scale' | 'fade';
+type RevealVariant = 'up' | 'left' | 'right' | 'scale' | 'fade' | 'card';
 
 interface RevealProps {
   children: React.ReactNode;
@@ -19,6 +19,7 @@ const variantClass: Record<RevealVariant, string> = {
   right: 'reveal-right',
   scale: 'reveal-scale',
   fade: 'reveal',
+  card: 'reveal-card',
 };
 
 export const Reveal: React.FC<RevealProps> = ({
