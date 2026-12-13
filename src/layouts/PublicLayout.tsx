@@ -21,8 +21,6 @@ export const PublicLayout: React.FC = () => {
         Skip to content
       </a>
       <Navbar />
-      {/* Spacer for fixed navbar */}
-      <div aria-hidden="true" className="h-[92px] shrink-0" />
       <main id="main-content" className="flex-1 overflow-x-hidden">
         <Outlet />
       </main>

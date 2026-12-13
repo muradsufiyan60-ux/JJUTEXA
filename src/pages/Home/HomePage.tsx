@@ -22,11 +22,14 @@ import { CourseCard } from '../../components/cards/CourseCard';
 import { EventCard } from '../../components/cards/EventCard';
 import { LeadershipCard } from '../../components/cards/LeadershipCard';
 import { NewsCard } from '../../components/cards/NewsCard';
+import { LeadershipProfileDetails } from '../../components/leadership/LeadershipProfileDetails';
 import { MediaImage } from '../../components/common/MediaImage';
+import { Modal } from '../../components/common/Modal';
 import { Reveal } from '../../components/common/Reveal';
 import { SectionHeading } from '../../components/common/SectionHeading';
 import { useAppData } from '../../contexts/AppDataContext';
 import { ACTIVITY_PILLARS, PROPOSAL_OBJECTIVES } from '../../data/proposalContent';
+import type { LeadershipMember } from '../../types';
 
 /* Animated counter for genuine stats */
 const CountUp: React.FC<{ end: number; suffix?: string; duration?: number }> = ({
@@ -109,6 +112,7 @@ export const HomePage: React.FC = () => {
   const visibleLeaders = leadership.filter((l) => l.isPublished !== false);
   const executiveLeaders = visibleLeaders.filter((l) => l.group === 'Executive Committee');
   const approvedMembersCount = applications.filter((a) => a.status === 'Approved').length;
+  const [selectedLeader, setSelectedLeader] = useState<LeadershipMember | null>(null);
 
   const objectiveIcons = [Code2, Lightbulb, Briefcase, Globe2];
 
@@ -614,7 +618,7 @@ export const HomePage: React.FC = () => {
               >
                 {executiveLeaders.map((leader) => (
                   <div key={leader.id} className="leadership-conveyor-card">
-                    <LeadershipCard member={leader} />
+                    <LeadershipCard member={leader} onSelect={setSelectedLeader} />
                   </div>
                 ))}
               </div>
@@ -624,7 +628,14 @@ export const HomePage: React.FC = () => {
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-slate-400">
-            JJUTEXA leadership is student-driven and accountable. View full profiles, duties, and team structure on the leadership page.
+            JJUTEXA leadership is student-driven and accountable.{' '}
+            <Link
+              to="/leadership"
+              className="font-semibold text-[#8BC2FF] underline decoration-[#3B8BFF]/40 underline-offset-4 transition hover:text-white hover:decoration-white"
+            >
+              View full profiles, duties, and team structure
+            </Link>
+            .
           </p>
         </div>
       </section>
@@ -707,6 +718,15 @@ export const HomePage: React.FC = () => {
           </Reveal>
         </div>
       </section>
+
+      <Modal
+        open={Boolean(selectedLeader)}
+        onClose={() => setSelectedLeader(null)}
+        title={selectedLeader?.fullName ?? ''}
+        subtitle={selectedLeader ? `${selectedLeader.position} • ${selectedLeader.group}` : ''}
+      >
+        {selectedLeader && <LeadershipProfileDetails member={selectedLeader} />}
+      </Modal>
     </div>
   );
 };

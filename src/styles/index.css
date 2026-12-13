@@ -180,6 +180,11 @@
   backface-visibility: hidden;
 }
 
+/* Let visitors read and click a card without chasing it. */
+.leadership-conveyor:hover .leadership-conveyor-track {
+  animation-play-state: paused;
+}
+
 .leadership-conveyor-group {
   display: flex;
   flex-shrink: 0;
@@ -189,7 +194,7 @@
 }
 
 .leadership-conveyor-card {
-  width: clamp(288px, 23.5vw, 344px);
+  width: clamp(258px, 20.5vw, 300px);
   flex-shrink: 0;
 }
 
@@ -213,7 +218,7 @@
   }
 
   .leadership-conveyor-card {
-    width: min(86vw, 344px);
+    width: min(80vw, 300px);
   }
 }
 
@@ -268,8 +273,8 @@
     padding-right: 0;
   }
   .leadership-conveyor-card {
-    width: min(100%, 344px);
-    max-width: 344px;
+    width: min(100%, 300px);
+    max-width: 300px;
   }
 }
 

@@ -1,22 +1,16 @@
 import React, { useState } from 'react';
-import { CheckCircle2, GraduationCap, Info, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { CheckCircle2, Info, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { LeadershipCard } from '../../components/cards/LeadershipCard';
+import { LeadershipProfileDetails } from '../../components/leadership/LeadershipProfileDetails';
 import { MediaImage } from '../../components/common/MediaImage';
 import { Modal } from '../../components/common/Modal';
 import { Reveal } from '../../components/common/Reveal';
-import { StatusBadge } from '../../components/common/StatusBadge';
 import { useAppData } from '../../contexts/AppDataContext';
 import {
   GENERAL_LEADERSHIP_DUTIES,
   LEADERSHIP_CONFIDENTIALITY_NOTE,
 } from '../../data/proposalContent';
 import type { LeadershipMember } from '../../types';
-
-function getInitials(name: string): string {
-  if (!name || name.toLowerCase().includes('to be appointed')) return 'TBA';
-  const parts = name.trim().split(/\s+/);
-  return (parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '');
-}
 
 export const LeadershipPage: React.FC = () => {
   const { leadership } = useAppData();
@@ -207,99 +201,10 @@ export const LeadershipPage: React.FC = () => {
         subtitle={selected ? `${selected.position} • ${selected.group}` : ''}
       >
         {selected && (
-          <div className="space-y-6">
-            <div className="flex flex-col gap-6 rounded-2xl border border-slate-200 bg-gradient-to-br from-[#08172C] via-[#0F2A4D] to-[#163A66] p-6 text-white sm:flex-row sm:items-center">
-              <button
-                type="button"
-                onClick={() => {
-                  if (selected.photoUrl) setPhotoZoomOpen(true);
-                }}
-                className={`group relative h-36 w-36 shrink-0 overflow-hidden rounded-2xl border-2 border-white/15 bg-white/10 shadow-2xl sm:h-40 sm:w-40 ${
-                  selected.photoUrl ? 'cursor-zoom-in' : ''
-                }`}
-                aria-label={selected.photoUrl ? `Enlarge ${selected.fullName} photo` : selected.fullName}
-              >
-                {selected.photoUrl ? (
-                  <MediaImage
-                    src={selected.photoUrl}
-                    alt={selected.fullName}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
-                ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center bg-[#3B8BFF]/10 text-[#6FB0FF]">
-                    <span className="font-display text-4xl font-extrabold">{getInitials(selected.fullName)}</span>
-                    <span className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-slate-300">
-                      Photo Pending
-                    </span>
-                  </div>
-                )}
-                {selected.photoUrl && (
-                  <span className="absolute bottom-2 right-2 rounded-md bg-black/50 px-2 py-1 text-[10px] font-semibold text-white backdrop-blur-sm opacity-0 transition group-hover:opacity-100">
-                    Zoom
-                  </span>
-                )}
-              </button>
-
-              <div className="flex-1">
-                <span className="inline-flex rounded-lg bg-[#3B8BFF] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
-                  {selected.position}
-                </span>
-                <h3 className="mt-3 font-display text-2xl font-extrabold text-white sm:text-3xl">
-                  {selected.fullName}
-                </h3>
-                <p className="mt-2 flex items-center gap-2 text-sm text-slate-300">
-                  <GraduationCap className="h-4 w-4 text-[#6FB0FF]" />
-                  {selected.department}
-                  {selected.academicYear && selected.academicYear !== 'To be confirmed'
-                    ? ` • ${selected.academicYear}`
-                    : ''}
-                </p>
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <StatusBadge status={selected.confirmationStatus} />
-                  <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-slate-200 ring-1 ring-white/10">
-                    {selected.group}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <h4 className="text-sm font-bold text-[#0B1F3B]">Profile &amp; Purpose</h4>
-              <p className="mt-2 text-sm leading-relaxed text-[#5B6B7F]">{selected.bio}</p>
-            </div>
-
-            {selected.duties.length > 0 && (
-              <div>
-                <h4 className="text-sm font-bold text-[#0B1F3B]">Main Duties</h4>
-                <ul className="mt-3 space-y-2.5">
-                  {selected.duties.map((d) => (
-                    <li key={d} className="flex items-start gap-3 text-sm text-[#5B6B7F]">
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EEF5FF] text-[#3B8BFF]">
-                        <CheckCircle2 className="h-3 w-3" />
-                      </span>
-                      <span className="leading-relaxed">{d}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {selected.skills.length > 0 && (
-              <div>
-                <h4 className="text-sm font-bold text-[#0B1F3B]">Skills &amp; Focus Areas</h4>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {selected.skills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="rounded-lg border border-slate-200 bg-[#F6F8FB] px-3 py-1.5 text-xs font-medium text-[#3D4F63]"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
+          <LeadershipProfileDetails
+            member={selected}
+            onPhotoZoom={selected.photoUrl ? () => setPhotoZoomOpen(true) : undefined}
+          />
         )}
       </Modal>
 

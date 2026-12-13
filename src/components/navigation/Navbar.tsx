@@ -72,7 +72,7 @@ export const Navbar: React.FC = () => {
   const solid = scrolled || !isHome || mobileOpen;
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 lg:px-6">
+    <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5 lg:px-6">
       <div
         className={`relative mx-auto max-w-7xl overflow-hidden rounded-2xl border border-slate-200/70 bg-white/85 backdrop-blur-2xl transition-all duration-300 supports-[backdrop-filter]:bg-white/75 ${
           solid
