@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: jjutexa-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jjutexa
+      POSTGRES_PASSWORD: jjutexa_dev
+      POSTGRES_DB: jjutexa
+    ports:
+      - "5433:5432"
+    volumes:
+      - jjutexa_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jjutexa -d jjutexa"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  jjutexa_pgdata:

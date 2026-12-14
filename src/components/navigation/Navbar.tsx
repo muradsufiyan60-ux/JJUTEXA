@@ -6,9 +6,10 @@ import {
   CalendarDays,
   FolderKanban,
   Home as HomeIcon,
+  IdCard,
   Images,
   Info,
-  LogIn,
+  LayoutDashboard,
   Mail,
   Menu,
   Newspaper,
@@ -32,7 +33,7 @@ const NAV_ITEMS = [
 ];
 
 export const Navbar: React.FC = () => {
-  const { settings, adminSession } = useAppData();
+  const { settings, adminSession, studentSession } = useAppData();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
@@ -136,13 +137,24 @@ export const Navbar: React.FC = () => {
           </nav>
 
           <div className="hidden shrink-0 items-center gap-1.5 xl:flex">
+            {adminSession?.isAuthenticated && (
+              <Link
+                to="/admin"
+                className="inline-flex items-center gap-2 rounded-full px-3 py-2.5 text-sm font-semibold text-[#51657B] transition-all duration-200 hover:bg-[#F6F8FB] hover:text-[#0B1F3B]"
+                title="Open admin dashboard"
+              >
+                <LayoutDashboard className="h-4 w-4" />
+                Dashboard
+              </Link>
+            )}
+
             <Link
-              to={adminSession?.isAuthenticated ? '/admin' : '/admin/login'}
+              to={studentSession?.isAuthenticated ? '/member' : '/member/login'}
               className="inline-flex items-center gap-2 rounded-full px-3 py-2.5 text-sm font-semibold text-[#51657B] transition-all duration-200 hover:bg-[#F6F8FB] hover:text-[#0B1F3B]"
-              title={adminSession?.isAuthenticated ? 'Open dashboard' : 'Login'}
+              title={studentSession?.isAuthenticated ? 'Open my digital ID card' : 'Member login'}
             >
-              <LogIn className="h-4 w-4" />
-              {adminSession?.isAuthenticated ? 'Dashboard' : 'Login'}
+              <IdCard className="h-4 w-4" />
+              {studentSession?.isAuthenticated ? 'My Card' : 'Member Login'}
             </Link>
 
             <Link
@@ -238,12 +250,21 @@ export const Navbar: React.FC = () => {
                 Become a Member
               </Link>
               <Link
-                to={adminSession?.isAuthenticated ? '/admin' : '/admin/login'}
+                to={studentSession?.isAuthenticated ? '/member' : '/member/login'}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-sm font-semibold text-[#0B1F3B] transition hover:border-slate-300 hover:bg-white"
               >
-                <LogIn className="h-4 w-4 text-[#5B6B7F]" />
-                {adminSession?.isAuthenticated ? 'Open Dashboard' : 'Login'}
+                <IdCard className="h-4 w-4 text-[#5B6B7F]" />
+                {studentSession?.isAuthenticated ? 'My Digital ID Card' : 'Member Login'}
               </Link>
+              {adminSession?.isAuthenticated && (
+                <Link
+                  to="/admin"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-sm font-semibold text-[#0B1F3B] transition hover:border-slate-300 hover:bg-white"
+                >
+                  <LayoutDashboard className="h-4 w-4 text-[#5B6B7F]" />
+                  Admin Dashboard
+                </Link>
+              )}
             </div>
           </div>
         </div>

@@ -9,13 +9,20 @@ import {
   galleryService,
   initializeStoreIfNeeded,
   leadershipService,
-  membershipService,
   newsService,
   projectsService,
   resetDemoDataStore,
   settingsService,
 } from '../services/dataService';
 import { deleteMediaFile } from '../services/mediaDb';
+import {
+  adminApi,
+  ApiError,
+  memberApi,
+  membershipApi,
+  type StudentCardInput,
+  type StudentLoginResult,
+} from '../services/memberService';
 import type {
   AdminSession,
   ApplicationStatus,
@@ -30,6 +37,8 @@ import type {
   MembershipTier,
   NewsArticle,
   Project,
+  StudentIdCard,
+  StudentSession,
   ToastNotification,
   WebsiteSettings,
 } from '../types';
@@ -89,6 +98,12 @@ interface AppDataContextValue {
   gallery: GalleryItem[];
   contactMessages: ContactMessage[];
   adminSession: AdminSession | null;
+  studentSession: StudentSession | null;
+  memberCard: StudentIdCard | null;
+  memberApplication: MembershipApplication | null;
+  memberLoading: boolean;
+  approvedMembersCount: number;
+  applicationsLoading: boolean;
   toasts: ToastNotification[];
 
   notify: (toast: Omit<ToastNotification, 'id'>) => void;
@@ -99,22 +114,28 @@ interface AppDataContextValue {
   resetDemoData: () => Promise<void>;
 
   // Auth
-  loginAdmin: (identifier: string, password: string) => boolean;
-  logoutAdmin: () => void;
+  loginAdmin: (identifier: string, password: string) => Promise<boolean>;
+  logoutAdmin: () => Promise<void>;
+
+  // Student member portal
+  loginStudent: (studentId: string, phone: string) => Promise<StudentLoginResult>;
+  logoutStudent: () => Promise<void>;
+  refreshStudentSession: () => Promise<void>;
+  issueStudentCard: (input: StudentCardInput) => Promise<StudentIdCard>;
 
   // Membership
   submitApplication: (
     input: SubmitApplicationInput
-  ) => { ok: true; application: MembershipApplication } | { ok: false; error: string };
-  updateApplication: (id: string, patch: Partial<MembershipApplication>) => void;
+  ) => Promise<{ ok: true; application: MembershipApplication } | { ok: false; error: string }>;
+  updateApplication: (id: string, patch: Partial<MembershipApplication>) => Promise<void>;
   setApplicationStatus: (
     id: string,
     status: ApplicationStatus,
     adminNotes?: string,
     tier?: MembershipTier
-  ) => void;
-  deleteApplication: (id: string) => void;
-  lookupApplication: (query: string) => MembershipApplication | undefined;
+  ) => Promise<void>;
+  deleteApplication: (id: string) => Promise<void>;
+  lookupApplication: (query: string) => Promise<MembershipApplication | null>;
 
   // Leadership
   upsertLeadership: (member: Omit<LeadershipMember, 'id'> & { id?: string }) => void;
@@ -168,9 +189,9 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   });
 
   const [settings, setSettings] = useState<WebsiteSettings>(() => settingsService.get());
-  const [applications, setApplications] = useState<MembershipApplication[]>(() =>
-    membershipService.getAll()
-  );
+  const [applications, setApplications] = useState<MembershipApplication[]>([]);
+  const [applicationsLoading, setApplicationsLoading] = useState(false);
+  const [approvedMembersCount, setApprovedMembersCount] = useState(0);
   const [leadership, setLeadership] = useState<LeadershipMember[]>(() => leadershipService.getAll());
   const [news, setNews] = useState<NewsArticle[]>(() => newsService.getAll());
   const [courses, setCourses] = useState<Course[]>(() => coursesService.getAll());
@@ -189,6 +210,10 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [adminSession, setAdminSession] = useState<AdminSession | null>(() =>
     authService.getSession()
   );
+  const [studentSession, setStudentSession] = useState<StudentSession | null>(null);
+  const [memberCard, setMemberCard] = useState<StudentIdCard | null>(null);
+  const [memberApplication, setMemberApplication] = useState<MembershipApplication | null>(null);
+  const [memberLoading, setMemberLoading] = useState(true);
   const [toasts, setToasts] = useState<ToastNotification[]>([]);
 
   const dismissToast = useCallback((id: string) => {
@@ -210,7 +235,6 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   useEffect(() => {
     const onStorage = () => {
       setSettings(settingsService.get());
-      setApplications(membershipService.getAll());
       setLeadership(leadershipService.getAll());
       setNews(newsService.getAll());
       setCourses(coursesService.getAll());
@@ -226,6 +250,69 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
+  const loadApplications = useCallback(async () => {
+    setApplicationsLoading(true);
+    try {
+      const rows = await adminApi.listApplications();
+      setApplications(rows);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        authService.logout();
+        setAdminSession(null);
+      }
+    } finally {
+      setApplicationsLoading(false);
+    }
+  }, []);
+
+  const refreshMembershipSummary = useCallback(async () => {
+    try {
+      const summary = await membershipApi.summary();
+      setApprovedMembersCount(summary.approved);
+    } catch {
+      /* the public site stays usable if the membership API is unreachable */
+    }
+  }, []);
+
+  const refreshStudentSession = useCallback(async () => {
+    try {
+      const payload = await memberApi.getSessionOrNull();
+      if (!payload) {
+        setStudentSession(null);
+        setMemberCard(null);
+        setMemberApplication(null);
+        return;
+      }
+      setStudentSession(payload.session);
+      setMemberCard(payload.card);
+      setMemberApplication(payload.application);
+    } catch {
+      setStudentSession(null);
+      setMemberCard(null);
+      setMemberApplication(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      await Promise.all([refreshMembershipSummary(), refreshStudentSession()]);
+      if (cancelled) return;
+      setMemberLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshMembershipSummary, refreshStudentSession]);
+
+  useEffect(() => {
+    if (adminSession?.isAuthenticated) {
+      void loadApplications();
+    } else {
+      setApplications([]);
+    }
+  }, [adminSession, loadApplications]);
+
   const updateSettings = useCallback(
     (next: WebsiteSettings) => {
       const saved = settingsService.save(next);
@@ -239,10 +326,40 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [notify]
   );
 
+  const handleAdminApiError = useCallback(
+    (error: unknown) => {
+      if (error instanceof ApiError && error.status === 401) {
+        authService.logout();
+        setAdminSession(null);
+        setApplications([]);
+        notify({
+          type: 'error',
+          title: 'Admin session expired',
+          message: 'Please sign in again to manage membership records.',
+        });
+        return;
+      }
+      notify({
+        type: 'error',
+        title: 'Request failed',
+        message:
+          error instanceof Error ? error.message : 'The membership service could not complete that request.',
+      });
+    },
+    [notify]
+  );
+
   const resetDemoData = useCallback(async () => {
     await resetDemoDataStore();
+    if (adminSession?.isAuthenticated) {
+      try {
+        await adminApi.resetMembershipData();
+        await loadApplications();
+      } catch (error) {
+        handleAdminApiError(error);
+      }
+    }
     setSettings(settingsService.get());
-    setApplications(membershipService.getAll());
     setLeadership(leadershipService.getAll());
     setNews(newsService.getAll());
     setCourses(coursesService.getAll());
@@ -252,31 +369,57 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setProjects(projectsService.getAll());
     setGallery(galleryService.getAll());
     setContactMessages(contactService.getAll());
+    await Promise.all([refreshMembershipSummary(), refreshStudentSession()]);
     notify({
       type: 'info',
       title: 'Default Records Restored',
-      message: 'All data has been reset to initial JJUTEXA records.',
+      message: 'Content and membership records have been reset to the initial JJUTEXA records.',
     });
-  }, [notify]);
+  }, [
+    adminSession,
+    handleAdminApiError,
+    loadApplications,
+    notify,
+    refreshMembershipSummary,
+    refreshStudentSession,
+  ]);
 
   const loginAdmin = useCallback(
-    (identifier: string, password: string): boolean => {
-      const session = authService.login(identifier, password);
-      if (!session) return false;
-      setAdminSession(session);
-      notify({
-        type: 'success',
-        title: 'Welcome to JJUTEXA Admin',
-        message: `Signed in as ${session.displayName}.`,
-      });
-      return true;
+    async (identifier: string, password: string): Promise<boolean> => {
+      try {
+        const session = await adminApi.login(identifier, password);
+        authService.persist(session);
+        setAdminSession(session);
+        notify({
+          type: 'success',
+          title: 'Welcome to JJUTEXA Admin',
+          message: `Signed in as ${session.displayName}.`,
+        });
+        return true;
+      } catch (error) {
+        if (!(error instanceof ApiError && error.status === 401)) {
+          notify({
+            type: 'error',
+            title: 'Sign-in failed',
+            message:
+              error instanceof Error ? error.message : 'The admin service is unavailable.',
+          });
+        }
+        return false;
+      }
     },
     [notify]
   );
 
-  const logoutAdmin = useCallback(() => {
+  const logoutAdmin = useCallback(async () => {
+    try {
+      await adminApi.logout();
+    } catch {
+      /* the local session is cleared regardless */
+    }
     authService.logout();
     setAdminSession(null);
+    setApplications([]);
     notify({
       type: 'info',
       title: 'Signed Out',
@@ -284,120 +427,156 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     });
   }, [notify]);
 
-  // Membership
-  const submitApplication = useCallback(
-    (input: SubmitApplicationInput) => {
-      const normalized = normalizeStudentId(input.studentId);
-      const duplicate = applications.some(
-        (app) => normalizeStudentId(app.studentId) === normalized
-      );
-      if (duplicate) {
+  // Student member portal
+  const loginStudent = useCallback(
+    async (studentId: string, phone: string): Promise<StudentLoginResult> => {
+      try {
+        const payload = await memberApi.login(studentId, phone);
+        setStudentSession(payload.session);
+        setMemberCard(payload.card);
+        setMemberApplication(payload.application);
+        notify({
+          type: 'success',
+          title: 'Signed in to the Member Portal',
+          message: 'Your membership workspace is ready.',
+        });
         return {
-          ok: false as const,
-          error: `An application with Student ID "${input.studentId.trim()}" already exists.`,
+          ok: true,
+          session: payload.session,
+          application: payload.application,
+          card: payload.card,
+        };
+      } catch (error) {
+        return {
+          ok: false,
+          error:
+            error instanceof ApiError
+              ? error.message
+              : 'The membership service is unavailable. Please try again shortly.',
         };
       }
+    },
+    [notify]
+  );
 
-      const application: MembershipApplication = {
-        id: generateId('app'),
-        referenceNumber: generateReferenceNumber('JJUTEXA'),
-        fullName: input.fullName.trim(),
-        studentId: input.studentId.trim(),
-        gender: input.gender || '',
-        universityEmail: input.universityEmail.trim(),
-        phone: input.phone.trim(),
-        college: input.college.trim(),
-        department: input.department.trim(),
-        academicYear: input.academicYear,
-        technicalSkills: input.technicalSkills,
-        technologyInterests: input.technologyInterests,
-        previousExperience: input.previousExperience.trim(),
-        motivation: input.motivation.trim(),
-        contribution: input.contribution.trim(),
-        agreedToRules: input.agreedToRules,
-        status: 'Pending',
-        membershipTier: 'General Member',
-        adminNotes: '',
-        submittedAt: new Date().toISOString(),
-        isDemoRecord: false,
-      };
+  const logoutStudent = useCallback(async () => {
+    try {
+      await memberApi.logout();
+    } catch {
+      /* clear local state regardless */
+    }
+    setStudentSession(null);
+    setMemberCard(null);
+    setMemberApplication(null);
+    notify({
+      type: 'info',
+      title: 'Signed Out',
+      message: 'Your member session has ended securely.',
+    });
+  }, [notify]);
 
-      const updated = [application, ...applications];
-      membershipService.saveAll(updated);
-      setApplications(updated);
+  const issueStudentCard = useCallback(
+    async (input: StudentCardInput) => {
+      const { card } = await memberApi.issueCard(input);
+      setMemberCard(card);
       notify({
         type: 'success',
-        title: 'Application Submitted',
-        message: `Reference ${application.referenceNumber} recorded with Pending status.`,
+        title: 'Digital ID Card Ready',
+        message: `Credential ${card.cardNumber} has been issued to you.`,
       });
-      return { ok: true as const, application };
+      return card;
     },
-    [applications, notify]
+    [notify]
+  );
+
+  // Membership
+  const submitApplication = useCallback(
+    async (input: SubmitApplicationInput) => {
+      try {
+        const { application } = await membershipApi.submit(input);
+        notify({
+          type: 'success',
+          title: 'Application Submitted',
+          message: `Reference ${application.referenceNumber} recorded with Pending status.`,
+        });
+        void refreshMembershipSummary();
+        return { ok: true as const, application };
+      } catch (error) {
+        return {
+          ok: false as const,
+          error:
+            error instanceof ApiError
+              ? error.message
+              : 'The membership service is unavailable. Please try again shortly.',
+        };
+      }
+    },
+    [notify, refreshMembershipSummary]
   );
 
   const updateApplication = useCallback(
-    (id: string, patch: Partial<MembershipApplication>) => {
-      const updated = applications.map((item) =>
-        item.id === id ? { ...item, ...patch } : item
-      );
-      membershipService.saveAll(updated);
-      setApplications(updated);
-      notify({ type: 'success', title: 'Application Updated' });
+    async (id: string, patch: Partial<MembershipApplication>) => {
+      try {
+        const updated = await adminApi.updateApplication(id, patch);
+        setApplications((prev) => prev.map((item) => (item.id === id ? updated : item)));
+        void refreshMembershipSummary();
+        notify({ type: 'success', title: 'Application Updated' });
+      } catch (error) {
+        handleAdminApiError(error);
+      }
     },
-    [applications, notify]
+    [handleAdminApiError, notify, refreshMembershipSummary]
   );
 
   const setApplicationStatus = useCallback(
-    (
+    async (
       id: string,
       status: ApplicationStatus,
       adminNotes?: string,
       tier?: MembershipTier
     ) => {
-      const updated = applications.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              status,
-              membershipTier: tier ?? item.membershipTier,
-              adminNotes: adminNotes !== undefined ? adminNotes : item.adminNotes,
-              reviewedAt: new Date().toISOString(),
-            }
-          : item
-      );
-      membershipService.saveAll(updated);
-      setApplications(updated);
-      notify({
-        type: 'success',
-        title: `Application ${status}`,
-        message: `Applicant status updated to ${status}.`,
-      });
+      try {
+        const updated = await adminApi.updateApplication(id, {
+          status,
+          adminNotes,
+          membershipTier: tier,
+        });
+        setApplications((prev) => prev.map((item) => (item.id === id ? updated : item)));
+        void refreshMembershipSummary();
+        notify({
+          type: 'success',
+          title: `Application ${status}`,
+          message: `Applicant status updated to ${status}.`,
+        });
+      } catch (error) {
+        handleAdminApiError(error);
+      }
     },
-    [applications, notify]
+    [handleAdminApiError, notify, refreshMembershipSummary]
   );
 
   const deleteApplication = useCallback(
-    (id: string) => {
-      const updated = applications.filter((item) => item.id !== id);
-      membershipService.saveAll(updated);
-      setApplications(updated);
-      notify({ type: 'info', title: 'Application Record Deleted' });
+    async (id: string) => {
+      try {
+        await adminApi.deleteApplication(id);
+        setApplications((prev) => prev.filter((item) => item.id !== id));
+        void refreshMembershipSummary();
+        notify({ type: 'info', title: 'Application Record Deleted' });
+      } catch (error) {
+        handleAdminApiError(error);
+      }
     },
-    [applications, notify]
+    [handleAdminApiError, notify, refreshMembershipSummary]
   );
 
-  const lookupApplication = useCallback(
-    (query: string) => {
-      const q = query.trim().toUpperCase().replace(/\s+/g, '');
-      if (!q) return undefined;
-      return applications.find(
-        (app) =>
-          normalizeStudentId(app.studentId) === q ||
-          app.referenceNumber.trim().toUpperCase() === q
-      );
-    },
-    [applications]
-  );
+  const lookupApplication = useCallback(async (query: string) => {
+    if (!query.trim()) return null;
+    try {
+      return await membershipApi.lookup(query);
+    } catch {
+      return null;
+    }
+  }, []);
 
   // Leadership
   const upsertLeadership = useCallback(
@@ -887,6 +1066,12 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       gallery,
       contactMessages,
       adminSession,
+      studentSession,
+      memberCard,
+      memberApplication,
+      memberLoading,
+      approvedMembersCount,
+      applicationsLoading,
       toasts,
       notify,
       dismissToast,
@@ -894,6 +1079,10 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       resetDemoData,
       loginAdmin,
       logoutAdmin,
+      loginStudent,
+      logoutStudent,
+      refreshStudentSession,
+      issueStudentCard,
       submitApplication,
       updateApplication,
       setApplicationStatus,
@@ -937,6 +1126,12 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       gallery,
       contactMessages,
       adminSession,
+      studentSession,
+      memberCard,
+      memberApplication,
+      memberLoading,
+      approvedMembersCount,
+      applicationsLoading,
       toasts,
       notify,
       dismissToast,
@@ -944,6 +1139,10 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       resetDemoData,
       loginAdmin,
       logoutAdmin,
+      loginStudent,
+      logoutStudent,
+      refreshStudentSession,
+      issueStudentCard,
       submitApplication,
       updateApplication,
       setApplicationStatus,

@@ -1,0 +1,91 @@
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
+
+export const membershipApplications = pgTable(
+  'membership_applications',
+  {
+    id: text('id').primaryKey(),
+    referenceNumber: text('reference_number').notNull().unique(),
+    fullName: text('full_name').notNull(),
+    studentId: text('student_id').notNull(),
+    studentIdKey: text('student_id_key').notNull().unique(),
+    gender: text('gender').notNull().default(''),
+    universityEmail: text('university_email').notNull().default(''),
+    phone: text('phone').notNull().default(''),
+    college: text('college').notNull().default(''),
+    department: text('department').notNull().default(''),
+    academicYear: text('academic_year').notNull(),
+    technicalSkills: jsonb('technical_skills').$type<string[]>().notNull().default([]),
+    technologyInterests: jsonb('technology_interests').$type<string[]>().notNull().default([]),
+    previousExperience: text('previous_experience').notNull().default(''),
+    motivation: text('motivation').notNull().default(''),
+    contribution: text('contribution').notNull().default(''),
+    agreedToRules: boolean('agreed_to_rules').notNull().default(true),
+    status: text('status').notNull().default('Pending'),
+    membershipTier: text('membership_tier').notNull().default('General Member'),
+    adminNotes: text('admin_notes').notNull().default(''),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }).notNull().defaultNow(),
+    reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+    isDemoRecord: boolean('is_demo_record').notNull().default(false),
+  },
+  (table) => [index('membership_applications_status_idx').on(table.status)]
+);
+
+export const studentCards = pgTable('student_cards', {
+  id: text('id').primaryKey(),
+  cardNumber: text('card_number').notNull().unique(),
+  studentId: text('student_id').notNull(),
+  studentIdKey: text('student_id_key').notNull().unique(),
+  fullName: text('full_name').notNull(),
+  gender: text('gender').notNull(),
+  department: text('department').notNull(),
+  course: text('course').notNull(),
+  phone: text('phone').notNull(),
+  photoUrl: text('photo_url').notNull(),
+  qrPayload: text('qr_payload').notNull(),
+  qrImage: text('qr_image').notNull(),
+  status: text('status').notNull().default('Active'),
+  issuedAt: timestamp('issued_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const studentSessions = pgTable(
+  'student_sessions',
+  {
+    id: text('id').primaryKey(),
+    tokenHash: text('token_hash').notNull().unique(),
+    studentIdKey: text('student_id_key').notNull(),
+    issuedAt: timestamp('issued_at', { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  },
+  (table) => [index('student_sessions_student_idx').on(table.studentIdKey)]
+);
+
+export const adminSessions = pgTable('admin_sessions', {
+  id: text('id').primaryKey(),
+  tokenHash: text('token_hash').notNull().unique(),
+  identifier: text('identifier').notNull(),
+  displayName: text('display_name').notNull(),
+  role: text('role').notNull(),
+  issuedAt: timestamp('issued_at', { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  revokedAt: timestamp('revoked_at', { withTimezone: true }),
+});
+
+export const loginAttempts = pgTable('login_attempts', {
+  studentIdKey: text('student_id_key').primaryKey(),
+  fails: integer('fails').notNull().default(0),
+  lockedUntil: timestamp('locked_until', { withTimezone: true }),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type MembershipApplicationRow = typeof membershipApplications.$inferSelect;
+export type StudentCardRow = typeof studentCards.$inferSelect;

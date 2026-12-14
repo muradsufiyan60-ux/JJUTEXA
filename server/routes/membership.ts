@@ -1,0 +1,159 @@
+import { Router } from 'express';
+import { eq, or } from 'drizzle-orm';
+import { db } from '../db/client';
+import { membershipApplications } from '../db/schema';
+import { asyncHandler, isNonEmptyString } from '../lib/http';
+import { serializeApplication } from '../lib/serialize';
+import { generateReferenceNumber } from '../../src/utils/id';
+import {
+  isValidEmail,
+  isValidPhone,
+  normalizeStudentId,
+} from '../../src/utils/validation';
+
+export const membershipRouter = Router();
+
+const ACADEMIC_YEARS = ['1st Year', '2nd Year', '3rd Year', '4th Year', '5th Year', 'Graduate'];
+
+membershipRouter.get(
+  '/summary',
+  asyncHandler(async (_req, res) => {
+    const rows = await db
+      .select({ status: membershipApplications.status })
+      .from(membershipApplications);
+    res.json({
+      total: rows.length,
+      approved: rows.filter((row) => row.status === 'Approved').length,
+      pending: rows.filter((row) => row.status === 'Pending').length,
+      rejected: rows.filter((row) => row.status === 'Rejected').length,
+    });
+  })
+);
+
+membershipRouter.get(
+  '/lookup',
+  asyncHandler(async (req, res) => {
+    const query = typeof req.query.query === 'string' ? req.query.query : '';
+    const normalized = normalizeStudentId(query);
+    if (!normalized) {
+      res.status(400).json({ error: 'Enter a student ID or application reference number.' });
+      return;
+    }
+    const [row] = await db
+      .select()
+      .from(membershipApplications)
+      .where(
+        or(
+          eq(membershipApplications.studentIdKey, normalized),
+          eq(membershipApplications.referenceNumber, query.trim().toUpperCase())
+        )
+      )
+      .limit(1);
+    if (!row) {
+      res.status(404).json({ error: 'No membership application matched that search.' });
+      return;
+    }
+    res.json({ application: serializeApplication(row) });
+  })
+);
+
+membershipRouter.post(
+  '/',
+  asyncHandler(async (req, res) => {
+    const body = req.body ?? {};
+    const studentId = isNonEmptyString(body.studentId, 3) ? body.studentId.trim() : '';
+    const studentIdKey = normalizeStudentId(studentId);
+    const fullName = isNonEmptyString(body.fullName, 3) ? body.fullName.trim() : '';
+    const universityEmail = isNonEmptyString(body.universityEmail)
+      ? body.universityEmail.trim()
+      : '';
+    const phone = isNonEmptyString(body.phone) ? body.phone.trim() : '';
+    const college = isNonEmptyString(body.college) ? body.college.trim() : '';
+    const department = isNonEmptyString(body.department) ? body.department.trim() : '';
+    const academicYear = isNonEmptyString(body.academicYear) ? body.academicYear.trim() : '';
+
+    if (!studentIdKey) {
+      res.status(422).json({ error: 'A valid student ID is required.' });
+      return;
+    }
+    if (!fullName) {
+      res.status(422).json({ error: 'Please enter your full name.' });
+      return;
+    }
+    if (!isValidEmail(universityEmail)) {
+      res.status(422).json({ error: 'Please enter a valid university email address.' });
+      return;
+    }
+    if (!isValidPhone(phone)) {
+      res.status(422).json({ error: 'Please enter a valid phone number.' });
+      return;
+    }
+    if (!college || !department) {
+      res.status(422).json({ error: 'Please select your college and department.' });
+      return;
+    }
+    if (!ACADEMIC_YEARS.includes(academicYear)) {
+      res.status(422).json({ error: 'Please select your academic year.' });
+      return;
+    }
+    if (body.agreedToRules !== true) {
+      res.status(422).json({ error: 'You must agree to the JJUTEXA rules and regulations.' });
+      return;
+    }
+
+    const [duplicate] = await db
+      .select({ id: membershipApplications.id })
+      .from(membershipApplications)
+      .where(eq(membershipApplications.studentIdKey, studentIdKey))
+      .limit(1);
+    if (duplicate) {
+      res.status(409).json({
+        error: `An application with Student ID "${studentId}" already exists.`,
+      });
+      return;
+    }
+
+    let referenceNumber = generateReferenceNumber('JJUTEXA');
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const [taken] = await db
+        .select({ id: membershipApplications.id })
+        .from(membershipApplications)
+        .where(eq(membershipApplications.referenceNumber, referenceNumber))
+        .limit(1);
+      if (!taken) break;
+      referenceNumber = generateReferenceNumber('JJUTEXA');
+    }
+
+    const [row] = await db
+      .insert(membershipApplications)
+      .values({
+        id: `app-${crypto.randomUUID()}`,
+        referenceNumber,
+        studentId,
+        studentIdKey,
+        fullName,
+        gender: ['Male', 'Female', 'Prefer not to say'].includes(body.gender) ? body.gender : '',
+        universityEmail,
+        phone,
+        college,
+        department,
+        academicYear,
+        technicalSkills: Array.isArray(body.technicalSkills) ? body.technicalSkills : [],
+        technologyInterests: Array.isArray(body.technologyInterests)
+          ? body.technologyInterests
+          : [],
+        previousExperience:
+          typeof body.previousExperience === 'string' ? body.previousExperience.trim() : '',
+        motivation: typeof body.motivation === 'string' ? body.motivation.trim() : '',
+        contribution: typeof body.contribution === 'string' ? body.contribution.trim() : '',
+        agreedToRules: true,
+        status: 'Pending',
+        membershipTier: 'General Member',
+        adminNotes: '',
+        isDemoRecord: false,
+      })
+      .returning();
+
+    res.status(201).json({ application: serializeApplication(row) });
+  })
+);

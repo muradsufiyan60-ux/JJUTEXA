@@ -18,7 +18,7 @@ export const AdminLoginPage: React.FC = () => {
     return <Navigate to="/admin" replace />;
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
@@ -28,8 +28,7 @@ export const AdminLoginPage: React.FC = () => {
     }
 
     setIsSubmitting(true);
-    // Preserve existing synchronous auth logic
-    const ok = loginAdmin(identifier, password);
+    const ok = await loginAdmin(identifier, password);
     if (!ok) {
       setError('Invalid credentials. Please check your username/email and password.');
       setIsSubmitting(false);

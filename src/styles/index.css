@@ -297,3 +297,84 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #3B8BFF;
 }
+
+/* ============================================================
+   Student digital membership ID card
+   All inner sizing uses container query units (cqw) so the card
+   scales perfectly from a 320px phone to the printed export.
+   ============================================================ */
+.id-card-stage {
+  perspective: 1500px;
+}
+
+.id-card-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.7s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .id-card-stage:hover .id-card-3d {
+    transform: rotateX(2.5deg) rotateY(-6deg) translateY(-3px);
+  }
+}
+
+.id-card {
+  container-type: inline-size;
+}
+
+.id-card-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1.15px);
+  background-size: 4cqw 4cqw;
+  background-position: -1px -1px;
+  opacity: 0.5;
+  -webkit-mask-image: radial-gradient(ellipse 92% 86% at 72% 18%, #000 12%, transparent 78%);
+  mask-image: radial-gradient(ellipse 92% 86% at 72% 18%, #000 12%, transparent 78%);
+}
+
+.id-card-grid {
+  background-image:
+    linear-gradient(to right, rgba(139, 194, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(139, 194, 255, 0.07) 1px, transparent 1px);
+  background-size: 6.5cqw 6.5cqw;
+  opacity: 0.6;
+  -webkit-mask-image: linear-gradient(200deg, #000 0%, transparent 55%);
+  mask-image: linear-gradient(200deg, #000 0%, transparent 55%);
+}
+
+/* Slow holographic sweep that runs on idle and on hover */
+@keyframes id-card-sheen {
+  0% { transform: translateX(-140%) skewX(-14deg); }
+  55%, 100% { transform: translateX(150%) skewX(-14deg); }
+}
+
+.id-card-sheen {
+  animation: id-card-sheen 7s ease-in-out 1.2s infinite;
+}
+
+.id-card-photo {
+  box-shadow: 0 2.2cqw 5cqw -2cqw rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+@keyframes id-card-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.06); }
+}
+
+.id-card-pulse {
+  animation: id-card-pulse 5.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .id-card-3d,
+  .id-card-stage:hover .id-card-3d {
+    transform: none !important;
+    transition: none !important;
+  }
+  .id-card-sheen,
+  .id-card-pulse {
+    animation: none !important;
+  }
+  .id-card-sheen {
+    opacity: 0.25;
+  }
+}

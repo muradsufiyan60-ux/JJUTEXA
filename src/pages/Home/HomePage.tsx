@@ -89,7 +89,7 @@ export const HomePage: React.FC = () => {
     events,
     eventRegistrations,
     leadership,
-    applications,
+    approvedMembersCount,
   } = useAppData();
 
   const publishedNews = news.filter((n) => n.status === 'Published');
@@ -111,7 +111,6 @@ export const HomePage: React.FC = () => {
     .slice(0, 3);
   const visibleLeaders = leadership.filter((l) => l.isPublished !== false);
   const executiveLeaders = visibleLeaders.filter((l) => l.group === 'Executive Committee');
-  const approvedMembersCount = applications.filter((a) => a.status === 'Approved').length;
   const [selectedLeader, setSelectedLeader] = useState<LeadershipMember | null>(null);
 
   const objectiveIcons = [Code2, Lightbulb, Briefcase, Globe2];

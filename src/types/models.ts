@@ -293,6 +293,46 @@ export interface AdminSession {
   loggedInAt: string;
 }
 
+export type StudentGender = 'Male' | 'Female';
+
+/**
+ * A student's permanent digital membership credential.
+ * Exactly one card exists per normalized student ID (enforced by the service layer).
+ */
+export interface StudentIdCard {
+  /** Stable internal card id. */
+  id: string;
+  /** Human-readable credential number printed on the card (unique per student). */
+  cardNumber: string;
+  /** Student ID exactly as the student typed it (display value). */
+  studentId: string;
+  /** Uppercased, whitespace-free student ID used as the unique key. */
+  studentIdKey: string;
+  fullName: string;
+  gender: StudentGender;
+  department: string;
+  course: string;
+  /** International format, e.g. +251911000001. */
+  phone: string;
+  /** Media reference (IndexedDB or public URL) for the profile photo. */
+  photoUrl: string;
+  /** Text encoded inside the QR code. */
+  qrPayload: string;
+  /** Rendered QR image as a data URL so it survives reloads and exports. */
+  qrImage: string;
+  status: 'Active' | 'Suspended';
+  issuedAt: string;
+  updatedAt: string;
+}
+
+export interface StudentSession {
+  isAuthenticated: boolean;
+  /** Normalized student ID the session belongs to. */
+  studentIdKey: string;
+  issuedAt: string;
+  expiresAt: string;
+}
+
 export interface ToastNotification {
   id: string;
   type: 'success' | 'error' | 'info' | 'warning';

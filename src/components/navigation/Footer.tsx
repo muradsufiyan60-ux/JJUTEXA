@@ -29,7 +29,8 @@ export const Footer: React.FC = () => {
     { label: 'Events & Hackathons', to: '/events' },
     { label: 'Membership', to: '/membership' },
     { label: 'Contact Us', to: '/contact' },
-    { label: 'Login', to: '/admin/login' },
+    { label: 'Member Login', to: '/member/login' },
+    { label: 'Admin Access', to: '/admin/login' },
   ];
 
   return (

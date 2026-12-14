@@ -29,33 +29,6 @@ import { normalizeStudentId } from '../utils/validation';
 import { clearAllMediaFiles } from './mediaDb';
 import { readStorage, removeStorage, STORAGE_KEYS, writeStorage } from './storage';
 
-// Frontend-only prototype administrator accounts configured for local dashboard access.
-// NOT production-secure authentication; replace with server-side auth before production launch.
-export interface AdminAccountConfig {
-  username: string;
-  email: string;
-  password: string;
-  displayName: string;
-  role: string;
-}
-
-export const ADMIN_ACCOUNTS: AdminAccountConfig[] = [
-  {
-    username: 'abdurehmankamal6',
-    email: 'abdurehmankamal6@gmail.com',
-    password: 'jjutexa6',
-    displayName: 'Abdurehman Kemal SH. Juneydi',
-    role: 'President (Frontend Admin)',
-  },
-  {
-    username: 'muradsufiyan6',
-    email: 'muradsufiyan6@gmail.com',
-    password: 'jjutexa6',
-    displayName: 'Murad Sufiyan Muhammed',
-    role: 'Secretary (Frontend Admin)',
-  },
-];
-
 export function initializeStoreIfNeeded(): void {
   const alreadyInitialized = window.localStorage.getItem(STORAGE_KEYS.INITIALIZED);
   if (alreadyInitialized === 'true') {
@@ -245,28 +218,8 @@ export const contactService = {
 export const authService = {
   getSession: (): AdminSession | null =>
     readStorage<AdminSession | null>(STORAGE_KEYS.ADMIN_SESSION, null),
-  login: (identifier: string, password: string): AdminSession | null => {
-    const normalized = identifier.trim().toLowerCase();
-    const matchedAccount = ADMIN_ACCOUNTS.find(
-      (account) =>
-        (account.email.toLowerCase() === normalized ||
-          account.username.toLowerCase() === normalized) &&
-        account.password === password
-    );
-
-    if (!matchedAccount) {
-      return null;
-    }
-
-    const session: AdminSession = {
-      isAuthenticated: true,
-      username: matchedAccount.email,
-      displayName: matchedAccount.displayName,
-      role: matchedAccount.role,
-      loggedInAt: new Date().toISOString(),
-    };
+  persist: (session: AdminSession): void => {
     writeStorage(STORAGE_KEYS.ADMIN_SESSION, session);
-    return session;
   },
   logout: (): void => {
     removeStorage(STORAGE_KEYS.ADMIN_SESSION);

@@ -1,9 +1,12 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertCircle,
+  ArrowRight,
   CheckCircle2,
   ClipboardCheck,
   FileText,
+  IdCard,
   Plus,
   Search,
   ShieldCheck,
@@ -21,7 +24,7 @@ import {
 } from '../../data/proposalContent';
 import type { AcademicYear, MembershipApplication } from '../../types';
 import { formatDateTime } from '../../utils/date';
-import { isValidEmail, isValidPhone, normalizeStudentId } from '../../utils/validation';
+import { isValidEmail, isValidPhone } from '../../utils/validation';
 
 const ACADEMIC_YEARS: AcademicYear[] = [
   '1st Year',
@@ -35,7 +38,7 @@ const ACADEMIC_YEARS: AcademicYear[] = [
 const COLLEGES = Object.keys(JJU_COLLEGES_AND_DEPARTMENTS);
 
 export const MembershipPage: React.FC = () => {
-  const { applications, submitApplication, lookupApplication } = useAppData();
+  const { submitApplication, lookupApplication } = useAppData();
 
   const [activeTab, setActiveTab] = useState<'apply' | 'status' | 'guide'>('apply');
   const [rulesModalOpen, setRulesModalOpen] = useState(false);
@@ -60,23 +63,19 @@ export const MembershipPage: React.FC = () => {
   const [agreedToRules, setAgreedToRules] = useState(false);
 
   const [formError, setFormError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [submittedApp, setSubmittedApp] = useState<MembershipApplication | null>(null);
 
   // Status Check State
   const [lookupQuery, setLookupQuery] = useState('');
   const [lookupSearched, setLookupSearched] = useState(false);
-  const [lookupResult, setLookupResult] = useState<MembershipApplication | undefined>(undefined);
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [lookupResult, setLookupResult] = useState<MembershipApplication | null>(null);
 
   const availableDepartments = useMemo(
     () => JJU_COLLEGES_AND_DEPARTMENTS[college] ?? ['Other / Interdisciplinary'],
     [college]
   );
-
-  const isDuplicateId = useMemo(() => {
-    if (!studentId.trim()) return false;
-    const norm = normalizeStudentId(studentId);
-    return applications.some((a) => normalizeStudentId(a.studentId) === norm);
-  }, [applications, studentId]);
 
   const handleCollegeChange = (nextCollege: string) => {
     setCollege(nextCollege);
@@ -106,7 +105,7 @@ export const MembershipPage: React.FC = () => {
     setRaw('');
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
 
@@ -121,12 +120,6 @@ export const MembershipPage: React.FC = () => {
     }
     if (!studentId.trim()) {
       setFormError('Student ID is required.');
-      return;
-    }
-    if (isDuplicateId) {
-      setFormError(
-        `An application with Student ID "${studentId.trim()}" already exists. Use the Status Checker tab to view it.`
-      );
       return;
     }
     if (!isValidEmail(universityEmail)) {
@@ -162,7 +155,8 @@ export const MembershipPage: React.FC = () => {
       return;
     }
 
-    const res = submitApplication({
+    setSubmitting(true);
+    const res = await submitApplication({
       fullName,
       studentId,
       gender,
@@ -178,6 +172,7 @@ export const MembershipPage: React.FC = () => {
       contribution,
       agreedToRules,
     });
+    setSubmitting(false);
 
     if (!res.ok) {
       setFormError(res.error);
@@ -199,10 +194,15 @@ export const MembershipPage: React.FC = () => {
     setCustomDepartment('');
   };
 
-  const handleStatusSearch = (e: React.FormEvent) => {
+  const handleStatusSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     setLookupSearched(true);
-    setLookupResult(lookupApplication(lookupQuery));
+    setLookupLoading(true);
+    try {
+      setLookupResult(await lookupApplication(lookupQuery));
+    } finally {
+      setLookupLoading(false);
+    }
   };
 
   return (
@@ -371,17 +371,8 @@ export const MembershipPage: React.FC = () => {
                         value={studentId}
                         onChange={(e) => setStudentId(e.target.value)}
                         placeholder="e.g., JJU/0452/16"
-                        className={`mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 ${
-                          isDuplicateId
-                            ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
-                            : 'border-neutral-300 focus:border-[#3B8BFF] focus:ring-[#3B8BFF]/20'
-                        }`}
+                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#3B8BFF] focus:outline-none focus:ring-2 focus:ring-[#3B8BFF]/20"
                       />
-                      {isDuplicateId && (
-                        <p className="mt-1 text-xs font-medium text-red-600">
-                          This Student ID already has a registered application.
-                        </p>
-                      )}
                     </div>
 
                     <div>
@@ -722,10 +713,11 @@ export const MembershipPage: React.FC = () => {
 
                   <button
                     type="submit"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#3B8BFF] px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#2F74DB] sm:w-auto"
+                    disabled={submitting}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#3B8BFF] px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#2F74DB] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                   >
                     <UserPlus className="h-4 w-4" />
-                    Submit Membership Application
+                    {submitting ? 'Submitting Application…' : 'Submit Membership Application'}
                   </button>
                 </form>
               )}
@@ -757,9 +749,10 @@ export const MembershipPage: React.FC = () => {
                 </div>
                 <button
                   type="submit"
-                  className="rounded-xl bg-[#0B1F3B] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3B8BFF]"
+                  disabled={lookupLoading}
+                  className="rounded-xl bg-[#0B1F3B] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3B8BFF] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Check Status
+                  {lookupLoading ? 'Checking…' : 'Check Status'}
                 </button>
               </form>
 
@@ -815,6 +808,31 @@ export const MembershipPage: React.FC = () => {
                             Executive Review Notes
                           </p>
                           <p className="mt-1 text-[#0B1F3B]">{lookupResult.adminNotes}</p>
+                        </div>
+                      )}
+
+                      {lookupResult.status === 'Approved' && (
+                        <div className="mt-4 flex flex-col gap-3 rounded-xl border border-[#3B8BFF]/25 bg-[#EEF5FF] p-4 sm:flex-row sm:items-center sm:justify-between">
+                          <div className="flex items-start gap-2.5">
+                            <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#3B8BFF] shadow-sm">
+                              <IdCard className="h-4 w-4" />
+                            </span>
+                            <div>
+                              <p className="text-sm font-bold text-[#0B1F3B]">
+                                Your digital ID card is available
+                              </p>
+                              <p className="mt-0.5 text-xs text-[#51657B]">
+                                Sign in with your student ID to complete your profile and download your
+                                membership card.
+                              </p>
+                            </div>
+                          </div>
+                          <Link
+                            to="/member/login"
+                            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#0B1F3B] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#132B4D]"
+                          >
+                            Open member portal <ArrowRight className="h-3.5 w-3.5" />
+                          </Link>
                         </div>
                       )}
                     </div>

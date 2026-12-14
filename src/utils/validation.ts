@@ -36,3 +36,41 @@ export function isValidOptionalUrl(url: string): boolean {
     return false;
   }
 }
+
+/**
+ * Normalizes an Ethiopian phone number to the international digits-only form
+ * used for storage and comparison (e.g. "0911 000 001" -> "251911000001").
+ */
+export function normalizeEthiopianPhone(phone: string): string {
+  let digits = normalizePhone(phone);
+  // Tolerate a duplicated country code such as "+251 251 911..."
+  if (digits.startsWith('251251')) {
+    digits = `251${digits.slice(6)}`;
+  }
+  // Accept a bare national subscriber number without the leading zero
+  // (e.g. "911000001" -> "251911000001").
+  if (/^[79]\d{8}$/.test(digits)) {
+    digits = `251${digits}`;
+  }
+  return digits;
+}
+
+/** Ethiopian mobile numbers: +251 followed by 9 or 7 and eight digits. */
+export function isValidEthiopianPhone(phone: string): boolean {
+  return /^251[79]\d{8}$/.test(normalizeEthiopianPhone(phone));
+}
+
+/** Formats stored digits as "+251 91 100 0001" for display. */
+export function formatEthiopianPhone(phone: string): string {
+  const digits = normalizeEthiopianPhone(phone);
+  if (!/^251\d{9}$/.test(digits)) return phone;
+  return `+251 ${digits.slice(3, 5)} ${digits.slice(5, 8)} ${digits.slice(8)}`;
+}
+
+/** Builds the canonical international form from a national subscriber number. */
+export function toInternationalEthiopianPhone(nationalNumber: string): string {
+  const digits = nationalNumber.replace(/\D/g, '');
+  if (digits.startsWith('251')) return digits;
+  if (digits.startsWith('0')) return `251${digits.slice(1)}`;
+  return `251${digits}`;
+}

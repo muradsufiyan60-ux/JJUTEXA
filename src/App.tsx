@@ -26,6 +26,8 @@ import { GalleryPage } from './pages/Gallery/GalleryPage';
 import { HomePage } from './pages/Home/HomePage';
 import { LeadershipPage } from './pages/Leadership/LeadershipPage';
 import { MembershipPage } from './pages/Membership/MembershipPage';
+import { MemberLoginPage } from './pages/Member/MemberLoginPage';
+import { MemberPortalPage } from './pages/Member/MemberPortalPage';
 import { NewsDetailPage } from './pages/News/NewsDetailPage';
 import { NewsPage } from './pages/News/NewsPage';
 import { ProjectsPage } from './pages/Projects/ProjectsPage';
@@ -66,6 +68,8 @@ export const App: React.FC = () => {
             <Route path="/projects" element={<ProjectsPage />} />
             <Route path="/gallery" element={<GalleryPage />} />
             <Route path="/membership" element={<MembershipPage />} />
+            <Route path="/member/login" element={<MemberLoginPage />} />
+            <Route path="/member" element={<MemberPortalPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
