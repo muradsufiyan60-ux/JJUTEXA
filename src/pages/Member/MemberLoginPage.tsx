@@ -86,7 +86,7 @@ export const MemberLoginPage: React.FC = () => {
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-[#3B8BFF]/30 bg-[#3B8BFF]/10 px-4 py-2 text-xs font-semibold text-[#8BC2FF] backdrop-blur-sm">
             <Sparkles className="h-3.5 w-3.5" />
-            Member Portal · Digital Membership
+            Get Your ID · Digital Membership
           </span>
 
           <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-5xl">
@@ -96,7 +96,7 @@ export const MemberLoginPage: React.FC = () => {
             </span>
           </h1>
           <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-300">
-            Sign in with your student ID to complete your member profile and instantly generate a
+            Verify your student ID to complete your member profile and instantly generate a
             premium, QR-verified membership card — ready to download as PDF or PNG.
           </p>
 
@@ -116,7 +116,7 @@ export const MemberLoginPage: React.FC = () => {
 
           <div className="mt-9 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-xs text-slate-300 backdrop-blur-sm">
             <ShieldCheck className="h-4 w-4 shrink-0 text-[#5BE38B]" />
-            Only approved members can sign in. Sessions are token-protected and expire automatically.
+            Only approved members can get their ID. Sessions are token-protected and expire automatically.
           </div>
         </div>
 
@@ -130,7 +130,7 @@ export const MemberLoginPage: React.FC = () => {
                   <Fingerprint className="h-5 w-5" />
                 </span>
                 <div>
-                  <h2 className="font-display text-xl font-extrabold text-[#0B1F3B]">Member sign in</h2>
+                  <h2 className="font-display text-xl font-extrabold text-[#0B1F3B]">Get Your ID</h2>
                   <p className="text-xs font-medium text-[#51657B]">
                     {settings.abbreviation} · Jigjiga University
                   </p>
@@ -205,7 +205,7 @@ export const MemberLoginPage: React.FC = () => {
                     </>
                   ) : (
                     <>
-                      Sign in securely <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                      Get my ID <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                     </>
                   )}
                 </button>

@@ -151,10 +151,10 @@ export const Navbar: React.FC = () => {
             <Link
               to={studentSession?.isAuthenticated ? '/member' : '/member/login'}
               className="inline-flex items-center gap-2 rounded-full px-3 py-2.5 text-sm font-semibold text-[#51657B] transition-all duration-200 hover:bg-[#F6F8FB] hover:text-[#0B1F3B]"
-              title={studentSession?.isAuthenticated ? 'Open my digital ID card' : 'Member login'}
+              title={studentSession?.isAuthenticated ? 'Open my digital ID card' : 'Get your digital ID'}
             >
               <IdCard className="h-4 w-4" />
-              {studentSession?.isAuthenticated ? 'My Card' : 'Member Login'}
+              {studentSession?.isAuthenticated ? 'My Card' : 'Get Your ID'}
             </Link>
 
             <Link
@@ -254,7 +254,7 @@ export const Navbar: React.FC = () => {
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-sm font-semibold text-[#0B1F3B] transition hover:border-slate-300 hover:bg-white"
               >
                 <IdCard className="h-4 w-4 text-[#5B6B7F]" />
-                {studentSession?.isAuthenticated ? 'My Digital ID Card' : 'Member Login'}
+                {studentSession?.isAuthenticated ? 'My Digital ID Card' : 'Get Your ID'}
               </Link>
               {adminSession?.isAuthenticated && (
                 <Link

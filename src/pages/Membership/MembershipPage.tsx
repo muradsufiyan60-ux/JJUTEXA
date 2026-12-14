@@ -822,7 +822,7 @@ export const MembershipPage: React.FC = () => {
                                 Your digital ID card is available
                               </p>
                               <p className="mt-0.5 text-xs text-[#51657B]">
-                                Sign in with your student ID to complete your profile and download your
+                                Verify your student ID to complete your profile and download your
                                 membership card.
                               </p>
                             </div>
@@ -831,7 +831,7 @@ export const MembershipPage: React.FC = () => {
                             to="/member/login"
                             className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#0B1F3B] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#132B4D]"
                           >
-                            Open member portal <ArrowRight className="h-3.5 w-3.5" />
+                            Get Your ID <ArrowRight className="h-3.5 w-3.5" />
                           </Link>
                         </div>
                       )}
