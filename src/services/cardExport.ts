@@ -5,6 +5,7 @@
  */
 
 const EXPORT_PIXEL_RATIO = 3; // ~500 DPI at credit-card size
+const MIN_EXPORT_WIDTH = 1900; // keep mobile previews crisp in print exports
 
 async function waitForCardAssets(node: HTMLElement): Promise<void> {
   if (typeof document !== 'undefined' && 'fonts' in document) {
@@ -39,8 +40,14 @@ async function renderCard(node: HTMLElement): Promise<string> {
   const { toPng } = await import('html-to-image');
   const width = node.offsetWidth;
   const height = node.offsetHeight;
+  // The on-screen preview is smaller on phones, so raise the device ratio to
+  // keep every export at a consistent, print-ready resolution.
+  const pixelRatio = Math.min(
+    8,
+    Math.max(EXPORT_PIXEL_RATIO, MIN_EXPORT_WIDTH / Math.max(width, 1))
+  );
   return toPng(node, {
-    pixelRatio: EXPORT_PIXEL_RATIO,
+    pixelRatio,
     // cacheBust breaks blob: URLs (it appends a query string), and the card's
     // photo is resolved to a blob URL — so it must stay off.
     cacheBust: false,

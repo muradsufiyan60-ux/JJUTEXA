@@ -295,7 +295,7 @@ export const MemberPortalPage: React.FC = () => {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
         {/* Onboarding */}
         {!card && (
           <div className="-mt-14 grid gap-8 lg:grid-cols-12">
@@ -422,6 +422,7 @@ export const MemberPortalPage: React.FC = () => {
                       submitting={submitting}
                       error={formError}
                       mode="edit"
+                      compact
                       onSubmit={handleSave}
                     />
                   </div>

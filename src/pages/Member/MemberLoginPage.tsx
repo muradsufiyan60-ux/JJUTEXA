@@ -83,7 +83,7 @@ export const MemberLoginPage: React.FC = () => {
 
       <div className="relative mx-auto grid max-w-7xl gap-14 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-8 lg:py-24">
         {/* Brand / value panel */}
-        <div>
+        <div className="order-2 lg:order-1">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#3B8BFF]/30 bg-[#3B8BFF]/10 px-4 py-2 text-xs font-semibold text-[#8BC2FF] backdrop-blur-sm">
             <Sparkles className="h-3.5 w-3.5" />
             Get Your ID · Digital Membership
@@ -121,7 +121,7 @@ export const MemberLoginPage: React.FC = () => {
         </div>
 
         {/* Sign-in card */}
-        <div className="relative">
+        <div className="relative order-1 mx-auto w-full max-w-xl lg:order-2 lg:mx-0 lg:max-w-none">
           <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-[#3B8BFF]/25 via-transparent to-[#D4A853]/20 blur-2xl" />
           <div className="relative overflow-hidden rounded-3xl border border-white/12 bg-white/[0.06] p-1.5 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.85)] backdrop-blur-2xl">
             <div className="rounded-[1.35rem] bg-white p-6 sm:p-8">

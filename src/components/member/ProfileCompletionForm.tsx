@@ -31,6 +31,8 @@ interface ProfileCompletionFormProps {
   submitting?: boolean;
   error?: string;
   mode?: 'create' | 'edit';
+  /** Single-column fields for the narrower edit panel. */
+  compact?: boolean;
   onSubmit: (values: ProfileFormValues) => void;
 }
 
@@ -46,6 +48,7 @@ export const ProfileCompletionForm: React.FC<ProfileCompletionFormProps> = ({
   submitting = false,
   error,
   mode = 'create',
+  compact = false,
   onSubmit,
 }) => {
   const [photoUrl, setPhotoUrl] = useState(initialValues.photoUrl);
@@ -216,9 +219,9 @@ export const ProfileCompletionForm: React.FC<ProfileCompletionFormProps> = ({
         </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className={`grid gap-5 ${compact ? '' : 'sm:grid-cols-2'}`}>
         {/* Full name */}
-        <div className="sm:col-span-2">
+        <div className={compact ? '' : 'sm:col-span-2'}>
           <label htmlFor="profile-field-fullName" className="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-[#0B1F3B]">
             <UserRound className="h-4 w-4 text-[#3B8BFF]" /> Full name
           </label>

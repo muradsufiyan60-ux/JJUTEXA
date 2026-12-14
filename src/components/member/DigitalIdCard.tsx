@@ -134,7 +134,7 @@ export const DigitalIdCard: React.FC<DigitalIdCardProps> = ({ card, logoUrl, cla
                   <img
                     src={card.qrImage}
                     alt={`Membership QR code for ${card.fullName}`}
-                    className="h-[10.5cqw] w-[10.5cqw]"
+                    className="h-[max(28px,10.5cqw)] w-[max(28px,10.5cqw)]"
                   />
                 </div>
               </div>
