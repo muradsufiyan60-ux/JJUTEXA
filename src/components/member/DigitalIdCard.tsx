@@ -1,7 +1,8 @@
 import React from 'react';
-import { ShieldCheck } from 'lucide-react';
+import { Phone, ShieldCheck, UserRound } from 'lucide-react';
 import type { StudentIdCard } from '../../types';
 import { formatDisplayDate } from '../../utils/date';
+import { formatEthiopianPhone } from '../../utils/validation';
 import { MediaImage } from '../common/MediaImage';
 
 interface DigitalIdCardProps {
@@ -102,6 +103,33 @@ export const DigitalIdCard: React.FC<DigitalIdCardProps> = ({ card, logoUrl, cla
                   </span>
                   <span className="min-w-0 max-w-full truncate rounded-[1cqw] border border-white/15 bg-white/[0.07] px-[1.5cqw] py-[0.6cqw] text-[max(8.5px,1.95cqw)] text-white/80">
                     {card.department}
+                  </span>
+                </div>
+
+                <div className="mt-[1.1cqw] flex flex-wrap items-center gap-x-[1.5cqw] gap-y-[0.7cqw] text-[max(8px,1.75cqw)] font-medium text-white/60">
+                  <span className="inline-flex items-center gap-[0.7cqw]">
+                    <UserRound
+                      className="h-[max(8px,1.85cqw)] w-[max(8px,1.85cqw)] text-[#8BC2FF]"
+                      aria-hidden
+                    />
+                    <span className="text-[max(6.5px,1.4cqw)] font-bold uppercase tracking-[0.16em] text-white/35">
+                      Gender
+                    </span>
+                    <span className="text-white/80">{card.gender}</span>
+                  </span>
+                  <span
+                    className="h-[0.4cqw] w-[0.4cqw] shrink-0 rounded-full bg-white/25"
+                    aria-hidden
+                  />
+                  <span className="inline-flex min-w-0 items-center gap-[0.7cqw]">
+                    <Phone
+                      className="h-[max(8px,1.85cqw)] w-[max(8px,1.85cqw)] shrink-0 text-[#8BC2FF]"
+                      aria-hidden
+                    />
+                    <span className="text-[max(6.5px,1.4cqw)] font-bold uppercase tracking-[0.16em] text-white/35">
+                      Phone
+                    </span>
+                    <span className="truncate text-white/80">{formatEthiopianPhone(card.phone)}</span>
                   </span>
                 </div>
               </div>

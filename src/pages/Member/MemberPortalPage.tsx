@@ -465,6 +465,11 @@ export const MemberPortalPage: React.FC = () => {
                         value={card.fullName}
                       />
                       <DetailRow
+                        icon={<UserRound className="h-4 w-4" />}
+                        label="Gender"
+                        value={card.gender}
+                      />
+                      <DetailRow
                         icon={<GraduationCap className="h-4 w-4" />}
                         label="Department"
                         value={card.department}
