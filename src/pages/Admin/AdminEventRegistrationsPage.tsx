@@ -100,7 +100,7 @@ export const AdminEventRegistrationsPage: React.FC = () => {
       </div>
 
       <div className="grid gap-3 rounded-2xl border border-neutral-200 bg-white p-4 md:grid-cols-4">
-        <div className="relative md:col-span-2">
+        <div className="relative min-w-0 md:col-span-2">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6B7F]" />
           <input
             type="search"
@@ -119,7 +119,7 @@ export const AdminEventRegistrationsPage: React.FC = () => {
             setEventFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+          className="w-full min-w-0 rounded-lg border border-neutral-300 px-3 py-2 text-sm"
         >
           <option value="All">All Events</option>
           {events.map((e) => (
@@ -134,7 +134,7 @@ export const AdminEventRegistrationsPage: React.FC = () => {
             setStatusFilter(e.target.value as 'All' | EventRegistration['status']);
             setPage(1);
           }}
-          className="rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+          className="w-full min-w-0 rounded-lg border border-neutral-300 px-3 py-2 text-sm"
         >
           <option value="All">All Statuses</option>
           <option value="Confirmed">Confirmed</option>
