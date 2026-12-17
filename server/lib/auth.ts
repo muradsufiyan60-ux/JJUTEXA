@@ -2,7 +2,11 @@ import crypto from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { and, eq, gt, isNull } from 'drizzle-orm';
 import { db } from '../db/client';
-import { adminSessions, studentSessions } from '../db/schema';
+import {
+  adminSessions,
+  membershipApplications,
+  studentSessions,
+} from '../db/schema';
 
 export interface AdminAccount {
   username: string;
@@ -216,6 +220,27 @@ export async function requireStudent(
   const session = await findStudentSession(req);
   if (!session) {
     res.status(401).json({ error: 'Your member session has expired. Please sign in again.' });
+    return;
+  }
+  // Approval is re-checked on every request so only currently approved
+  // members can use the Member Portal or the digital ID endpoints.
+  const [application] = await db
+    .select({ status: membershipApplications.status })
+    .from(membershipApplications)
+    .where(eq(membershipApplications.studentIdKey, session.studentIdKey))
+    .limit(1);
+  if (!application || application.status !== 'Approved') {
+    const token = req.cookies?.[MEMBER_COOKIE] as string | undefined;
+    if (token) {
+      await db
+        .update(studentSessions)
+        .set({ revokedAt: new Date() })
+        .where(eq(studentSessions.tokenHash, sha256(token)));
+    }
+    res.status(401).json({
+      error:
+        'Only approved members can access the Member Portal. Please check your application status.',
+    });
     return;
   }
   res.locals.studentIdKey = session.studentIdKey;

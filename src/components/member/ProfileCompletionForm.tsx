@@ -36,7 +36,7 @@ interface ProfileCompletionFormProps {
   onSubmit: (values: ProfileFormValues) => void;
 }
 
-const GENDERS: StudentGender[] = ['Male', 'Female'];
+const GENDERS: StudentGender[] = ['Male', 'Female', 'Prefer not to say'];
 
 const fieldClass =
   'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-[#0B1F3B] shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#3B8BFF] focus:ring-4 focus:ring-[#3B8BFF]/10';
@@ -245,7 +245,7 @@ export const ProfileCompletionForm: React.FC<ProfileCompletionFormProps> = ({
             role="radiogroup"
             aria-label="Gender"
             tabIndex={-1}
-            className="grid grid-cols-2 gap-2"
+            className="grid grid-cols-3 gap-1.5"
           >
             {GENDERS.map((option) => {
               const active = gender === option;
@@ -259,13 +259,13 @@ export const ProfileCompletionForm: React.FC<ProfileCompletionFormProps> = ({
                     setGender(option);
                     setErrors((prev) => ({ ...prev, gender: '' }));
                   }}
-                  className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${
+                  className={`flex items-center justify-center gap-1 rounded-xl border px-2 py-2.5 text-[11px] font-semibold leading-tight transition sm:text-xs ${
                     active
                       ? 'border-[#3B8BFF] bg-[#3B8BFF] text-white shadow-[0_10px_24px_-12px_rgba(59,139,255,0.9)]'
                       : 'border-slate-200 bg-white text-[#51657B] hover:border-[#3B8BFF]/40 hover:text-[#0B1F3B]'
                   }`}
                 >
-                  {active && <CheckCircle2 className="h-3.5 w-3.5" />}
+                  {active && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
                   {option}
                 </button>
               );

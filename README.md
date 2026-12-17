@@ -64,7 +64,7 @@ Administrators can be overridden with the `ADMIN_ACCOUNTS` environment variable
 | `GET` | `/api/member/session` | member cookie | Session, application and card |
 | `POST` | `/api/member/logout` | member cookie | Revoke the session |
 | `POST` | `/api/member/photo` | member cookie | Upload a profile photo (max 4 MB) |
-| `PUT` | `/api/member/card` | member cookie | Issue/update the single ID card |
+| `PUT` | `/api/member/card` | member cookie | Update/issue the single ID card (approved only) |
 | `POST` | `/api/admin/login` | public | Administrator sign-in |
 | `GET` | `/api/admin/session` | admin cookie | Current administrator |
 | `POST` | `/api/admin/logout` | admin cookie | Revoke the admin session |
@@ -78,7 +78,8 @@ Administrators can be overridden with the `ADMIN_ACCOUNTS` environment variable
 Drizzle schema: `server/db/schema.ts`; migrations: `server/db/migrations/`.
 
 - `membership_applications` — one row per student (unique normalized student ID)
-- `student_cards` — exactly one card per student (unique `student_id_key`)
+- `student_cards` — exactly one card per student (unique `student_id_key`); a
+  standard ID is issued automatically when an application is approved
 - `student_sessions` — hashed session tokens with expiry and revocation
 - `admin_sessions` — hashed administrator session tokens
 - `login_attempts` — persistent throttle for member and admin sign-in
@@ -91,7 +92,8 @@ Profile photos are stored on disk under `server/uploads/` (gitignored) and serve
 - Sessions are random 256-bit tokens delivered as `httpOnly`, `SameSite=Lax` cookies;
   only their SHA-256 hashes are stored in PostgreSQL.
 - Member sign-in requires an **approved** application and the phone number on record.
-  Failed attempts lock the student ID for 60 seconds after five tries.
+  Approval immediately issues the standard digital ID, and approval is re-checked on every
+  member API request. Failed attempts lock the student ID for 60 seconds after five tries.
 - Admin membership endpoints require a server-issued admin session. The browser keeps a
   display-only admin session in `localStorage` for the dashboard UI, but every membership
   mutation is authorized by the cookie.

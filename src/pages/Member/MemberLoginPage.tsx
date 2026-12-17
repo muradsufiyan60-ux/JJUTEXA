@@ -96,8 +96,9 @@ export const MemberLoginPage: React.FC = () => {
             </span>
           </h1>
           <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-300">
-            Verify your student ID to complete your member profile and instantly generate a
-            premium, QR-verified membership card — ready to download as PDF or PNG.
+            Only students whose membership application has been approved can sign in. Once approved,
+            your standard JJUTEXA digital ID is issued automatically — verify your student ID and
+            registered phone to open and download it as PDF or PNG.
           </p>
 
           <ul className="mt-9 space-y-4">
@@ -116,7 +117,8 @@ export const MemberLoginPage: React.FC = () => {
 
           <div className="mt-9 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-xs text-slate-300 backdrop-blur-sm">
             <ShieldCheck className="h-4 w-4 shrink-0 text-[#5BE38B]" />
-            Only approved members can get their ID. Sessions are token-protected and expire automatically.
+            Only students with an admin-approved membership can get their standard ID. Sessions
+            are token-protected and expire automatically.
           </div>
         </div>
 

@@ -16,6 +16,11 @@ import {
   verifyAdminCredentials,
 } from '../lib/auth';import { asyncHandler, asStringArray } from '../lib/http';
 import { serializeApplication } from '../lib/serialize';
+import {
+  ensureStandardCardsForApprovedApplications,
+  issueStandardCard,
+  suspendStandardCard,
+} from '../lib/standardCard';
 import { seedDemoApplications } from '../db/seed';
 import { normalizeStudentId } from '../../src/utils/validation';
 
@@ -208,12 +213,18 @@ adminRouter.patch(
         .where(eq(studentCards.studentIdKey, existing.studentIdKey));
     }
 
-    if (updated.status !== 'Approved') {
-      // Revoke any live member sessions so a rejected record cannot keep browsing.
+    if (updated.status === 'Approved') {
+      // Approval immediately issues the standard digital ID (or refreshes an
+      // existing personalized card with the latest application details).
+      await issueStandardCard(updated);
+    } else {
+      // Withdraw access: revoke live member sessions and suspend the card so a
+      // pending/rejected record can never keep browsing the Member Portal.
       await db
         .update(studentSessions)
         .set({ revokedAt: new Date() })
         .where(eq(studentSessions.studentIdKey, nextKey));
+      await suspendStandardCard(nextKey);
     }
 
     res.json({ application: serializeApplication(updated) });
@@ -254,6 +265,7 @@ adminRouter.post(
     await db.delete(loginAttempts);
     await db.delete(membershipApplications);
     const seeded = await seedDemoApplications();
-    res.json({ ok: true, seeded });
+    const cardsIssued = await ensureStandardCardsForApprovedApplications();
+    res.json({ ok: true, seeded, cardsIssued });
   })
 );

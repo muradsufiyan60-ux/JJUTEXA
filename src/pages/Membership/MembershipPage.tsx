@@ -822,8 +822,9 @@ export const MembershipPage: React.FC = () => {
                                 Your digital ID card is available
                               </p>
                               <p className="mt-0.5 text-xs text-[#51657B]">
-                                Verify your student ID to complete your profile and download your
-                                membership card.
+                                Your standard digital ID was issued automatically on approval.
+                                Verify your student ID and registered phone to open and download
+                                it.
                               </p>
                             </div>
                           </div>
@@ -833,6 +834,23 @@ export const MembershipPage: React.FC = () => {
                           >
                             Get Your ID <ArrowRight className="h-3.5 w-3.5" />
                           </Link>
+                        </div>
+                      )}
+
+                      {lookupResult.status !== 'Approved' && (
+                        <div
+                          className={`mt-4 flex items-start gap-2.5 rounded-xl border p-4 text-xs leading-relaxed ${
+                            lookupResult.status === 'Pending'
+                              ? 'border-amber-200 bg-amber-50 text-amber-900'
+                              : 'border-red-200 bg-red-50 text-red-800'
+                          }`}
+                        >
+                          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                          <p>
+                            {lookupResult.status === 'Pending'
+                              ? 'Your application is still waiting for admin approval. Get Your ID becomes available automatically as soon as your registration is approved, and your standard digital ID is issued at that moment.'
+                              : 'This application was not approved, so a digital ID cannot be issued. Please contact the Executive Committee if you believe this is a mistake.'}
+                          </p>
                         </div>
                       )}
                     </div>

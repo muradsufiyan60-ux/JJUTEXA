@@ -31,6 +31,7 @@ import {
 import { cardFileBaseName, downloadCardImage, downloadCardPdf } from '../../services/cardExport';
 import type { StudentGender } from '../../types';
 import { formatDateTime } from '../../utils/date';
+import { STANDARD_ID_COURSE, STANDARD_ID_PHOTO } from '../../utils/memberCard';
 import { formatEthiopianPhone } from '../../utils/validation';
 
 const STEP_LABELS = ['Verified member', 'Complete profile', 'Digital ID card'];
@@ -136,7 +137,9 @@ export const MemberPortalPage: React.FC = () => {
     : {
         fullName: application?.fullName ?? '',
         gender:
-          application?.gender === 'Male' || application?.gender === 'Female'
+          application?.gender === 'Male' ||
+          application?.gender === 'Female' ||
+          application?.gender === 'Prefer not to say'
             ? (application.gender as StudentGender)
             : '',
         department: application?.department ?? '',
@@ -252,7 +255,7 @@ export const MemberPortalPage: React.FC = () => {
               </h1>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300">
                 {card
-                  ? 'Your digital membership credential is active. Preview it, keep your details current, or download a print-ready copy.'
+                  ? 'Your digital ID is active. Preview your card, personalize your photo and course, or download a print-ready copy.'
                   : 'Your membership is confirmed. Complete your profile to activate your digital ID card.'}
               </p>
             </div>
@@ -327,6 +330,18 @@ export const MemberPortalPage: React.FC = () => {
                 <div className="mb-4 flex items-start gap-3 rounded-2xl border border-[#5BE38B]/40 bg-[#ECFDF3] px-4 py-3.5 text-sm font-semibold text-[#0F6B3B]">
                   <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0" />
                   Your digital ID card is active. Download it as a PDF or PNG below.
+                </div>
+              )}
+
+              {(card.photoUrl === STANDARD_ID_PHOTO || card.course === STANDARD_ID_COURSE) && (
+                <div className="mb-4 flex items-start gap-3 rounded-2xl border border-[#3B8BFF]/25 bg-[#EEF5FF] px-4 py-3.5 text-xs font-medium leading-relaxed text-[#274A7A]">
+                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#3B8BFF]" />
+                  <span>
+                    Your <strong className="font-bold text-[#0B1F3B]">standard ID</strong> was issued
+                    automatically when your membership was approved. Use{' '}
+                    <strong className="font-bold text-[#0B1F3B]">Edit</strong> to add your profile
+                    photo and course — the same card updates instantly.
+                  </span>
                 </div>
               )}
 

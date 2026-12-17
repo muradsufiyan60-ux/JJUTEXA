@@ -546,7 +546,10 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         notify({
           type: 'success',
           title: `Application ${status}`,
-          message: `Applicant status updated to ${status}.`,
+          message:
+            status === 'Approved'
+              ? 'Applicant approved — standard digital ID issued automatically.'
+              : `Applicant status updated to ${status}.`,
         });
       } catch (error) {
         handleAdminApiError(error);

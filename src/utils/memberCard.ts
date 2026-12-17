@@ -1,6 +1,12 @@
 import { normalizeStudentId } from './validation';
 import type { StudentGender } from '../types';
 
+/** Course label used on the standard ID issued automatically on approval. */
+export const STANDARD_ID_COURSE = 'General Technology Program';
+
+/** Neutral portrait shown until the member uploads their own photo. */
+export const STANDARD_ID_PHOTO = '/images/member-avatar-placeholder.svg';
+
 /**
  * Deterministic membership credential number for a student ID.
  * Uses FNV-1a so the same student always receives the same credential number.

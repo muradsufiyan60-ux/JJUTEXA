@@ -20,6 +20,7 @@ import {
 } from '../lib/auth';
 import { asyncHandler, isNonEmptyString } from '../lib/http';
 import { serializeApplication, serializeCard } from '../lib/serialize';
+import { issueStandardCard } from '../lib/standardCard';
 import { buildCardNumber, buildQrPayload } from '../../src/utils/memberCard';
 import {
   isValidOptionalUrl,
@@ -145,8 +146,8 @@ memberRouter.post(
     if (application.status !== 'Approved') {
       await recordFailure(
         application.status === 'Pending'
-          ? 'Your membership application is still under review. You can sign in once it is approved.'
-          : 'This membership application was not approved. Please contact the Executive Committee.',
+          ? 'Your membership application is still under review. Your standard digital ID will be issued automatically once it is approved.'
+          : 'This membership application was not approved, so no digital ID can be issued. Please contact the Executive Committee.',
         application.status === 'Pending' ? 403 : 401
       );
       return;
@@ -165,7 +166,8 @@ memberRouter.post(
     const { token, expiresAt } = await createStudentSession(studentIdKey);
     setStudentCookie(res, token, expiresAt);
 
-    const { card } = await loadMember(studentIdKey);
+    const loaded = await loadMember(studentIdKey);
+    const card = loaded.card ?? serializeCard(await issueStandardCard(application));
     res.json({
       session: {
         isAuthenticated: true,
@@ -190,6 +192,23 @@ memberRouter.get(
       res.status(401).json({ error: 'Your membership record is no longer available.' });
       return;
     }
+    if (application.status !== 'Approved') {
+      res.status(401).json({ error: 'Only approved members can access the Member Portal.' });
+      return;
+    }
+    let resolvedCard = card;
+    if (!resolvedCard) {
+      const [row] = await db
+        .select()
+        .from(membershipApplications)
+        .where(eq(membershipApplications.studentIdKey, studentIdKey))
+        .limit(1);
+      if (!row) {
+        res.status(401).json({ error: 'Your membership record is no longer available.' });
+        return;
+      }
+      resolvedCard = serializeCard(await issueStandardCard(row));
+    }
     res.json({
       session: {
         isAuthenticated: true,
@@ -198,7 +217,7 @@ memberRouter.get(
         expiresAt: expiresAt.toISOString(),
       },
       application,
-      card,
+      card: resolvedCard,
     });
   })
 );
@@ -251,7 +270,10 @@ memberRouter.put(
     }
 
     const fullName = isNonEmptyString(body.fullName, 3) ? body.fullName.trim().slice(0, 120) : '';
-    const gender = body.gender === 'Male' || body.gender === 'Female' ? body.gender : '';
+    const gender =
+      body.gender === 'Male' || body.gender === 'Female' || body.gender === 'Prefer not to say'
+        ? body.gender
+        : '';
     const department = isNonEmptyString(body.department)
       ? body.department.trim().slice(0, 120)
       : '';

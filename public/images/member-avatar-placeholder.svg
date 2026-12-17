@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 480 640" role="img" aria-label="Member portrait placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0C203D"/>
+      <stop offset="0.55" stop-color="#153A6B"/>
+      <stop offset="1" stop-color="#1E5AA8"/>
+    </linearGradient>
+    <linearGradient id="figure" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EAF3FF"/>
+      <stop offset="1" stop-color="#A9D2FF"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.75" cy="0.12" r="0.75">
+      <stop offset="0" stop-color="#3B8BFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#3B8BFF" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="480" height="640" fill="url(#bg)"/>
+  <rect width="480" height="640" fill="url(#glow)"/>
+  <rect width="480" height="640" fill="url(#grid)"/>
+  <circle cx="240" cy="238" r="104" fill="#FFFFFF" fill-opacity="0.08"/>
+  <circle cx="240" cy="238" r="104" fill="none" stroke="#8BC2FF" stroke-opacity="0.35" stroke-width="2"/>
+  <circle cx="240" cy="232" r="66" fill="url(#figure)"/>
+  <path d="M96 640c0-108 64-190 144-190s144 82 144 190H96Z" fill="url(#figure)"/>
+  <path d="M150 640c12-70 46-112 90-112s78 42 90 112H150Z" fill="#0B1F3B" fill-opacity="0.18"/>
+  <circle cx="384" cy="78" r="46" fill="#D4A853" fill-opacity="0.16"/>
+  <circle cx="384" cy="78" r="18" fill="#D4A853" fill-opacity="0.55"/>
+</svg>

@@ -293,7 +293,7 @@ export interface AdminSession {
   loggedInAt: string;
 }
 
-export type StudentGender = 'Male' | 'Female';
+export type StudentGender = 'Male' | 'Female' | 'Prefer not to say';
 
 /**
  * A student's permanent digital membership credential.
