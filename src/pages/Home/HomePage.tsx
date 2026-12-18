@@ -617,12 +617,15 @@ export const HomePage: React.FC = () => {
                 key={groupIndex}
                 data-duplicate={groupIndex > 0 ? 'true' : undefined}
                 aria-hidden={groupIndex > 0 ? true : undefined}
-                {...(groupIndex > 0 ? ({ inert: '' } as Record<string, string>) : {})}
                 className="leadership-conveyor-group"
               >
                 {executiveLeaders.map((leader) => (
                   <div key={leader.id} className="leadership-conveyor-card">
-                    <LeadershipCard member={leader} onSelect={setSelectedLeader} />
+                    <LeadershipCard
+                      member={leader}
+                      onSelect={setSelectedLeader}
+                      focusable={groupIndex === 0}
+                    />
                   </div>
                 ))}
               </div>

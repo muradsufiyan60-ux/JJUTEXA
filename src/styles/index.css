@@ -180,8 +180,9 @@
   backface-visibility: hidden;
 }
 
-/* Let visitors read and click a card without chasing it. */
-.leadership-conveyor:hover .leadership-conveyor-track {
+/* Let visitors read, focus, and click a card without chasing it. */
+.leadership-conveyor:hover .leadership-conveyor-track,
+.leadership-conveyor:focus-within .leadership-conveyor-track {
   animation-play-state: paused;
 }
 

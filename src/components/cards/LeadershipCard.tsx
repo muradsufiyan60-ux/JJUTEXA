@@ -7,6 +7,8 @@ import { StatusBadge } from '../common/StatusBadge';
 interface LeadershipCardProps {
   member: LeadershipMember;
   onSelect?: (member: LeadershipMember) => void;
+  /** Set to false for visual marquee clones so only the original cards enter the tab order. */
+  focusable?: boolean;
 }
 
 function getInitials(name: string): string {
@@ -18,7 +20,11 @@ function getInitials(name: string): string {
 const socialLinkClass =
   'inline-flex h-7 items-center justify-center rounded-lg border border-[#E1E9F2] bg-[#FBFCFE] px-2 text-[10px] font-bold text-[#64778D] transition duration-200 hover:border-[#3B8BFF]/40 hover:bg-[#EEF5FF] hover:text-[#2F74DB]';
 
-export const LeadershipCard: React.FC<LeadershipCardProps> = ({ member, onSelect }) => {
+export const LeadershipCard: React.FC<LeadershipCardProps> = ({
+  member,
+  onSelect,
+  focusable = true,
+}) => {
   const isTba = member.confirmationStatus === 'To Be Appointed';
   const hasSocials = Object.values(member.socialLinks || {}).some(Boolean);
   const groupLabel =
@@ -47,7 +53,7 @@ export const LeadershipCard: React.FC<LeadershipCardProps> = ({ member, onSelect
             : undefined
         }
         role={onSelect ? 'button' : undefined}
-        tabIndex={onSelect ? 0 : undefined}
+        tabIndex={onSelect ? (focusable ? 0 : -1) : undefined}
         aria-label={onSelect ? `View ${member.fullName} profile` : undefined}
         className={`relative aspect-[4/4] shrink-0 overflow-hidden bg-[#0B1F3B] ${
           onSelect ? 'cursor-pointer' : ''
@@ -158,6 +164,7 @@ export const LeadershipCard: React.FC<LeadershipCardProps> = ({ member, onSelect
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
+                  tabIndex={focusable ? undefined : -1}
                   className={`${socialLinkClass} w-7 px-0`}
                   aria-label={`${member.fullName} Telegram`}
                 >
@@ -170,6 +177,7 @@ export const LeadershipCard: React.FC<LeadershipCardProps> = ({ member, onSelect
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
+                  tabIndex={focusable ? undefined : -1}
                   className={socialLinkClass}
                 >
                   in
@@ -181,6 +189,7 @@ export const LeadershipCard: React.FC<LeadershipCardProps> = ({ member, onSelect
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
+                  tabIndex={focusable ? undefined : -1}
                   className={socialLinkClass}
                 >
                   fb
@@ -192,6 +201,7 @@ export const LeadershipCard: React.FC<LeadershipCardProps> = ({ member, onSelect
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
+                  tabIndex={focusable ? undefined : -1}
                   className={`${socialLinkClass} w-7 px-0`}
                   aria-label="External link"
                 >
@@ -217,6 +227,7 @@ export const LeadershipCard: React.FC<LeadershipCardProps> = ({ member, onSelect
             <button
               type="button"
               onClick={() => onSelect(member)}
+              tabIndex={focusable ? undefined : -1}
               className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#0B1F3B] px-3 py-1.5 text-[10.5px] font-bold text-white shadow-[0_8px_16px_-10px_rgba(11,31,59,0.7)] transition-all duration-200 hover:bg-[#2F74DB] hover:shadow-[0_10px_20px_-10px_rgba(47,116,219,0.75)]"
             >
               View profile
