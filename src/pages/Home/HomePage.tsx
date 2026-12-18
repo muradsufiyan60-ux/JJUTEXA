@@ -50,6 +50,8 @@ const CountUp: React.FC<{ end: number; suffix?: string; duration?: number }> = (
       return;
     }
 
+    let rafId = 0;
+    started.current = false;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && !started.current) {
@@ -60,16 +62,19 @@ const CountUp: React.FC<{ end: number; suffix?: string; duration?: number }> = (
             // easeOutCubic
             const eased = 1 - Math.pow(1 - progress, 3);
             setValue(Math.round(eased * end));
-            if (progress < 1) requestAnimationFrame(tick);
+            if (progress < 1) rafId = requestAnimationFrame(tick);
           };
-          requestAnimationFrame(tick);
+          rafId = requestAnimationFrame(tick);
           observer.disconnect();
         }
       },
       { threshold: 0.4 }
     );
     observer.observe(node);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(rafId);
+    };
   }, [duration, end]);
 
   return (
