@@ -115,47 +115,39 @@ export const Navbar: React.FC = () => {
       )}
 
       <div className="relative mx-auto max-w-7xl">
-        {/* Main glass pill */}
+        {/* Floating glass navigation bar */}
         <div
-          className={`relative overflow-hidden rounded-2xl border backdrop-blur-2xl transition-all duration-500 ${
-            !hasDarkPageHeader && !scrolled
-              ? 'border-white/[0.12] bg-[#07182F]/95 shadow-[0_24px_60px_-24px_rgba(2,10,24,0.75)] supports-[backdrop-filter]:bg-[#07182F]/90'
-              : scrolled
-                ? 'border-white/[0.13] bg-[#06152B]/90 shadow-[0_24px_60px_-24px_rgba(2,10,24,0.95)] supports-[backdrop-filter]:bg-[#06152B]/80'
-                : 'border-white/[0.10] bg-[#07182F]/75 shadow-[0_18px_50px_-28px_rgba(2,10,24,0.85)] supports-[backdrop-filter]:bg-[#07182F]/60'
+          className={`relative overflow-hidden rounded-[20px] border backdrop-blur-2xl transition-all duration-500 ${
+            scrolled
+              ? 'border-white/[0.12] bg-[#06152B]/90 shadow-[0_18px_50px_-26px_rgba(2,10,24,0.95)] supports-[backdrop-filter]:bg-[#06152B]/78'
+              : hasDarkPageHeader
+                ? 'border-white/[0.08] bg-[#07182F]/60 shadow-[0_18px_44px_-30px_rgba(2,10,24,0.8)] supports-[backdrop-filter]:bg-[#07182F]/45'
+                : 'border-white/[0.1] bg-[#07182F]/85 shadow-[0_18px_44px_-30px_rgba(2,10,24,0.8)] supports-[backdrop-filter]:bg-[#07182F]/75'
           }`}
         >
-          {/* Ambient background layers */}
+          {/* Refined ambient layers */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(120deg,rgba(59,139,255,0.16)_0%,transparent_30%,transparent_70%,rgba(212,168,83,0.11)_100%)]"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.07)_0%,rgba(255,255,255,0)_45%)]"
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute -left-20 -top-24 h-48 w-48 rounded-full bg-[#3B8BFF]/25 blur-3xl"
+            className="pointer-events-none absolute -right-20 top-1/2 h-36 w-72 -translate-y-1/2 rounded-full bg-[#3B8BFF]/15 blur-3xl"
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute -bottom-24 right-16 h-40 w-40 rounded-full bg-[#D4A853]/15 blur-3xl"
+            className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#9CCBFF]/70 to-transparent"
           />
           <div
             aria-hidden
-            className="bg-tech-grid pointer-events-none absolute inset-0 opacity-[0.16]"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#6FB0FF]/80 to-transparent"
-          />
-          <div
-            aria-hidden
-            className={`pointer-events-none absolute inset-x-8 bottom-0 h-px bg-gradient-to-r from-transparent via-[#3B8BFF]/80 to-transparent transition-opacity duration-500 ${
+            className={`pointer-events-none absolute inset-x-8 bottom-0 h-px bg-gradient-to-r from-transparent via-[#3B8BFF]/60 to-transparent transition-opacity duration-500 ${
               scrolled ? 'opacity-100' : 'opacity-0'
             }`}
           />
 
           <div
-            className={`relative flex items-center justify-between gap-3 px-3.5 transition-[height] duration-300 sm:px-5 lg:px-6 ${
-              scrolled ? 'h-[62px]' : 'h-[70px]'
+            className={`relative flex items-center justify-between gap-3 px-3 transition-[height] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] sm:px-4 lg:px-5 ${
+              scrolled ? 'h-[58px]' : 'h-[68px]'
             }`}
           >
             {/* Brand */}
@@ -168,25 +160,22 @@ export const Navbar: React.FC = () => {
               <span className="relative">
                 <span
                   aria-hidden
-                  className="absolute -inset-1 rounded-2xl bg-gradient-to-br from-[#3B8BFF]/60 via-transparent to-[#D4A853]/50 opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-100"
+                  className="absolute -inset-1 rounded-2xl bg-[#3B8BFF]/45 opacity-0 blur-lg transition-opacity duration-300 group-hover:opacity-100"
                 />
-                <span className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-white/20 bg-white p-1 shadow-[0_10px_24px_-10px_rgba(0,0,0,0.85)] ring-1 ring-inset ring-white/50 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-[1.03]">
+                <span className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-[13px] bg-white p-1 shadow-[0_8px_20px_-10px_rgba(0,0,0,0.9)] ring-1 ring-white/25 transition-transform duration-300 group-hover:scale-[1.04]">
                   <MediaImage
                     src={settings.logoUrl}
                     alt={`${settings.abbreviation} Logo`}
-                    className="h-full w-full rounded-lg object-contain"
+                    className="h-full w-full rounded-[9px] object-contain"
                   />
                 </span>
               </span>
               <span className="leading-none">
-                <span className="block bg-gradient-to-r from-white via-[#EAF3FF] to-[#A9D2FF] bg-clip-text font-display text-[18px] font-extrabold tracking-[-0.02em] text-transparent sm:text-[19px]">
+                <span className="block bg-gradient-to-r from-white via-white to-[#B9D6FF] bg-clip-text font-display text-[18px] font-extrabold tracking-[-0.02em] text-transparent sm:text-[19px]">
                   {settings.abbreviation}
                 </span>
                 <span className="mt-1.5 hidden items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400 sm:flex">
-                  <span className="relative flex h-1.5 w-1.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#D4A853]/70" />
-                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#D4A853]" />
-                  </span>
+                  <span className="h-1 w-1 rounded-full bg-[#D4A853] shadow-[0_0_8px_rgba(212,168,83,0.9)]" />
                   Technology Explorers
                 </span>
               </span>
@@ -194,7 +183,7 @@ export const Navbar: React.FC = () => {
 
             {/* Desktop Navigation */}
             <nav
-              className="hidden items-center gap-0.5 rounded-full border border-white/10 bg-white/[0.045] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl xl:flex"
+              className="hidden items-center gap-0.5 rounded-full border border-white/[0.07] bg-white/[0.035] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-xl xl:flex"
               aria-label="Main navigation"
             >
               {NAV_ITEMS.map((item) => (
@@ -203,10 +192,10 @@ export const Navbar: React.FC = () => {
                   to={item.to}
                   end={item.to === '/'}
                   className={({ isActive }) =>
-                    `relative whitespace-nowrap rounded-full px-2.5 py-2 text-[12.5px] font-semibold tracking-[0.005em] transition-all duration-300 2xl:px-3.5 2xl:text-[13px] ${
+                    `relative whitespace-nowrap rounded-full px-2.5 py-2 text-[12.5px] font-semibold tracking-[0.01em] transition-all duration-300 2xl:px-3.5 2xl:text-[13px] ${
                       isActive
-                        ? 'bg-gradient-to-br from-[#3B8BFF] to-[#2F6BD8] text-white shadow-[0_10px_22px_-10px_rgba(59,139,255,0.95),inset_0_1px_0_rgba(255,255,255,0.25)] ring-1 ring-inset ring-white/20'
-                        : 'text-slate-300 hover:bg-white/[0.08] hover:text-white'
+                        ? 'bg-[linear-gradient(180deg,rgba(255,255,255,0.14),rgba(255,255,255,0.05))] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_10px_24px_-14px_rgba(59,139,255,0.85)] ring-1 ring-inset ring-white/[0.12]'
+                        : 'text-slate-300/90 hover:bg-white/[0.055] hover:text-white'
                     }`
                   }
                 >
@@ -216,56 +205,57 @@ export const Navbar: React.FC = () => {
             </nav>
 
             {/* Desktop Actions */}
-            <div className="hidden shrink-0 items-center gap-2.5 xl:flex">
+            <div className="hidden shrink-0 items-center gap-2 xl:flex">
               {adminSession?.isAuthenticated && (
-                <Link
-                  to="/admin"
-                  className="group inline-flex h-10 items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 text-[12.5px] font-semibold text-slate-200 transition-all duration-300 hover:border-[#3B8BFF]/50 hover:bg-[#3B8BFF]/10 hover:text-white"
-                  title="Open admin dashboard"
-                >
-                  <LayoutDashboard className="h-4 w-4 text-[#8BC2FF] transition-transform duration-300 group-hover:scale-110" />
-                  <span className="hidden 2xl:inline">Dashboard</span>
-                  <span className="sr-only 2xl:hidden">Dashboard</span>
-                </Link>
+                <>
+                  <Link
+                    to="/admin"
+                    className="group inline-flex h-9 items-center gap-2 rounded-full px-3 text-[12.5px] font-semibold text-slate-300 transition-all duration-300 hover:bg-white/[0.06] hover:text-white"
+                    title="Open admin dashboard"
+                  >
+                    <LayoutDashboard className="h-4 w-4 text-[#8BC2FF] transition-transform duration-300 group-hover:scale-110" />
+                    <span className="hidden 2xl:inline">Dashboard</span>
+                    <span className="sr-only 2xl:hidden">Dashboard</span>
+                  </Link>
+                  <span aria-hidden className="hidden h-5 w-px bg-white/10 2xl:block" />
+                </>
               )}
 
-              <div className="flex items-center gap-2">
-                <Link
-                  to={memberHref}
-                  className="group inline-flex h-10 items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 text-[12.5px] font-semibold text-slate-100 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-[#3B8BFF]/60 hover:bg-[#3B8BFF]/15 hover:text-white"
-                  title={studentSession?.isAuthenticated ? 'Open my digital ID card' : 'Member login'}
-                >
-                  {studentSession?.isAuthenticated ? (
-                    <IdCard className="h-4 w-4 text-[#8BC2FF]" />
-                  ) : (
-                    <LogIn className="h-4 w-4 text-[#8BC2FF]" />
-                  )}
-                  {memberLabel}
-                </Link>
+              <Link
+                to={memberHref}
+                className="group inline-flex h-9 items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.05] px-4 text-[12.5px] font-semibold text-slate-100 backdrop-blur-xl transition-all duration-300 hover:border-white/25 hover:bg-white/[0.1] hover:text-white"
+                title={studentSession?.isAuthenticated ? 'Open my digital ID card' : 'Member login'}
+              >
+                {studentSession?.isAuthenticated ? (
+                  <IdCard className="h-4 w-4 text-[#8BC2FF]" />
+                ) : (
+                  <LogIn className="h-4 w-4 text-[#8BC2FF]" />
+                )}
+                {memberLabel}
+              </Link>
 
-                <Link
-                  to="/membership"
-                  className="group relative inline-flex h-10 items-center justify-center gap-2 overflow-hidden rounded-full bg-[linear-gradient(135deg,#3B8BFF_0%,#2F74DB_55%,#255FC0_100%)] px-4 text-[12.5px] font-bold text-white shadow-[0_12px_28px_-12px_rgba(59,139,255,0.95),inset_0_1px_0_rgba(255,255,255,0.25)] ring-1 ring-inset ring-white/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-12px_rgba(59,139,255,1)]"
-                >
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full"
-                  />
-                  <UserPlus className="relative h-4 w-4" />
-                  <span className="relative">Become a Member</span>
-                  <ArrowRight className="relative h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
-                </Link>
-              </div>
+              <Link
+                to="/membership"
+                className="group relative inline-flex h-9 items-center justify-center gap-1.5 overflow-hidden rounded-full bg-[linear-gradient(135deg,#4F9BFF_0%,#3B8BFF_45%,#2F6BD8_100%)] px-4 text-[12.5px] font-bold text-white shadow-[0_10px_26px_-12px_rgba(59,139,255,0.95),inset_0_1px_0_rgba(255,255,255,0.28)] ring-1 ring-inset ring-white/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-12px_rgba(59,139,255,1)]"
+              >
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+                />
+                <UserPlus className="relative h-3.5 w-3.5" />
+                <span className="relative">Become a Member</span>
+                <ArrowRight className="relative h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+              </Link>
             </div>
 
             {/* Mobile Menu Toggle */}
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className={`relative inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border transition-all duration-300 active:scale-95 xl:hidden ${
+              className={`relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-all duration-300 active:scale-95 xl:hidden ${
                 mobileOpen
-                  ? 'border-[#3B8BFF]/50 bg-[linear-gradient(135deg,#3B8BFF,#2F6BD8)] text-white shadow-[0_10px_24px_-10px_rgba(59,139,255,0.95)]'
-                  : 'border-white/10 bg-white/[0.05] text-white backdrop-blur-xl hover:border-white/25 hover:bg-white/[0.1]'
+                  ? 'border-[#3B8BFF]/50 bg-[#3B8BFF]/20 text-white shadow-[0_0_22px_-6px_rgba(59,139,255,0.9)]'
+                  : 'border-white/[0.12] bg-white/[0.05] text-white backdrop-blur-xl hover:border-white/25 hover:bg-white/[0.1]'
               }`}
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -292,23 +282,18 @@ export const Navbar: React.FC = () => {
               : 'invisible pointer-events-none -translate-y-2 scale-[0.98] opacity-0'
           }`}
         >
-          <div className="relative overflow-hidden rounded-2xl border border-white/[0.12] bg-[#06152B]/95 shadow-[0_34px_90px_-24px_rgba(2,10,24,0.95)] backdrop-blur-2xl">
+          <div className="relative overflow-hidden rounded-3xl border border-white/[0.1] bg-[#07182F]/95 shadow-[0_32px_80px_-24px_rgba(2,10,24,0.95)] backdrop-blur-2xl">
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#6FB0FF]/80 to-transparent"
+              className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#9CCBFF]/70 to-transparent"
             />
             <div
               aria-hidden
-              className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-[#3B8BFF]/20 blur-3xl"
+              className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-[#3B8BFF]/18 blur-3xl"
             />
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -bottom-24 -left-16 h-48 w-48 rounded-full bg-[#D4A853]/10 blur-3xl"
-            />
-            <div className="bg-tech-grid pointer-events-none absolute inset-0 opacity-[0.14]" />
 
-            <div className="relative max-h-[calc(100dvh-7rem)] overflow-y-auto p-3">
-              <nav className="grid gap-1" aria-label="Mobile navigation">
+            <div className="relative max-h-[calc(100dvh-7rem)] overflow-y-auto p-2.5">
+              <nav className="grid gap-0.5" aria-label="Mobile navigation">
                 {NAV_ITEMS.map((item) => {
                   const Icon = item.icon;
                   return (
@@ -318,10 +303,10 @@ export const Navbar: React.FC = () => {
                       end={item.to === '/'}
                       onClick={() => setMobileOpen(false)}
                       className={({ isActive }) =>
-                        `group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-300 ${
+                        `group flex items-center justify-between rounded-2xl px-2.5 py-2 text-sm font-semibold transition-all duration-300 ${
                           isActive
-                            ? 'bg-[linear-gradient(120deg,rgba(59,139,255,0.26)_0%,rgba(59,139,255,0.08)_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ring-1 ring-inset ring-[#3B8BFF]/40'
-                            : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
+                            ? 'bg-white/[0.07] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ring-1 ring-inset ring-white/[0.08]'
+                            : 'text-slate-300/90 hover:bg-white/[0.045] hover:text-white'
                         }`
                       }
                     >
@@ -329,10 +314,10 @@ export const Navbar: React.FC = () => {
                         <>
                           <span className="flex items-center gap-3">
                             <span
-                              className={`flex h-8 w-8 items-center justify-center rounded-lg transition-all duration-300 ${
+                              className={`flex h-8 w-8 items-center justify-center rounded-[10px] transition-all duration-300 ${
                                 isActive
-                                  ? 'bg-gradient-to-br from-[#3B8BFF] to-[#2F6BD8] text-white shadow-[0_8px_18px_-8px_rgba(59,139,255,0.9)]'
-                                  : 'bg-white/[0.05] text-[#8BC2FF] group-hover:bg-white/[0.1] group-hover:text-white'
+                                  ? 'bg-[linear-gradient(135deg,#4F9BFF,#2F6BD8)] text-white shadow-[0_8px_18px_-8px_rgba(59,139,255,0.9)]'
+                                  : 'bg-white/[0.045] text-[#8BC2FF] group-hover:bg-white/[0.09] group-hover:text-white'
                               }`}
                             >
                               <Icon className="h-4 w-4" />
@@ -355,11 +340,11 @@ export const Navbar: React.FC = () => {
                 })}
               </nav>
 
-              <div className="mt-3 grid gap-2 border-t border-white/10 p-1 pt-3">
+              <div className="mt-2 grid gap-2 border-t border-white/[0.08] p-1 pt-3">
                 <Link
                   to={memberHref}
                   onClick={() => setMobileOpen(false)}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-sm font-semibold text-slate-100 backdrop-blur transition-all duration-300 hover:border-[#3B8BFF]/50 hover:bg-[#3B8BFF]/10 hover:text-white"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-white/[0.12] bg-white/[0.05] px-4 py-3 text-sm font-semibold text-slate-100 backdrop-blur transition-all duration-300 hover:border-white/25 hover:bg-white/[0.1] hover:text-white"
                 >
                   {studentSession?.isAuthenticated ? (
                     <IdCard className="h-4 w-4 text-[#8BC2FF]" />
@@ -372,7 +357,7 @@ export const Navbar: React.FC = () => {
                 <Link
                   to="/membership"
                   onClick={() => setMobileOpen(false)}
-                  className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[linear-gradient(135deg,#3B8BFF_0%,#2F74DB_55%,#255FC0_100%)] px-4 py-3 text-sm font-bold text-white shadow-[0_14px_30px_-12px_rgba(59,139,255,0.95),inset_0_1px_0_rgba(255,255,255,0.25)] ring-1 ring-inset ring-white/20 transition-all duration-300 active:scale-[0.99]"
+                  className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#4F9BFF_0%,#3B8BFF_45%,#2F6BD8_100%)] px-4 py-3 text-sm font-bold text-white shadow-[0_14px_30px_-12px_rgba(59,139,255,0.95),inset_0_1px_0_rgba(255,255,255,0.28)] ring-1 ring-inset ring-white/20 transition-all duration-300 active:scale-[0.99]"
                 >
                   <span
                     aria-hidden
@@ -387,7 +372,7 @@ export const Navbar: React.FC = () => {
                   <Link
                     to="/admin"
                     onClick={() => setMobileOpen(false)}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-4 py-2.5 text-sm font-semibold text-slate-100 backdrop-blur transition-all duration-300 hover:border-[#3B8BFF]/50 hover:bg-[#3B8BFF]/10 hover:text-white"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-white/[0.12] bg-white/[0.05] px-4 py-3 text-sm font-semibold text-slate-100 backdrop-blur transition-all duration-300 hover:border-white/25 hover:bg-white/[0.1] hover:text-white"
                   >
                     <LayoutDashboard className="h-4 w-4 text-[#8BC2FF]" />
                     Admin Dashboard
@@ -395,7 +380,7 @@ export const Navbar: React.FC = () => {
                 )}
               </div>
 
-              <div className="mt-3 flex items-center justify-center gap-2 px-1 pb-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+              <div className="mt-3 flex items-center justify-center gap-2 px-1 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
                 <span className="h-1 w-1 rounded-full bg-[#D4A853]" />
                 Jigjiga University · Institute of Technology
                 <span className="h-1 w-1 rounded-full bg-[#D4A853]" />
