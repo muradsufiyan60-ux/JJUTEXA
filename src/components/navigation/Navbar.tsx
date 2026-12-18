@@ -94,7 +94,7 @@ export const Navbar: React.FC = () => {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  const memberHref = studentSession?.isAuthenticated ? '/member' : '/member/login';
+  const memberHref = studentSession?.isAuthenticated ? '/member' : '/admin/login';
   const memberLabel = studentSession?.isAuthenticated ? 'My Card' : 'Login';
 
   return (
@@ -224,7 +224,7 @@ export const Navbar: React.FC = () => {
               <Link
                 to={memberHref}
                 className="group inline-flex h-9 items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.05] px-4 text-[12.5px] font-semibold text-slate-100 backdrop-blur-xl transition-all duration-300 hover:border-white/25 hover:bg-white/[0.1] hover:text-white"
-                title={studentSession?.isAuthenticated ? 'Open my digital ID card' : 'Member login'}
+                title={studentSession?.isAuthenticated ? 'Open my digital ID card' : 'Administrator login'}
               >
                 {studentSession?.isAuthenticated ? (
                   <IdCard className="h-4 w-4 text-[#8BC2FF]" />
