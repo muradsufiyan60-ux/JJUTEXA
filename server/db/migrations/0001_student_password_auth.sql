@@ -1,0 +1,3 @@
+ALTER TABLE "membership_applications" ADD COLUMN "password_hash" text DEFAULT '' NOT NULL;--> statement-breakpoint
+ALTER TABLE "membership_applications" ADD COLUMN "password_updated_at" timestamp with time zone;--> statement-breakpoint
+CREATE UNIQUE INDEX IF NOT EXISTS "membership_applications_university_email_ci_unique" ON "membership_applications" (lower(btrim("university_email"))) WHERE btrim("university_email") <> '';

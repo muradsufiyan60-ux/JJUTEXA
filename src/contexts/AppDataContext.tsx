@@ -20,6 +20,8 @@ import {
   ApiError,
   memberApi,
   membershipApi,
+  type StudentActivationInput,
+  type StudentActivationResult,
   type StudentCardInput,
   type StudentLoginResult,
 } from '../services/memberService';
@@ -50,6 +52,7 @@ interface SubmitApplicationInput {
   studentId: string;
   gender?: 'Male' | 'Female' | 'Prefer not to say' | '';
   universityEmail: string;
+  password: string;
   phone: string;
   college: string;
   department: string;
@@ -117,8 +120,9 @@ interface AppDataContextValue {
   loginAdmin: (identifier: string, password: string) => Promise<boolean>;
   logoutAdmin: () => Promise<void>;
 
-  // Student member portal
-  loginStudent: (studentId: string, phone: string) => Promise<StudentLoginResult>;
+  // Student member dashboard
+  loginStudent: (email: string, password: string) => Promise<StudentLoginResult>;
+  activateStudentAccount: (input: StudentActivationInput) => Promise<StudentActivationResult>;
   logoutStudent: () => Promise<void>;
   refreshStudentSession: () => Promise<void>;
   issueStudentCard: (input: StudentCardInput) => Promise<StudentIdCard>;
@@ -427,18 +431,18 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     });
   }, [notify]);
 
-  // Student member portal
+  // Student member dashboard
   const loginStudent = useCallback(
-    async (studentId: string, phone: string): Promise<StudentLoginResult> => {
+    async (email: string, password: string): Promise<StudentLoginResult> => {
       try {
-        const payload = await memberApi.login(studentId, phone);
+        const payload = await memberApi.login(email, password);
         setStudentSession(payload.session);
         setMemberCard(payload.card);
         setMemberApplication(payload.application);
         notify({
           type: 'success',
-          title: 'Logged in to the Member Portal',
-          message: 'Your membership workspace is ready.',
+          title: 'Logged in to your Student Dashboard',
+          message: 'Your personalized membership workspace is ready.',
         });
         return {
           ok: true,
@@ -446,6 +450,29 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
           application: payload.application,
           card: payload.card,
         };
+      } catch (error) {
+        return {
+          ok: false,
+          error:
+            error instanceof ApiError
+              ? error.message
+              : 'The membership service is unavailable. Please try again shortly.',
+        };
+      }
+    },
+    [notify]
+  );
+
+  const activateStudentAccount = useCallback(
+    async (input: StudentActivationInput): Promise<StudentActivationResult> => {
+      try {
+        const payload = await memberApi.activate(input);
+        notify({
+          type: 'success',
+          title: 'Student Account Activated',
+          message: 'Your password is set. Log in with your university email to open your dashboard.',
+        });
+        return { ok: true, email: payload.email };
       } catch (error) {
         return {
           ok: false,
@@ -477,12 +504,13 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const issueStudentCard = useCallback(
     async (input: StudentCardInput) => {
-      const { card } = await memberApi.issueCard(input);
+      const { card, application } = await memberApi.issueCard(input);
       setMemberCard(card);
+      if (application) setMemberApplication(application);
       notify({
         type: 'success',
-        title: 'Digital ID Card Ready',
-        message: `Credential ${card.cardNumber} has been issued to you.`,
+        title: 'Profile & Digital ID Saved',
+        message: `Credential ${card.cardNumber} has been updated with your latest details.`,
       });
       return card;
     },
@@ -1083,6 +1111,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       loginAdmin,
       logoutAdmin,
       loginStudent,
+      activateStudentAccount,
       logoutStudent,
       refreshStudentSession,
       issueStudentCard,
@@ -1143,6 +1172,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       loginAdmin,
       logoutAdmin,
       loginStudent,
+      activateStudentAccount,
       logoutStudent,
       refreshStudentSession,
       issueStudentCard,

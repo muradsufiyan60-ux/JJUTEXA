@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq, ne, sql } from 'drizzle-orm';
 import { db } from '../db/client';
 import {
   loginAttempts,
@@ -22,7 +22,7 @@ import {
   suspendStandardCard,
 } from '../lib/standardCard';
 import { seedDemoApplications } from '../db/seed';
-import { normalizeStudentId } from '../../src/utils/validation';
+import { isValidEmail, normalizeEmail, normalizeStudentId } from '../../src/utils/validation';
 
 export const adminRouter = Router();
 
@@ -144,7 +144,6 @@ adminRouter.patch(
     const stringFields = [
       'fullName',
       'gender',
-      'universityEmail',
       'phone',
       'college',
       'department',
@@ -158,6 +157,32 @@ adminRouter.patch(
       if (typeof body[field] === 'string') {
         (patch as Record<string, unknown>)[field] = body[field];
       }
+    }
+    if (typeof body.universityEmail === 'string') {
+      const nextEmail = body.universityEmail.trim();
+      if (!isValidEmail(nextEmail)) {
+        res.status(422).json({ error: 'Enter a valid university email address.' });
+        return;
+      }
+      if (normalizeEmail(nextEmail) !== normalizeEmail(existing.universityEmail)) {
+        const [emailTaken] = await db
+          .select({ id: membershipApplications.id })
+          .from(membershipApplications)
+          .where(
+            and(
+              sql`lower(btrim(${membershipApplications.universityEmail})) = ${normalizeEmail(nextEmail)}`,
+              ne(membershipApplications.id, existing.id)
+            )
+          )
+          .limit(1);
+        if (emailTaken) {
+          res.status(409).json({
+            error: 'Another membership application already uses that university email address.',
+          });
+          return;
+        }
+      }
+      patch.universityEmail = nextEmail;
     }
     if (Array.isArray(body.technicalSkills)) {
       patch.technicalSkills = asStringArray(body.technicalSkills);

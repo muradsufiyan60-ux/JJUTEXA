@@ -22,6 +22,8 @@ export const membershipApplications = pgTable(
     college: text('college').notNull().default(''),
     department: text('department').notNull().default(''),
     academicYear: text('academic_year').notNull(),
+    passwordHash: text('password_hash').notNull().default(''),
+    passwordUpdatedAt: timestamp('password_updated_at', { withTimezone: true }),
     technicalSkills: jsonb('technical_skills').$type<string[]>().notNull().default([]),
     technologyInterests: jsonb('technology_interests').$type<string[]>().notNull().default([]),
     previousExperience: text('previous_experience').notNull().default(''),

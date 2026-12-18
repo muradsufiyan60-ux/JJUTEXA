@@ -18,7 +18,37 @@ export function normalizePhone(phone: string): string {
 }
 
 export function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const trimmed = email.trim();
+  return trimmed.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+}
+
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_LENGTH = 128;
+
+/**
+ * Shared password policy for student accounts. Returns a human-readable
+ * message describing the first unmet requirement, or `null` when valid.
+ */
+export function getPasswordValidationError(
+  password: unknown,
+  email?: string
+): string | null {
+  if (typeof password !== 'string' || password.length === 0) {
+    return 'Enter a password to secure your account.';
+  }
+  if (password.length < PASSWORD_MIN_LENGTH) {
+    return `Password must be at least ${PASSWORD_MIN_LENGTH} characters long.`;
+  }
+  if (password.length > PASSWORD_MAX_LENGTH) {
+    return `Password must be ${PASSWORD_MAX_LENGTH} characters or fewer.`;
+  }
+  if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+    return 'Password must include at least one letter and one number.';
+  }
+  if (email && password.trim().toLowerCase() === email.trim().toLowerCase()) {
+    return 'Password cannot be the same as your email address.';
+  }
+  return null;
 }
 
 export function isValidPhone(phone: string): boolean {

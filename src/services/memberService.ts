@@ -74,11 +74,24 @@ export interface StudentLoginResult {
   card?: StudentIdCard | null;
 }
 
+export interface StudentActivationInput {
+  studentId: string;
+  phone: string;
+  password: string;
+}
+
+export interface StudentActivationResult {
+  ok: boolean;
+  email?: string;
+  error?: string;
+}
+
 export interface MembershipApplicationInput {
   fullName: string;
   studentId: string;
   gender?: MembershipApplication['gender'];
   universityEmail: string;
+  password: string;
   phone: string;
   college: string;
   department: string;
@@ -99,10 +112,16 @@ export interface MembershipSummary {
 }
 
 export const memberApi = {
-  login: (studentId: string, phone: string): Promise<MemberAuthResponse> =>
+  login: (email: string, password: string): Promise<MemberAuthResponse> =>
     request<MemberAuthResponse>('/api/member/login', {
       method: 'POST',
-      body: JSON.stringify({ studentId, phone }),
+      body: JSON.stringify({ email, password }),
+    }),
+
+  activate: (input: StudentActivationInput): Promise<{ ok: boolean; email: string }> =>
+    request<{ ok: boolean; email: string }>('/api/member/activate', {
+      method: 'POST',
+      body: JSON.stringify(input),
     }),
 
   getSession: (): Promise<MemberAuthResponse> =>
@@ -119,7 +138,9 @@ export const memberApi = {
 
   logout: (): Promise<{ ok: boolean }> => request('/api/member/logout', { method: 'POST' }),
 
-  issueCard: (input: StudentCardInput): Promise<{ card: StudentIdCard }> =>
+  issueCard: (
+    input: StudentCardInput
+  ): Promise<{ card: StudentIdCard; application: MembershipApplication }> =>
     request('/api/member/card', {
       method: 'PUT',
       body: JSON.stringify({

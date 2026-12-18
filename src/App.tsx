@@ -1,5 +1,5 @@
 import React from 'react';
-import { HashRouter, Link, Route, Routes } from 'react-router-dom';
+import { HashRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { ToastContainer } from './components/common/ToastContainer';
 import { AppDataProvider } from './contexts/AppDataContext';
 import { AdminLayout } from './layouts/AdminLayout';
@@ -26,8 +26,9 @@ import { GalleryPage } from './pages/Gallery/GalleryPage';
 import { HomePage } from './pages/Home/HomePage';
 import { LeadershipPage } from './pages/Leadership/LeadershipPage';
 import { MembershipPage } from './pages/Membership/MembershipPage';
-import { MemberLoginPage } from './pages/Member/MemberLoginPage';
-import { MemberPortalPage } from './pages/Member/MemberPortalPage';
+import { GetYourIdPage } from './pages/Member/GetYourIdPage';
+import { StudentDashboardPage } from './pages/Member/StudentDashboardPage';
+import { StudentLoginPage } from './pages/Member/StudentLoginPage';
 import { NewsDetailPage } from './pages/News/NewsDetailPage';
 import { NewsPage } from './pages/News/NewsPage';
 import { ProjectsPage } from './pages/Projects/ProjectsPage';
@@ -68,8 +69,12 @@ export const App: React.FC = () => {
             <Route path="/projects" element={<ProjectsPage />} />
             <Route path="/gallery" element={<GalleryPage />} />
             <Route path="/membership" element={<MembershipPage />} />
-            <Route path="/member/login" element={<MemberLoginPage />} />
-            <Route path="/member" element={<MemberPortalPage />} />
+            <Route path="/get-your-id" element={<GetYourIdPage />} />
+            <Route path="/student/login" element={<StudentLoginPage />} />
+            <Route path="/student/dashboard" element={<StudentDashboardPage />} />
+            {/* Legacy member-portal URLs redirect to the dedicated student routes */}
+            <Route path="/member/login" element={<Navigate to="/student/login" replace />} />
+            <Route path="/member" element={<Navigate to="/student/dashboard" replace />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>

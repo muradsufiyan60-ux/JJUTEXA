@@ -28,12 +28,23 @@ Open http://localhost:5173.
 
 ### Demo accounts
 
+All seeded demo student accounts use the password **`Jjutexa2026!`**.
+
+| Role | Email | Student ID | Phone |
+| --- | --- | --- | --- |
+| Approved student | `abdi.hassan@jju.edu.et` | `JJU/0101/16` | `911000001` |
+| Approved student | `hana.bekele@jju.edu.et` | `JJU/0102/17` | `911000002` |
+| Pending applicant | `selamawit.girma@jju.edu.et` | `JJU/0104/14` | `911000004` |
+
 | Role | Credentials |
 | --- | --- |
-| Approved student | `JJU/0101/16` · phone `911000001` |
-| Approved student | `JJU/0102/17` · phone `911000002` |
-| Pending applicant | `JJU/0104/14` · phone `911000004` |
 | Administrator | `abdurehmankamal6` / `jjutexa6` |
+
+Student login is at `/student/login` (university email + password) and opens the
+personalized dashboard at `/student/dashboard`. **Get Your ID** is a separate
+eligibility/status journey at `/get-your-id`. Legacy `/member/login` and `/member` URLs
+redirect to the new student routes. Only approved members can sign in; pending and
+rejected applications receive a clear access message.
 
 Administrators can be overridden with the `ADMIN_ACCOUNTS` environment variable
 (JSON array). See `.env.example`.
@@ -59,8 +70,9 @@ Administrators can be overridden with the `ADMIN_ACCOUNTS` environment variable
 | --- | --- | --- | --- |
 | `GET` | `/api/membership/summary` | public | Application counts |
 | `GET` | `/api/membership/lookup?query=` | public | Status lookup by student ID or reference |
-| `POST` | `/api/membership` | public | Submit a membership application |
-| `POST` | `/api/member/login` | public | Student ID + registered phone |
+| `POST` | `/api/membership` | public | Submit a membership application (sets the student login password) |
+| `POST` | `/api/member/login` | public | Student login with university email + password |
+| `POST` | `/api/member/activate` | public | Set a password on an older approved record (student ID + registered phone) |
 | `GET` | `/api/member/session` | member cookie | Session, application and card |
 | `POST` | `/api/member/logout` | member cookie | Revoke the session |
 | `POST` | `/api/member/photo` | member cookie | Upload a profile photo (max 4 MB) |
@@ -77,7 +89,9 @@ Administrators can be overridden with the `ADMIN_ACCOUNTS` environment variable
 
 Drizzle schema: `server/db/schema.ts`; migrations: `server/db/migrations/`.
 
-- `membership_applications` — one row per student (unique normalized student ID)
+- `membership_applications` — one row per student (unique normalized student ID and
+  case-insensitive unique university email); stores the scrypt `password_hash` and
+  `password_updated_at` used for student login
 - `student_cards` — exactly one card per student (unique `student_id_key`); a
   standard ID is issued automatically when an application is approved
 - `student_sessions` — hashed session tokens with expiry and revocation
@@ -91,9 +105,20 @@ Profile photos are stored on disk under `server/uploads/` (gitignored) and serve
 
 - Sessions are random 256-bit tokens delivered as `httpOnly`, `SameSite=Lax` cookies;
   only their SHA-256 hashes are stored in PostgreSQL.
-- Member login requires an **approved** application and the phone number on record.
-  Approval immediately issues the standard digital ID, and approval is re-checked on every
-  member API request. Failed attempts lock the student ID for 60 seconds after five tries.
+- Student passwords are hashed with Node's `scrypt` using a fresh 16-byte random salt per
+  account and stored as `scrypt$N$r$p$salt$hash`; verification uses a constant-time
+  comparison. Password policy: 8–128 characters, at least one letter and one number, and
+  not equal to the account email. Passwords are required when submitting a membership
+  application and are never returned by the API.
+- Student login requires a matching email + password, and then an **approved**
+  application (pending/rejected accounts receive a distinct message). Approval immediately
+  issues the standard digital ID, and approval is re-checked on every protected member API
+  request. Failed login attempts are throttled per email and lock for 60 seconds after five
+  failures.
+- Approved records created before password login existed can set a password once via
+  `/student/login` → **Activate your account**, which verifies the student ID and the
+  registered phone number before storing a hash. Accounts that already have a password
+  cannot be re-activated.
 - Admin membership endpoints require a server-issued admin session. The browser keeps a
   display-only admin session in `localStorage` for the dashboard UI, but every membership
   mutation is authorized by the cookie.

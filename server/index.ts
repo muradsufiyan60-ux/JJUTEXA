@@ -10,6 +10,7 @@ import { membershipRouter } from './routes/membership';
 import { memberRouter, uploadsDir } from './routes/member';
 import { adminRouter } from './routes/admin';
 import { ensureStandardCardsForApprovedApplications } from './lib/standardCard';
+import { ensureDemoStudentCredentials } from './db/seed';
 
 const app = express();
 const port = Number(process.env.API_PORT ?? 4000);
@@ -68,19 +69,23 @@ const server = app.listen(port, '127.0.0.1', () => {
   console.log(`[api] JJUTEXA membership API listening on http://127.0.0.1:${port}`);
 });
 
-// Backfill standard digital IDs for members approved before auto-issuance existed.
-void ensureStandardCardsForApprovedApplications()
-  .then((issued) => {
-    if (issued > 0) {
-      console.log(`[api] Issued ${issued} standard digital ID card(s) for approved members.`);
-    }
-  })
-  .catch((error: unknown) => {
-    console.warn(
-      '[api] Could not backfill standard member cards:',
-      error instanceof Error ? error.message : error
-    );
-  });
+// Backfill passwords for seeded demo students and standard digital IDs for
+// members approved before auto-issuance existed.
+void (async () => {
+  const passwords = await ensureDemoStudentCredentials();
+  const issued = await ensureStandardCardsForApprovedApplications();
+  if (passwords > 0) {
+    console.log(`[api] Prepared password login for ${passwords} demo student record(s).`);
+  }
+  if (issued > 0) {
+    console.log(`[api] Issued ${issued} standard digital ID card(s) for approved members.`);
+  }
+})().catch((error: unknown) => {
+  console.warn(
+    '[api] Could not backfill member credentials:',
+    error instanceof Error ? error.message : error
+  );
+});
 
 async function shutdown(signal: string) {
   console.log(`[api] ${signal} received; shutting down.`);

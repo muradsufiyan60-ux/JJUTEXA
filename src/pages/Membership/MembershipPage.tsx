@@ -7,6 +7,7 @@ import {
   ClipboardCheck,
   FileText,
   IdCard,
+  KeyRound,
   Plus,
   Search,
   ShieldCheck,
@@ -24,7 +25,11 @@ import {
 } from '../../data/proposalContent';
 import type { AcademicYear, MembershipApplication } from '../../types';
 import { formatDateTime } from '../../utils/date';
-import { isValidEmail, isValidPhone } from '../../utils/validation';
+import {
+  getPasswordValidationError,
+  isValidEmail,
+  isValidPhone,
+} from '../../utils/validation';
 
 const ACADEMIC_YEARS: AcademicYear[] = [
   '1st Year',
@@ -48,6 +53,8 @@ export const MembershipPage: React.FC = () => {
   const [studentId, setStudentId] = useState('');
   const [gender, setGender] = useState<'Male' | 'Female' | 'Prefer not to say' | ''>('');
   const [universityEmail, setUniversityEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [phone, setPhone] = useState('');
   const [college, setCollege] = useState(COLLEGES[0]);
   const [department, setDepartment] = useState(JJU_COLLEGES_AND_DEPARTMENTS[COLLEGES[0]][0]);
@@ -126,6 +133,15 @@ export const MembershipPage: React.FC = () => {
       setFormError('Please enter a valid university email address.');
       return;
     }
+    const passwordError = getPasswordValidationError(password, universityEmail);
+    if (passwordError) {
+      setFormError(passwordError);
+      return;
+    }
+    if (password !== confirmPassword) {
+      setFormError('The two passwords do not match.');
+      return;
+    }
     if (!isValidPhone(phone)) {
       setFormError('Please enter a valid phone number (e.g., +2519...).');
       return;
@@ -161,6 +177,7 @@ export const MembershipPage: React.FC = () => {
       studentId,
       gender,
       universityEmail,
+      password,
       phone,
       college,
       department: finalDepartment,
@@ -184,6 +201,8 @@ export const MembershipPage: React.FC = () => {
     setStudentId('');
     setGender('');
     setUniversityEmail('');
+    setPassword('');
+    setConfirmPassword('');
     setPhone('');
     setTechnicalSkills([]);
     setTechnologyInterests([]);
@@ -253,7 +272,7 @@ export const MembershipPage: React.FC = () => {
               Check Application Status
             </button>
             <Link
-              to={studentSession?.isAuthenticated ? '/member' : '/member/login'}
+              to="/get-your-id"
               className="group inline-flex items-center gap-2 rounded-xl border border-[#3B8BFF]/30 bg-[#EEF5FF] px-4 py-2.5 text-sm font-bold text-[#1E5AA8] transition hover:border-[#3B8BFF] hover:bg-[#3B8BFF] hover:text-white"
             >
               <IdCard className="h-4 w-4" />
@@ -487,6 +506,65 @@ export const MembershipPage: React.FC = () => {
                           </option>
                         ))}
                       </select>
+                    </div>
+                  </div>
+
+                  {/* Student login password */}
+                  <div className="rounded-2xl border border-[#3B8BFF]/20 bg-[#EEF5FF]/60 p-4">
+                    <div className="flex items-start gap-2.5">
+                      <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-[#3B8BFF] shadow-sm">
+                        <KeyRound className="h-4 w-4" />
+                      </span>
+                      <div>
+                        <p className="text-sm font-bold text-[#0B1F3B]">
+                          Create your Student Login password *
+                        </p>
+                        <p className="mt-0.5 text-xs leading-relaxed text-[#51657B]">
+                          You will use your university email and this password to log in to your
+                          Student Dashboard once your application is approved. Use at least 8
+                          characters with letters and numbers.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="application-password"
+                          className="block text-xs font-semibold text-[#0B1F3B]"
+                        >
+                          Password *
+                        </label>
+                        <input
+                          id="application-password"
+                          type="password"
+                          required
+                          minLength={8}
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="At least 8 characters"
+                          autoComplete="new-password"
+                          className="mt-1.5 w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm focus:border-[#3B8BFF] focus:outline-none focus:ring-2 focus:ring-[#3B8BFF]/20"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="application-confirm-password"
+                          className="block text-xs font-semibold text-[#0B1F3B]"
+                        >
+                          Confirm password *
+                        </label>
+                        <input
+                          id="application-confirm-password"
+                          type="password"
+                          required
+                          minLength={8}
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                          placeholder="Repeat your password"
+                          autoComplete="new-password"
+                          className="mt-1.5 w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm focus:border-[#3B8BFF] focus:outline-none focus:ring-2 focus:ring-[#3B8BFF]/20"
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -831,16 +909,24 @@ export const MembershipPage: React.FC = () => {
                               </p>
                               <p className="mt-0.5 text-xs text-[#51657B]">
                                 Your standard digital ID was issued automatically on approval.
-                                Verify your student ID and registered phone to open and download
-                                it.
+                                Log in with your university email and password to open your Student
+                                Dashboard and download it.
                               </p>
                             </div>
                           </div>
                           <Link
-                            to="/member/login"
+                            to={
+                              studentSession?.isAuthenticated
+                                ? '/student/dashboard'
+                                : '/student/login'
+                            }
                             className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#0B1F3B] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#132B4D]"
                           >
-                            Get Your ID <ArrowRight className="h-3.5 w-3.5" />
+                            <KeyRound className="h-3.5 w-3.5" />
+                            {studentSession?.isAuthenticated
+                              ? 'Open Dashboard'
+                              : 'Student Login'}
+                            <ArrowRight className="h-3.5 w-3.5" />
                           </Link>
                         </div>
                       )}

@@ -1,13 +1,16 @@
 import { Router } from 'express';
-import { eq, or } from 'drizzle-orm';
+import { eq, or, sql } from 'drizzle-orm';
 import { db } from '../db/client';
 import { membershipApplications } from '../db/schema';
 import { asyncHandler, isNonEmptyString } from '../lib/http';
+import { hashPassword } from '../lib/password';
 import { serializeApplication } from '../lib/serialize';
 import { generateReferenceNumber } from '../../src/utils/id';
 import {
+  getPasswordValidationError,
   isValidEmail,
   isValidPhone,
+  normalizeEmail,
   normalizeStudentId,
 } from '../../src/utils/validation';
 
@@ -67,6 +70,7 @@ membershipRouter.post(
     const universityEmail = isNonEmptyString(body.universityEmail)
       ? body.universityEmail.trim()
       : '';
+    const password = typeof body.password === 'string' ? body.password : '';
     const phone = isNonEmptyString(body.phone) ? body.phone.trim() : '';
     const college = isNonEmptyString(body.college) ? body.college.trim() : '';
     const department = isNonEmptyString(body.department) ? body.department.trim() : '';
@@ -82,6 +86,11 @@ membershipRouter.post(
     }
     if (!isValidEmail(universityEmail)) {
       res.status(422).json({ error: 'Please enter a valid university email address.' });
+      return;
+    }
+    const passwordError = getPasswordValidationError(password, universityEmail);
+    if (passwordError) {
+      res.status(422).json({ error: passwordError });
       return;
     }
     if (!isValidPhone(phone)) {
@@ -113,6 +122,23 @@ membershipRouter.post(
       return;
     }
 
+    const normalizedEmail = normalizeEmail(universityEmail);
+    const [emailTaken] = await db
+      .select({ id: membershipApplications.id })
+      .from(membershipApplications)
+      .where(
+        sql`lower(btrim(${membershipApplications.universityEmail})) = ${normalizedEmail}`
+      )
+      .limit(1);
+    if (emailTaken) {
+      res.status(409).json({
+        error: 'An application already exists with that university email address.',
+      });
+      return;
+    }
+
+    const passwordHash = await hashPassword(password);
+
     let referenceNumber = generateReferenceNumber('JJUTEXA');
     for (let attempt = 0; attempt < 4; attempt += 1) {
       const [taken] = await db
@@ -138,6 +164,8 @@ membershipRouter.post(
         college,
         department,
         academicYear,
+        passwordHash,
+        passwordUpdatedAt: new Date(),
         technicalSkills: Array.isArray(body.technicalSkills) ? body.technicalSkills : [],
         technologyInterests: Array.isArray(body.technologyInterests)
           ? body.technologyInterests
