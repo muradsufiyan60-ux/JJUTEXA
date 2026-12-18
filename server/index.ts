@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import multer from 'multer';
 import { sql } from 'drizzle-orm';
 import { db, pool } from './db/client';
+import { authRouter } from './routes/auth';
 import { membershipRouter } from './routes/membership';
 import { memberRouter, uploadsDir } from './routes/member';
 import { adminRouter } from './routes/admin';
@@ -29,6 +30,7 @@ app.get('/api/health', async (_req, res) => {
 });
 
 app.use('/uploads', express.static(uploadsDir, { maxAge: '7d', fallthrough: true }));
+app.use('/api/auth', authRouter);
 app.use('/api/membership', membershipRouter);
 app.use('/api/member', memberRouter);
 app.use('/api/admin', adminRouter);

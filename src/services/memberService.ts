@@ -74,6 +74,26 @@ export interface StudentLoginResult {
   card?: StudentIdCard | null;
 }
 
+export interface UnifiedAdminLoginResponse {
+  role: 'admin';
+  redirectTo: '/admin';
+  session: AdminSession;
+}
+
+export interface UnifiedStudentLoginResponse extends MemberAuthResponse {
+  role: 'student';
+  redirectTo: '/student/dashboard';
+}
+
+export type UnifiedLoginResponse = UnifiedAdminLoginResponse | UnifiedStudentLoginResponse;
+
+export interface UnifiedLoginResult {
+  ok: boolean;
+  role?: 'admin' | 'student';
+  redirectTo?: string;
+  error?: string;
+}
+
 export interface StudentActivationInput {
   studentId: string;
   phone: string;
@@ -111,7 +131,17 @@ export interface MembershipSummary {
   rejected: number;
 }
 
+export const authApi = {
+  /** Unified login: the server detects whether the account is a student or admin. */
+  login: (identifier: string, password: string): Promise<UnifiedLoginResponse> =>
+    request<UnifiedLoginResponse>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ identifier, password }),
+    }),
+};
+
 export const memberApi = {
+  // Retained for older API clients; the app uses authApi.login.
   login: (email: string, password: string): Promise<MemberAuthResponse> =>
     request<MemberAuthResponse>('/api/member/login', {
       method: 'POST',
@@ -187,6 +217,7 @@ export const membershipApi = {
 };
 
 export const adminApi = {
+  // Retained for older API clients; the app uses authApi.login.
   login: (identifier: string, password: string): Promise<AdminSession> =>
     request<{ session: AdminSession }>('/api/admin/login', {
       method: 'POST',

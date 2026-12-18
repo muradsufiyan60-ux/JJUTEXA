@@ -32,8 +32,8 @@ const STEPS = [
   },
   {
     icon: <KeyRound className="h-5 w-5" />,
-    title: '3 · Student Login',
-    text: 'Sign in separately with your university email and password to open your Student Dashboard.',
+    title: '3 · Secure Login',
+    text: 'Sign in on the Login page with your university email and password to open your Student Dashboard.',
   },
   {
     icon: <Download className="h-5 w-5" />,
@@ -85,17 +85,17 @@ export const GetYourIdPage: React.FC = () => {
             </h1>
             <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-300">
               Get Your ID is the credential journey for approved members. Check your application
-              status here, then use the separate Student Login to open your personalized dashboard
-              and download your card.
+              status here, then use the separate Login page to open your personalized dashboard and
+              download your card.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                to={isAuthenticated ? '/student/dashboard' : '/student/login'}
+                to={isAuthenticated ? '/student/dashboard' : '/login'}
                 className="group inline-flex items-center gap-2 rounded-xl bg-[#3B8BFF] px-5 py-3 text-sm font-bold text-white shadow-[0_18px_36px_-16px_rgba(59,139,255,0.95)] transition-all hover:-translate-y-0.5 hover:bg-[#2F74DB]"
               >
                 <KeyRound className="h-4 w-4" />
-                {isAuthenticated ? 'Open my dashboard' : 'Student Login'}
+                {isAuthenticated ? 'Open my dashboard' : 'Login'}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
               <Link
@@ -204,16 +204,16 @@ export const GetYourIdPage: React.FC = () => {
                                 </p>
                                 <p className="mt-0.5 text-xs leading-relaxed text-[#51657B]">
                                   Your standard ID was issued automatically on approval. Use the
-                                  separate Student Login to open your dashboard and download it.
+                                  separate Login page to open your dashboard and download it.
                                 </p>
                               </div>
                             </div>
                             <Link
-                              to={isAuthenticated ? '/student/dashboard' : '/student/login'}
+                              to={isAuthenticated ? '/student/dashboard' : '/login'}
                               className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#0B1F3B] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#132B4D]"
                             >
                               <KeyRound className="h-3.5 w-3.5" />
-                              {isAuthenticated ? 'Open Dashboard' : 'Student Login'}
+                              {isAuthenticated ? 'Open Dashboard' : 'Login'}
                               <ArrowRight className="h-3.5 w-3.5" />
                             </Link>
                           </div>

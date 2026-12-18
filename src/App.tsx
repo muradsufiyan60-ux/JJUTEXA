@@ -5,6 +5,7 @@ import { AppDataProvider } from './contexts/AppDataContext';
 import { AdminLayout } from './layouts/AdminLayout';
 import { PublicLayout } from './layouts/PublicLayout';
 import { AboutPage } from './pages/About/AboutPage';
+import { LoginPage } from './pages/Auth/LoginPage';
 import { AdminApplicationsPage } from './pages/Admin/AdminApplicationsPage';
 import { AdminCoursesPage } from './pages/Admin/AdminCoursesPage';
 import { AdminEnrollmentsPage } from './pages/Admin/AdminEnrollmentsPage';
@@ -12,7 +13,6 @@ import { AdminEventRegistrationsPage } from './pages/Admin/AdminEventRegistratio
 import { AdminEventsPage } from './pages/Admin/AdminEventsPage';
 import { AdminGalleryPage } from './pages/Admin/AdminGalleryPage';
 import { AdminLeadershipPage } from './pages/Admin/AdminLeadershipPage';
-import { AdminLoginPage } from './pages/Admin/AdminLoginPage';
 import { AdminMessagesPage } from './pages/Admin/AdminMessagesPage';
 import { AdminNewsPage } from './pages/Admin/AdminNewsPage';
 import { AdminOverviewPage } from './pages/Admin/AdminOverviewPage';
@@ -28,7 +28,6 @@ import { LeadershipPage } from './pages/Leadership/LeadershipPage';
 import { MembershipPage } from './pages/Membership/MembershipPage';
 import { GetYourIdPage } from './pages/Member/GetYourIdPage';
 import { StudentDashboardPage } from './pages/Member/StudentDashboardPage';
-import { StudentLoginPage } from './pages/Member/StudentLoginPage';
 import { NewsDetailPage } from './pages/News/NewsDetailPage';
 import { NewsPage } from './pages/News/NewsPage';
 import { ProjectsPage } from './pages/Projects/ProjectsPage';
@@ -56,6 +55,15 @@ export const App: React.FC = () => {
     <AppDataProvider>
       <HashRouter>
         <Routes>
+          {/* Unified Login for students and administrators */}
+          <Route path="/login" element={<LoginPage />} />
+
+          {/* Legacy login URLs redirect to the unified Login page */}
+          <Route path="/admin/login" element={<Navigate to="/login" replace />} />
+          <Route path="/student/login" element={<Navigate to="/login" replace />} />
+          <Route path="/member/login" element={<Navigate to="/login" replace />} />
+          <Route path="/member" element={<Navigate to="/student/dashboard" replace />} />
+
           {/* Public Pages */}
           <Route element={<PublicLayout />}>
             <Route path="/" element={<HomePage />} />
@@ -70,17 +78,10 @@ export const App: React.FC = () => {
             <Route path="/gallery" element={<GalleryPage />} />
             <Route path="/membership" element={<MembershipPage />} />
             <Route path="/get-your-id" element={<GetYourIdPage />} />
-            <Route path="/student/login" element={<StudentLoginPage />} />
             <Route path="/student/dashboard" element={<StudentDashboardPage />} />
-            {/* Legacy member-portal URLs redirect to the dedicated student routes */}
-            <Route path="/member/login" element={<Navigate to="/student/login" replace />} />
-            <Route path="/member" element={<Navigate to="/student/dashboard" replace />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
-
-          {/* Admin Login */}
-          <Route path="/admin/login" element={<AdminLoginPage />} />
 
           {/* Protected Admin Dashboard */}
           <Route path="/admin" element={<AdminLayout />}>

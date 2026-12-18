@@ -392,7 +392,7 @@ export const AdminLayout: React.FC = () => {
   }, [searchIndex, searchQuery]);
 
   if (!adminSession?.isAuthenticated) {
-    return <Navigate to="/admin/login" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   const adminName = adminSession.displayName || 'Administrator';
@@ -401,7 +401,7 @@ export const AdminLayout: React.FC = () => {
 
   const handleLogout = async () => {
     await logoutAdmin();
-    navigate('/admin/login');
+    navigate('/login');
   };
 
   const getBadge = (item: NavItem): number | null => {

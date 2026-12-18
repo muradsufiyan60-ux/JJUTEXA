@@ -144,7 +144,7 @@ export const StudentDashboardPage: React.FC = () => {
   }
 
   if (!studentSession?.isAuthenticated) {
-    return <Navigate to="/student/login" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   const handleSave = async (values: ProfileFormValues) => {
@@ -213,7 +213,7 @@ export const StudentDashboardPage: React.FC = () => {
 
   const handleLogout = async () => {
     await logoutStudent();
-    navigate('/student/login', { replace: true });
+    navigate('/login', { replace: true });
   };
 
   const firstName = (card?.fullName ?? application?.fullName ?? 'Member').split(' ')[0];

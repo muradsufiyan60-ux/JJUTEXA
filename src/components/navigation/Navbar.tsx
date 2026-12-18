@@ -9,7 +9,6 @@ import {
   IdCard,
   Images,
   Info,
-  KeyRound,
   LayoutDashboard,
   LogIn,
   Mail,
@@ -45,10 +44,8 @@ const DARK_HEADER_PATHS = new Set([
   '/gallery',
   '/membership',
   '/get-your-id',
-  '/student/login',
+  '/login',
   '/student/dashboard',
-  '/member/login',
-  '/member',
   '/contact',
 ]);
 
@@ -98,8 +95,28 @@ export const Navbar: React.FC = () => {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  const studentHref = studentSession?.isAuthenticated ? '/student/dashboard' : '/student/login';
-  const studentLabel = studentSession?.isAuthenticated ? 'My Dashboard' : 'Student Login';
+  const isStudentSignedIn = Boolean(studentSession?.isAuthenticated);
+  const isAdminSignedIn = Boolean(adminSession?.isAuthenticated);
+  const primaryAuthHref = isStudentSignedIn
+    ? '/student/dashboard'
+    : isAdminSignedIn
+      ? '/admin'
+      : '/login';
+  const primaryAuthLabel = isStudentSignedIn
+    ? 'My Dashboard'
+    : isAdminSignedIn
+      ? 'Admin Dashboard'
+      : 'Login';
+  const primaryAuthCompactLabel = isStudentSignedIn
+    ? 'Dashboard'
+    : isAdminSignedIn
+      ? 'Admin'
+      : 'Login';
+  const primaryAuthTitle = isStudentSignedIn
+    ? 'Open my Student Dashboard'
+    : isAdminSignedIn
+      ? 'Open the Admin Dashboard'
+      : 'Login as a student or administrator';
 
   return (
     <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5 lg:px-6">
@@ -209,8 +226,8 @@ export const Navbar: React.FC = () => {
             </nav>
 
             {/* Desktop Actions */}
-            <div className="hidden shrink-0 items-center gap-1 xl:flex 2xl:gap-2">
-              {adminSession?.isAuthenticated && (
+            <div className="hidden shrink-0 items-center gap-1.5 xl:flex 2xl:gap-2">
+              {isAdminSignedIn && isStudentSignedIn && (
                 <Link
                   to="/admin"
                   className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-300 transition-all duration-300 hover:bg-white/[0.06] hover:text-white"
@@ -222,33 +239,20 @@ export const Navbar: React.FC = () => {
               )}
 
               <Link
-                to={studentHref}
-                className="group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.12] bg-white/[0.06] px-3 text-[12.5px] font-semibold text-slate-100 backdrop-blur-xl transition-all duration-300 hover:border-[#8BC2FF]/45 hover:bg-white/[0.11] hover:text-white 2xl:gap-2 2xl:px-3.5"
-                title={
-                  studentSession?.isAuthenticated
-                    ? 'Open my Student Dashboard'
-                    : 'Student login with your university email and password'
-                }
-                aria-label={studentLabel}
+                to={primaryAuthHref}
+                className="group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.12] bg-white/[0.06] px-3.5 text-[12.5px] font-semibold text-slate-100 backdrop-blur-xl transition-all duration-300 hover:border-[#8BC2FF]/45 hover:bg-white/[0.11] hover:text-white 2xl:gap-2"
+                title={primaryAuthTitle}
+                aria-label={primaryAuthLabel}
               >
-                {studentSession?.isAuthenticated ? (
+                {isStudentSignedIn ? (
                   <IdCard className="h-4 w-4 shrink-0 text-[#8BC2FF]" />
+                ) : isAdminSignedIn ? (
+                  <LayoutDashboard className="h-4 w-4 shrink-0 text-[#8BC2FF]" />
                 ) : (
-                  <KeyRound className="h-4 w-4 shrink-0 text-[#8BC2FF]" />
+                  <LogIn className="h-4 w-4 shrink-0 text-[#8BC2FF]" />
                 )}
-                <span className="2xl:hidden">
-                  {studentSession?.isAuthenticated ? 'Dashboard' : 'Student'}
-                </span>
-                <span className="hidden 2xl:inline">{studentLabel}</span>
-              </Link>
-
-              <Link
-                to="/admin/login"
-                className="group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[12.5px] font-semibold text-slate-300 transition-all duration-300 hover:bg-white/[0.06] hover:text-white 2xl:px-2.5"
-                title="Administrator login"
-              >
-                <LogIn className="h-4 w-4 text-[#8BC2FF]" />
-                <span>{adminSession?.isAuthenticated ? 'Admin' : 'Login'}</span>
+                <span className="2xl:hidden">{primaryAuthCompactLabel}</span>
+                <span className="hidden 2xl:inline">{primaryAuthLabel}</span>
               </Link>
 
               <Link
@@ -359,25 +363,18 @@ export const Navbar: React.FC = () => {
 
               <div className="mt-2 grid gap-2 border-t border-white/[0.08] p-1 pt-3">
                 <Link
-                  to={studentHref}
+                  to={primaryAuthHref}
                   onClick={() => setMobileOpen(false)}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-[#8BC2FF]/25 bg-[#3B8BFF]/10 px-4 py-3 text-sm font-bold text-white backdrop-blur transition-all duration-300 hover:border-[#8BC2FF]/45 hover:bg-[#3B8BFF]/20"
                 >
-                  {studentSession?.isAuthenticated ? (
+                  {isStudentSignedIn ? (
                     <IdCard className="h-4 w-4 text-[#8BC2FF]" />
+                  ) : isAdminSignedIn ? (
+                    <LayoutDashboard className="h-4 w-4 text-[#8BC2FF]" />
                   ) : (
-                    <KeyRound className="h-4 w-4 text-[#8BC2FF]" />
+                    <LogIn className="h-4 w-4 text-[#8BC2FF]" />
                   )}
-                  {studentLabel}
-                </Link>
-
-                <Link
-                  to="/admin/login"
-                  onClick={() => setMobileOpen(false)}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-white/[0.12] bg-white/[0.05] px-4 py-3 text-sm font-semibold text-slate-100 backdrop-blur transition-all duration-300 hover:border-white/25 hover:bg-white/[0.1] hover:text-white"
-                >
-                  <LogIn className="h-4 w-4 text-[#8BC2FF]" />
-                  Login
+                  {primaryAuthLabel}
                 </Link>
 
                 <Link
@@ -394,7 +391,7 @@ export const Navbar: React.FC = () => {
                   <ArrowRight className="relative h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
                 </Link>
 
-                {adminSession?.isAuthenticated && (
+                {isAdminSignedIn && isStudentSignedIn && (
                   <Link
                     to="/admin"
                     onClick={() => setMobileOpen(false)}

@@ -14,13 +14,19 @@ import {
   revokeAdminSession,
   setAdminCookie,
   verifyAdminCredentials,
-} from '../lib/auth';import { asyncHandler, asStringArray } from '../lib/http';
+} from '../lib/auth';
+import { asyncHandler, asStringArray } from '../lib/http';
 import { serializeApplication } from '../lib/serialize';
 import {
   ensureStandardCardsForApprovedApplications,
   issueStandardCard,
   suspendStandardCard,
 } from '../lib/standardCard';
+import {
+  checkLoginThrottle,
+  clearLoginFailures,
+  recordLoginFailure,
+} from '../lib/throttle';
 import { seedDemoApplications } from '../db/seed';
 import { isValidEmail, normalizeEmail, normalizeStudentId } from '../../src/utils/validation';
 
@@ -33,49 +39,18 @@ adminRouter.post(
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
     const guardKey = `admin:${identifier.trim().toLowerCase()}`;
     const now = Date.now();
-    const [attempt] = await db
-      .select()
-      .from(loginAttempts)
-      .where(eq(loginAttempts.studentIdKey, guardKey))
-      .limit(1);
-    if (attempt?.lockedUntil && attempt.lockedUntil.getTime() > now) {
-      const retryAfter = Math.max(1, Math.ceil((attempt.lockedUntil.getTime() - now) / 1000));
-      res.status(429).json({
-        error: `Too many login attempts. Please try again in ${retryAfter}s.`,
-        retryAfter,
-      });
-      return;
-    }
+    const previousFails = await checkLoginThrottle(guardKey, res, now);
+    if (previousFails === null) return;
 
-    const recordFailure = async (): Promise<void> => {
-      const fails =
-        (attempt && (!attempt.lockedUntil || attempt.lockedUntil.getTime() <= now)
-          ? attempt.fails
-          : 0) + 1;
-      const lockedUntil = fails >= 5 ? new Date(now + 60 * 1000) : null;
-      await db
-        .insert(loginAttempts)
-        .values({
-          studentIdKey: guardKey,
-          fails: lockedUntil ? 0 : fails,
-          lockedUntil,
-          updatedAt: new Date(),
-        })
-        .onConflictDoUpdate({
-          target: loginAttempts.studentIdKey,
-          set: { fails: lockedUntil ? 0 : fails, lockedUntil, updatedAt: new Date() },
-        });
-    };
-
-    const account = verifyAdminCredentials(identifier, password);
+    const account = await verifyAdminCredentials(identifier, password);
     if (!account) {
-      await recordFailure();
+      await recordLoginFailure(guardKey, previousFails, now);
       res
         .status(401)
         .json({ error: 'Invalid credentials. Please check your username/email and password.' });
       return;
     }
-    await db.delete(loginAttempts).where(eq(loginAttempts.studentIdKey, guardKey));
+    await clearLoginFailures(guardKey);
     const { token, expiresAt, identity } = await createAdminSession(account);
     setAdminCookie(res, token, expiresAt);
     res.json({

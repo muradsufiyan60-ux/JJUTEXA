@@ -918,14 +918,12 @@ export const MembershipPage: React.FC = () => {
                             to={
                               studentSession?.isAuthenticated
                                 ? '/student/dashboard'
-                                : '/student/login'
+                                : '/login'
                             }
                             className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#0B1F3B] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#132B4D]"
                           >
                             <KeyRound className="h-3.5 w-3.5" />
-                            {studentSession?.isAuthenticated
-                              ? 'Open Dashboard'
-                              : 'Student Login'}
+                            {studentSession?.isAuthenticated ? 'Open Dashboard' : 'Login'}
                             <ArrowRight className="h-3.5 w-3.5" />
                           </Link>
                         </div>

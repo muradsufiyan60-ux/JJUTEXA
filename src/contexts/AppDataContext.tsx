@@ -18,12 +18,13 @@ import { deleteMediaFile } from '../services/mediaDb';
 import {
   adminApi,
   ApiError,
+  authApi,
   memberApi,
   membershipApi,
   type StudentActivationInput,
   type StudentActivationResult,
   type StudentCardInput,
-  type StudentLoginResult,
+  type UnifiedLoginResult,
 } from '../services/memberService';
 import type {
   AdminSession,
@@ -116,12 +117,11 @@ interface AppDataContextValue {
   updateSettings: (next: WebsiteSettings) => void;
   resetDemoData: () => Promise<void>;
 
-  // Auth
-  loginAdmin: (identifier: string, password: string) => Promise<boolean>;
+  // Auth (unified login detects the role server-side)
+  login: (identifier: string, password: string) => Promise<UnifiedLoginResult>;
   logoutAdmin: () => Promise<void>;
 
   // Student member dashboard
-  loginStudent: (email: string, password: string) => Promise<StudentLoginResult>;
   activateStudentAccount: (input: StudentActivationInput) => Promise<StudentActivationResult>;
   logoutStudent: () => Promise<void>;
   refreshStudentSession: () => Promise<void>;
@@ -388,28 +388,47 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     refreshStudentSession,
   ]);
 
-  const loginAdmin = useCallback(
-    async (identifier: string, password: string): Promise<boolean> => {
+  const login = useCallback(
+    async (identifier: string, password: string): Promise<UnifiedLoginResult> => {
       try {
-        const session = await adminApi.login(identifier, password);
-        authService.persist(session);
-        setAdminSession(session);
-        notify({
-          type: 'success',
-          title: 'Welcome to JJUTEXA Admin',
-          message: `Logged in as ${session.displayName}.`,
-        });
-        return true;
-      } catch (error) {
-        if (!(error instanceof ApiError && error.status === 401)) {
+        const payload = await authApi.login(identifier, password);
+        if (payload.role === 'admin') {
+          authService.persist(payload.session);
+          setAdminSession(payload.session);
+          setStudentSession(null);
+          setMemberCard(null);
+          setMemberApplication(null);
           notify({
-            type: 'error',
-            title: 'Login failed',
-            message:
-              error instanceof Error ? error.message : 'The admin service is unavailable.',
+            type: 'success',
+            title: 'Welcome to JJUTEXA Admin',
+            message: `Logged in as ${payload.session.displayName}.`,
+          });
+        } else {
+          authService.logout();
+          setAdminSession(null);
+          setApplications([]);
+          setStudentSession(payload.session);
+          setMemberCard(payload.card);
+          setMemberApplication(payload.application);
+          notify({
+            type: 'success',
+            title: 'Logged in to your Student Dashboard',
+            message: 'Your personalized membership workspace is ready.',
           });
         }
-        return false;
+        return {
+          ok: true,
+          role: payload.role,
+          redirectTo: payload.redirectTo,
+        };
+      } catch (error) {
+        return {
+          ok: false,
+          error:
+            error instanceof ApiError
+              ? error.message
+              : 'The authentication service is unavailable. Please try again shortly.',
+        };
       }
     },
     [notify]
@@ -431,38 +450,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     });
   }, [notify]);
 
-  // Student member dashboard
-  const loginStudent = useCallback(
-    async (email: string, password: string): Promise<StudentLoginResult> => {
-      try {
-        const payload = await memberApi.login(email, password);
-        setStudentSession(payload.session);
-        setMemberCard(payload.card);
-        setMemberApplication(payload.application);
-        notify({
-          type: 'success',
-          title: 'Logged in to your Student Dashboard',
-          message: 'Your personalized membership workspace is ready.',
-        });
-        return {
-          ok: true,
-          session: payload.session,
-          application: payload.application,
-          card: payload.card,
-        };
-      } catch (error) {
-        return {
-          ok: false,
-          error:
-            error instanceof ApiError
-              ? error.message
-              : 'The membership service is unavailable. Please try again shortly.',
-        };
-      }
-    },
-    [notify]
-  );
-
+  // Student account activation (legacy approved records without a password)
   const activateStudentAccount = useCallback(
     async (input: StudentActivationInput): Promise<StudentActivationResult> => {
       try {
@@ -1108,9 +1096,8 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       dismissToast,
       updateSettings,
       resetDemoData,
-      loginAdmin,
+      login,
       logoutAdmin,
-      loginStudent,
       activateStudentAccount,
       logoutStudent,
       refreshStudentSession,
@@ -1169,9 +1156,8 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       dismissToast,
       updateSettings,
       resetDemoData,
-      loginAdmin,
+      login,
       logoutAdmin,
-      loginStudent,
       activateStudentAccount,
       logoutStudent,
       refreshStudentSession,

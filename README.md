@@ -2,7 +2,8 @@
 
 The Jigjiga University Technological Explorers Association (JJUTEXA) public platform:
 React + Vite + Tailwind frontend with a PostgreSQL-backed membership service
-(Express + Drizzle ORM) for applications, approvals, student login and digital ID cards.
+(Express + Drizzle ORM) for applications, approvals, unified student/admin login
+and digital ID cards.
 
 ## Tech stack
 
@@ -40,14 +41,19 @@ All seeded demo student accounts use the password **`Jjutexa2026!`**.
 | --- | --- |
 | Administrator | `abdurehmankamal6` / `jjutexa6` |
 
-Student login is at `/student/login` (university email + password) and opens the
-personalized dashboard at `/student/dashboard`. **Get Your ID** is a separate
-eligibility/status journey at `/get-your-id`. Legacy `/member/login` and `/member` URLs
-redirect to the new student routes. Only approved members can sign in; pending and
-rejected applications receive a clear access message.
+There is one unified Login page at `/login` for both roles. Students sign in with
+their registered university email and password; administrators sign in with their admin
+username or email and password. The server detects the account role, opens the matching
+session and redirects students to `/student/dashboard` and administrators to `/admin`.
 
-Administrators can be overridden with the `ADMIN_ACCOUNTS` environment variable
-(JSON array). See `.env.example`.
+**Get Your ID** remains a separate eligibility/status journey at `/get-your-id`. Only
+approved members can sign in; pending and rejected applications receive a clear access
+message. Legacy `/student/login`, `/admin/login` and `/member/login` URLs redirect to
+`/login`, and `/member` redirects to `/student/dashboard`.
+
+Built-in demo administrator passwords are stored as scrypt hashes. Administrators can be
+overridden with the `ADMIN_ACCOUNTS` environment variable (JSON array, using `passwordHash`
+for scrypt hashes or legacy plaintext `password`). See `.env.example`.
 
 ## Scripts
 
@@ -71,13 +77,14 @@ Administrators can be overridden with the `ADMIN_ACCOUNTS` environment variable
 | `GET` | `/api/membership/summary` | public | Application counts |
 | `GET` | `/api/membership/lookup?query=` | public | Status lookup by student ID or reference |
 | `POST` | `/api/membership` | public | Submit a membership application (sets the student login password) |
-| `POST` | `/api/member/login` | public | Student login with university email + password |
+| `POST` | `/api/auth/login` | public | Unified login for students (email + password) and administrators (admin credentials); returns `role` and dashboard `redirectTo` |
 | `POST` | `/api/member/activate` | public | Set a password on an older approved record (student ID + registered phone) |
 | `GET` | `/api/member/session` | member cookie | Session, application and card |
 | `POST` | `/api/member/logout` | member cookie | Revoke the session |
 | `POST` | `/api/member/photo` | member cookie | Upload a profile photo (max 4 MB) |
 | `PUT` | `/api/member/card` | member cookie | Update/issue the single ID card (approved only) |
-| `POST` | `/api/admin/login` | public | Administrator login |
+| `POST` | `/api/member/login` | public | Legacy student-only login endpoint (retained for compatibility) |
+| `POST` | `/api/admin/login` | public | Legacy administrator-only login endpoint (retained for compatibility) |
 | `GET` | `/api/admin/session` | admin cookie | Current administrator |
 | `POST` | `/api/admin/logout` | admin cookie | Revoke the admin session |
 | `GET` | `/api/admin/applications` | admin cookie | List applications |
@@ -96,7 +103,7 @@ Drizzle schema: `server/db/schema.ts`; migrations: `server/db/migrations/`.
   standard ID is issued automatically when an application is approved
 - `student_sessions` — hashed session tokens with expiry and revocation
 - `admin_sessions` — hashed administrator session tokens
-- `login_attempts` — persistent throttle for member and admin login
+- `login_attempts` — persistent throttle for unified student and administrator login
 
 Profile photos are stored on disk under `server/uploads/` (gitignored) and served at
 `/uploads/...`.
@@ -115,10 +122,19 @@ Profile photos are stored on disk under `server/uploads/` (gitignored) and serve
   issues the standard digital ID, and approval is re-checked on every protected member API
   request. Failed login attempts are throttled per email and lock for 60 seconds after five
   failures.
+- The unified `/api/auth/login` endpoint detects the account role server-side. Administrator
+  identifiers are matched against configured admin accounts and verified against scrypt
+  password hashes (built-in accounts; `ADMIN_ACCOUNTS` supports `passwordHash`) with a
+  legacy plaintext `password` fallback for existing configuration. Failed credentials return
+  a generic error and are throttled per account/identifier. On success, only the matching
+  role session is issued and any opposite-role cookie is revoked and cleared.
+- Role-based access control is enforced by separate cookie sessions and middleware:
+  member endpoints require an approved student session (`/api/member/*`), while admin
+  endpoints require an administrator session (`/api/admin/*`).
 - Approved records created before password login existed can set a password once via
-  `/student/login` → **Activate your account**, which verifies the student ID and the
-  registered phone number before storing a hash. Accounts that already have a password
-  cannot be re-activated.
+  `/login` → **Activate your account**, which verifies the student ID and the registered
+  phone number before storing a hash. Accounts that already have a password cannot be
+  re-activated.
 - Admin membership endpoints require a server-issued admin session. The browser keeps a
   display-only admin session in `localStorage` for the dashboard UI, but every membership
   mutation is authorized by the cookie.

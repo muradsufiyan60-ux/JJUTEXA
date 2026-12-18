@@ -1,16 +1,12 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { Router, type Response } from 'express';
+import { Router } from 'express';
 import multer from 'multer';
 import QRCode from 'qrcode';
 import { and, eq, sql } from 'drizzle-orm';
 import { db } from '../db/client';
-import {
-  loginAttempts,
-  membershipApplications,
-  studentCards,
-} from '../db/schema';
+import { membershipApplications, studentCards } from '../db/schema';
 import {
   createStudentSession,
   MEMBER_COOKIE,
@@ -22,6 +18,11 @@ import { asyncHandler, isNonEmptyString } from '../lib/http';
 import { hashPassword, verifyPassword } from '../lib/password';
 import { serializeApplication, serializeCard } from '../lib/serialize';
 import { issueStandardCard } from '../lib/standardCard';
+import {
+  checkLoginThrottle,
+  clearLoginFailures,
+  recordLoginFailure,
+} from '../lib/throttle';
 import {
   buildCardNumber,
   buildQrPayload,
@@ -38,8 +39,6 @@ import {
   toInternationalEthiopianPhone,
 } from '../../src/utils/validation';
 
-const MAX_FAILED_ATTEMPTS = 5;
-const LOCKOUT_MS = 60 * 1000;
 const PENDING_MESSAGE =
   'Your membership application is still under review. You can log in once it is approved.';
 const REJECTED_MESSAGE =
@@ -93,44 +92,6 @@ async function findApplicationByEmail(emailKey: string) {
   return row ?? null;
 }
 
-/** Returns the previous failure count, or `null` when the key is locked (429 sent). */
-async function checkThrottle(
-  key: string,
-  res: Response,
-  now: number
-): Promise<number | null> {
-  const [attempt] = await db
-    .select()
-    .from(loginAttempts)
-    .where(eq(loginAttempts.studentIdKey, key))
-    .limit(1);
-  if (attempt?.lockedUntil && attempt.lockedUntil.getTime() > now) {
-    const retryAfter = Math.max(1, Math.ceil((attempt.lockedUntil.getTime() - now) / 1000));
-    res.status(429).json({
-      error: `Too many attempts. Please try again in ${retryAfter}s.`,
-      retryAfter,
-    });
-    return null;
-  }
-  return attempt && (!attempt.lockedUntil || attempt.lockedUntil.getTime() <= now)
-    ? attempt.fails
-    : 0;
-}
-
-async function recordFailure(key: string, previousFails: number, now: number): Promise<void> {
-  const fails = previousFails + 1;
-  const lockedUntil = fails >= MAX_FAILED_ATTEMPTS ? new Date(now + LOCKOUT_MS) : null;
-  const values = {
-    fails: lockedUntil ? 0 : fails,
-    lockedUntil,
-    updatedAt: new Date(now),
-  };
-  await db
-    .insert(loginAttempts)
-    .values({ studentIdKey: key, ...values })
-    .onConflictDoUpdate({ target: loginAttempts.studentIdKey, set: values });
-}
-
 memberRouter.post(
   '/login',
   asyncHandler(async (req, res) => {
@@ -149,17 +110,17 @@ memberRouter.post(
 
     const throttleKey = `member:${email}`;
     const now = Date.now();
-    const previousFails = await checkThrottle(throttleKey, res, now);
+    const previousFails = await checkLoginThrottle(throttleKey, res, now);
     if (previousFails === null) return;
 
-    const recordLoginFailure = async (message: string, status = 401): Promise<void> => {
-      await recordFailure(throttleKey, previousFails, now);
+    const recordLoginFailureFor = async (message: string, status = 401): Promise<void> => {
+      await recordLoginFailure(throttleKey, previousFails, now);
       res.status(status).json({ error: message });
     };
 
     const application = await findApplicationByEmail(email);
     if (!application) {
-      await recordLoginFailure('Incorrect email or password.');
+      await recordLoginFailureFor('Incorrect email or password.');
       return;
     }
 
@@ -173,7 +134,7 @@ memberRouter.post(
 
     const passwordMatches = await verifyPassword(password, application.passwordHash);
     if (!passwordMatches) {
-      await recordLoginFailure('Incorrect email or password.');
+      await recordLoginFailureFor('Incorrect email or password.');
       return;
     }
 
@@ -184,7 +145,7 @@ memberRouter.post(
       return;
     }
 
-    await db.delete(loginAttempts).where(eq(loginAttempts.studentIdKey, throttleKey));
+    await clearLoginFailures(throttleKey);
 
     const { token, expiresAt } = await createStudentSession(application.studentIdKey);
     setStudentCookie(res, token, expiresAt);
@@ -231,7 +192,7 @@ memberRouter.post(
 
     const throttleKey = `activate:${studentIdKey}`;
     const now = Date.now();
-    const previousFails = await checkThrottle(throttleKey, res, now);
+    const previousFails = await checkLoginThrottle(throttleKey, res, now);
     if (previousFails === null) return;
 
     const [application] = await db
@@ -241,7 +202,7 @@ memberRouter.post(
       .limit(1);
 
     if (!application) {
-      await recordFailure(throttleKey, previousFails, now);
+      await recordLoginFailure(throttleKey, previousFails, now);
       res.status(401).json({ error: 'No membership record matches that student ID.' });
       return;
     }
@@ -272,7 +233,7 @@ memberRouter.post(
 
     const registeredPhone = normalizeEthiopianPhone(application.phone);
     if (!phone || phone !== registeredPhone) {
-      await recordFailure(throttleKey, previousFails, now);
+      await recordLoginFailure(throttleKey, previousFails, now);
       res.status(401).json({
         error: 'That phone number does not match the one registered with your membership.',
       });
@@ -298,7 +259,7 @@ memberRouter.post(
       return;
     }
 
-    await db.delete(loginAttempts).where(eq(loginAttempts.studentIdKey, throttleKey));
+    await clearLoginFailures(throttleKey);
     res.json({ ok: true, email: application.universityEmail });
   })
 );

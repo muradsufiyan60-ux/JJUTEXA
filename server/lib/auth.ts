@@ -7,13 +7,17 @@ import {
   membershipApplications,
   studentSessions,
 } from '../db/schema';
+import { verifyPassword } from './password';
 
 export interface AdminAccount {
   username: string;
   email: string;
-  password: string;
   displayName: string;
   role: string;
+  /** Preferred: scrypt password hash produced by `hashPassword`. */
+  passwordHash?: string;
+  /** Legacy env fallback used only when `passwordHash` is not supplied. */
+  password?: string;
 }
 
 export interface AdminIdentity {
@@ -40,18 +44,32 @@ const DEFAULT_ADMIN_ACCOUNTS: AdminAccount[] = [
   {
     username: 'abdurehmankamal6',
     email: 'abdurehmankamal6@gmail.com',
-    password: 'jjutexa6',
+    passwordHash:
+      'scrypt$16384$8$1$sVs/ihtjixlildOAwKimRg==$YKc8q06bv+bpMh90C8p/3lHQ1hv6IEJSoqrDKBe5/Zlvg1HrGC90chvhP32kaamBG6tVzuE5Wovp28YmYNJE4w==',
     displayName: 'Abdurehman Kemal SH. Juneydi',
     role: 'President (Frontend Admin)',
   },
   {
     username: 'muradsufiyan6',
     email: 'muradsufiyan6@gmail.com',
-    password: 'jjutexa6',
+    passwordHash:
+      'scrypt$16384$8$1$QJWiFUsB1zk/VZ+h8vwKzg==$H0G1cltPp4mXYrjCABo1UihfLB60tICkNh0UBUlJTALcDgviUYS8wojqgEmVGZ16n25b8K/6KNNhrScMWfR7Sw==',
     displayName: 'Murad Sufiyan Muhammed',
     role: 'Secretary (Frontend Admin)',
   },
 ];
+
+function isAdminAccount(item: unknown): item is AdminAccount {
+  if (!item || typeof item !== 'object') return false;
+  const record = item as Record<string, unknown>;
+  return (
+    typeof record.username === 'string' &&
+    typeof record.email === 'string' &&
+    typeof record.displayName === 'string' &&
+    typeof record.role === 'string' &&
+    (typeof record.passwordHash === 'string' || typeof record.password === 'string')
+  );
+}
 
 export function getAdminAccounts(): AdminAccount[] {
   const raw = process.env.ADMIN_ACCOUNTS;
@@ -59,19 +77,22 @@ export function getAdminAccounts(): AdminAccount[] {
   try {
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed.filter(
-        (item): item is AdminAccount =>
-          typeof item?.username === 'string' &&
-          typeof item?.email === 'string' &&
-          typeof item?.password === 'string' &&
-          typeof item?.displayName === 'string' &&
-          typeof item?.role === 'string'
-      );
+      const accounts = parsed.filter(isAdminAccount);
+      if (accounts.length > 0) return accounts;
     }
   } catch {
     console.warn('[auth] ADMIN_ACCOUNTS is not valid JSON; using demo accounts.');
   }
   return DEFAULT_ADMIN_ACCOUNTS;
+}
+
+export function findAdminAccount(identifier: string): AdminAccount | undefined {
+  const normalized = identifier.trim().toLowerCase();
+  if (!normalized) return undefined;
+  return getAdminAccounts().find(
+    (item) =>
+      item.username.toLowerCase() === normalized || item.email.toLowerCase() === normalized
+  );
 }
 
 function sha256(value: string): string {
@@ -88,18 +109,20 @@ function safeEqual(a: string, b: string): boolean {
   return left.length === right.length && crypto.timingSafeEqual(left, right);
 }
 
-export function verifyAdminCredentials(
+export async function verifyAdminCredentials(
   identifier: string,
   password: string
-): AdminAccount | undefined {
-  const normalized = identifier.trim().toLowerCase();
-  if (!normalized || !password) return undefined;
-  const account = getAdminAccounts().find(
-    (item) =>
-      item.username.toLowerCase() === normalized || item.email.toLowerCase() === normalized
-  );
+): Promise<AdminAccount | undefined> {
+  if (!password) return undefined;
+  const account = findAdminAccount(identifier);
   if (!account) return undefined;
-  return safeEqual(account.password, password) ? account : undefined;
+  if (account.passwordHash) {
+    return (await verifyPassword(password, account.passwordHash)) ? account : undefined;
+  }
+  if (typeof account.password === 'string') {
+    return safeEqual(account.password, password) ? account : undefined;
+  }
+  return undefined;
 }
 
 export async function createStudentSession(studentIdKey: string): Promise<{
