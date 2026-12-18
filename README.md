@@ -2,7 +2,7 @@
 
 The Jigjiga University Technological Explorers Association (JJUTEXA) public platform:
 React + Vite + Tailwind frontend with a PostgreSQL-backed membership service
-(Express + Drizzle ORM) for applications, approvals, student sign-in and digital ID cards.
+(Express + Drizzle ORM) for applications, approvals, student login and digital ID cards.
 
 ## Tech stack
 
@@ -65,7 +65,7 @@ Administrators can be overridden with the `ADMIN_ACCOUNTS` environment variable
 | `POST` | `/api/member/logout` | member cookie | Revoke the session |
 | `POST` | `/api/member/photo` | member cookie | Upload a profile photo (max 4 MB) |
 | `PUT` | `/api/member/card` | member cookie | Update/issue the single ID card (approved only) |
-| `POST` | `/api/admin/login` | public | Administrator sign-in |
+| `POST` | `/api/admin/login` | public | Administrator login |
 | `GET` | `/api/admin/session` | admin cookie | Current administrator |
 | `POST` | `/api/admin/logout` | admin cookie | Revoke the admin session |
 | `GET` | `/api/admin/applications` | admin cookie | List applications |
@@ -82,7 +82,7 @@ Drizzle schema: `server/db/schema.ts`; migrations: `server/db/migrations/`.
   standard ID is issued automatically when an application is approved
 - `student_sessions` — hashed session tokens with expiry and revocation
 - `admin_sessions` — hashed administrator session tokens
-- `login_attempts` — persistent throttle for member and admin sign-in
+- `login_attempts` — persistent throttle for member and admin login
 
 Profile photos are stored on disk under `server/uploads/` (gitignored) and served at
 `/uploads/...`.
@@ -91,7 +91,7 @@ Profile photos are stored on disk under `server/uploads/` (gitignored) and serve
 
 - Sessions are random 256-bit tokens delivered as `httpOnly`, `SameSite=Lax` cookies;
   only their SHA-256 hashes are stored in PostgreSQL.
-- Member sign-in requires an **approved** application and the phone number on record.
+- Member login requires an **approved** application and the phone number on record.
   Approval immediately issues the standard digital ID, and approval is re-checked on every
   member API request. Failed attempts lock the student ID for 60 seconds after five tries.
 - Admin membership endpoints require a server-issued admin session. The browser keeps a

@@ -68,7 +68,7 @@ export const AdminLoginPage: React.FC = () => {
               </span>
             </h1>
             <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-300">
-              Sign in to manage JJUTEXA content, members, events, and updates. This area is reserved for authorized administrators.
+              Login to manage JJUTEXA content, members, events, and updates. This area is reserved for authorized administrators.
             </p>
 
             <div className="mt-10 space-y-4">
@@ -111,7 +111,7 @@ export const AdminLoginPage: React.FC = () => {
                 {settings.abbreviation} Portal
               </p>
               <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-[#0B1F3B] sm:text-3xl">
-                Sign in
+                Login
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#5B6B7F]">
                 Use your authorized administrator account to continue.
@@ -183,7 +183,7 @@ export const AdminLoginPage: React.FC = () => {
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#3B8BFF] px-5 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_-10px_rgba(59,139,255,0.75)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2F74DB] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
               >
                 <LogIn className="h-4 w-4" />
-                {isSubmitting ? 'Signing in...' : 'Sign In'}
+                {isSubmitting ? 'Logging in...' : 'Login'}
               </button>
             </form>
 

@@ -96,7 +96,7 @@ export const MemberLoginPage: React.FC = () => {
             </span>
           </h1>
           <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-300">
-            Only students whose membership application has been approved can sign in. Once approved,
+            Only students whose membership application has been approved can log in. Once approved,
             your standard JJUTEXA digital ID is issued automatically — verify your student ID and
             registered phone to open and download it as PDF or PNG.
           </p>
@@ -122,7 +122,7 @@ export const MemberLoginPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Sign-in card */}
+        {/* Login card */}
         <div className="relative order-1 mx-auto w-full max-w-xl lg:order-2 lg:mx-0 lg:max-w-none">
           <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-[#3B8BFF]/25 via-transparent to-[#D4A853]/20 blur-2xl" />
           <div className="relative overflow-hidden rounded-3xl border border-white/12 bg-white/[0.06] p-1.5 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.85)] backdrop-blur-2xl">

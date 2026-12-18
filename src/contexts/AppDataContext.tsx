@@ -335,7 +335,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         notify({
           type: 'error',
           title: 'Admin session expired',
-          message: 'Please sign in again to manage membership records.',
+          message: 'Please log in again to manage membership records.',
         });
         return;
       }
@@ -393,14 +393,14 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         notify({
           type: 'success',
           title: 'Welcome to JJUTEXA Admin',
-          message: `Signed in as ${session.displayName}.`,
+          message: `Logged in as ${session.displayName}.`,
         });
         return true;
       } catch (error) {
         if (!(error instanceof ApiError && error.status === 401)) {
           notify({
             type: 'error',
-            title: 'Sign-in failed',
+            title: 'Login failed',
             message:
               error instanceof Error ? error.message : 'The admin service is unavailable.',
           });
@@ -422,7 +422,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setApplications([]);
     notify({
       type: 'info',
-      title: 'Signed Out',
+      title: 'Logged Out',
       message: 'You have been logged out of the Admin Dashboard.',
     });
   }, [notify]);
@@ -437,7 +437,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         setMemberApplication(payload.application);
         notify({
           type: 'success',
-          title: 'Signed in to the Member Portal',
+          title: 'Logged in to the Member Portal',
           message: 'Your membership workspace is ready.',
         });
         return {
@@ -470,7 +470,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setMemberApplication(null);
     notify({
       type: 'info',
-      title: 'Signed Out',
+      title: 'Logged Out',
       message: 'Your member session has ended securely.',
     });
   }, [notify]);

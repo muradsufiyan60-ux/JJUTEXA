@@ -228,7 +228,7 @@ export const MemberPortalPage: React.FC = () => {
     }
   };
 
-  const handleSignOut = async () => {
+  const handleLogout = async () => {
     await logoutStudent();
     navigate('/member/login', { replace: true });
   };
@@ -262,10 +262,10 @@ export const MemberPortalPage: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => void handleSignOut()}
+              onClick={() => void handleLogout()}
               className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-sm font-semibold text-white/90 backdrop-blur-sm transition hover:border-white/30 hover:bg-white/[0.12]"
             >
-              <LogOut className="h-4 w-4" /> Sign out
+              <LogOut className="h-4 w-4" /> Logout
             </button>
           </div>
 

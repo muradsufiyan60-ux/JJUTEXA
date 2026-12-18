@@ -219,7 +219,7 @@ export async function requireStudent(
 ): Promise<void> {
   const session = await findStudentSession(req);
   if (!session) {
-    res.status(401).json({ error: 'Your member session has expired. Please sign in again.' });
+    res.status(401).json({ error: 'Your member session has expired. Please log in again.' });
     return;
   }
   // Approval is re-checked on every request so only currently approved
@@ -255,7 +255,7 @@ export async function requireAdmin(
 ): Promise<void> {
   const admin = await findAdminSession(req);
   if (!admin) {
-    res.status(401).json({ error: 'Administrator sign-in is required.' });
+    res.status(401).json({ error: 'Administrator login is required.' });
     return;
   }
   res.locals.admin = admin;

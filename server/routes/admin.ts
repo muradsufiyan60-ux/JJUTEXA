@@ -41,7 +41,7 @@ adminRouter.post(
     if (attempt?.lockedUntil && attempt.lockedUntil.getTime() > now) {
       const retryAfter = Math.max(1, Math.ceil((attempt.lockedUntil.getTime() - now) / 1000));
       res.status(429).json({
-        error: `Too many sign-in attempts. Please try again in ${retryAfter}s.`,
+        error: `Too many login attempts. Please try again in ${retryAfter}s.`,
         retryAfter,
       });
       return;

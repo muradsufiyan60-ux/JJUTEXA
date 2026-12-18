@@ -610,8 +610,8 @@ export const AdminLayout: React.FC = () => {
               type="button"
               onClick={() => void handleLogout()}
               className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-500/15 hover:text-red-300"
-              title="Sign out"
-              aria-label="Sign out"
+              title="Logout"
+              aria-label="Logout"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -904,7 +904,7 @@ export const AdminLayout: React.FC = () => {
                         className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-red-600 transition hover:bg-red-50"
                       >
                         <LogOut className="h-4 w-4" />
-                        Sign out
+                        Logout
                       </button>
                     </div>
                   </div>
