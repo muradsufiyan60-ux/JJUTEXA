@@ -6,7 +6,6 @@ import {
   CalendarDays,
   FolderKanban,
   Home as HomeIcon,
-  IdCard,
   Images,
   Info,
   LayoutDashboard,
@@ -48,7 +47,7 @@ const DARK_HEADER_PATHS = new Set([
 ]);
 
 export const Navbar: React.FC = () => {
-  const { settings, adminSession, studentSession } = useAppData();
+  const { settings, adminSession } = useAppData();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
@@ -92,12 +91,6 @@ export const Navbar: React.FC = () => {
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
-
-  const memberHref = studentSession?.isAuthenticated ? '/member' : '/member/login';
-  const memberLabel = studentSession?.isAuthenticated ? 'My Card' : 'Get Your ID';
-  const memberTitle = studentSession?.isAuthenticated
-    ? 'Open my digital ID card'
-    : 'Get your digital ID';
 
   return (
     <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5 lg:px-6">
@@ -231,10 +224,10 @@ export const Navbar: React.FC = () => {
                 </Link>
               )}
 
-              <div className="flex flex-col items-stretch gap-1">
+              <div className="flex items-center">
                 <Link
                   to="/membership"
-                  className="group relative inline-flex h-9 items-center justify-center gap-2 overflow-hidden rounded-full bg-[linear-gradient(135deg,#3B8BFF_0%,#2F74DB_55%,#255FC0_100%)] px-4 text-[12.5px] font-bold text-white shadow-[0_12px_28px_-12px_rgba(59,139,255,0.95),inset_0_1px_0_rgba(255,255,255,0.25)] ring-1 ring-inset ring-white/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-12px_rgba(59,139,255,1)]"
+                  className="group relative inline-flex h-10 items-center justify-center gap-2 overflow-hidden rounded-full bg-[linear-gradient(135deg,#3B8BFF_0%,#2F74DB_55%,#255FC0_100%)] px-4 text-[12.5px] font-bold text-white shadow-[0_12px_28px_-12px_rgba(59,139,255,0.95),inset_0_1px_0_rgba(255,255,255,0.25)] ring-1 ring-inset ring-white/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-12px_rgba(59,139,255,1)]"
                 >
                   <span
                     aria-hidden
@@ -243,18 +236,6 @@ export const Navbar: React.FC = () => {
                   <UserPlus className="relative h-4 w-4" />
                   <span className="relative">Become a Member</span>
                   <ArrowRight className="relative h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
-                </Link>
-
-                <Link
-                  to={memberHref}
-                  className="group inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.1em] text-slate-300 transition-all duration-300 hover:text-white"
-                  title={memberTitle}
-                >
-                  <IdCard className="h-3.5 w-3.5 text-[#8BC2FF] transition-transform duration-300 group-hover:scale-110" />
-                  <span className="border-b border-transparent pb-px transition-colors duration-300 group-hover:border-[#8BC2FF]/60">
-                    {memberLabel}
-                  </span>
-                  <ArrowRight className="h-3 w-3 text-[#8BC2FF] opacity-70 transition-all duration-300 group-hover:translate-x-0.5 group-hover:opacity-100" />
                 </Link>
               </div>
             </div>
@@ -369,15 +350,6 @@ export const Navbar: React.FC = () => {
                   <UserPlus className="relative h-4 w-4" />
                   <span className="relative">Become a Member</span>
                   <ArrowRight className="relative h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-                </Link>
-
-                <Link
-                  to={memberHref}
-                  onClick={() => setMobileOpen(false)}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-4 py-2.5 text-sm font-semibold text-slate-100 backdrop-blur transition-all duration-300 hover:border-[#3B8BFF]/50 hover:bg-[#3B8BFF]/10 hover:text-white"
-                >
-                  <IdCard className="h-4 w-4 text-[#8BC2FF]" />
-                  {studentSession?.isAuthenticated ? 'My Digital ID Card' : 'Get Your ID'}
                 </Link>
 
                 {adminSession?.isAuthenticated && (

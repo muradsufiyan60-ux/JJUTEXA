@@ -38,7 +38,7 @@ const ACADEMIC_YEARS: AcademicYear[] = [
 const COLLEGES = Object.keys(JJU_COLLEGES_AND_DEPARTMENTS);
 
 export const MembershipPage: React.FC = () => {
-  const { submitApplication, lookupApplication } = useAppData();
+  const { submitApplication, lookupApplication, studentSession } = useAppData();
 
   const [activeTab, setActiveTab] = useState<'apply' | 'status' | 'guide'>('apply');
   const [rulesModalOpen, setRulesModalOpen] = useState(false);
@@ -252,6 +252,14 @@ export const MembershipPage: React.FC = () => {
               <ClipboardCheck className="h-4 w-4" />
               Check Application Status
             </button>
+            <Link
+              to={studentSession?.isAuthenticated ? '/member' : '/member/login'}
+              className="group inline-flex items-center gap-2 rounded-xl border border-[#3B8BFF]/30 bg-[#EEF5FF] px-4 py-2.5 text-sm font-bold text-[#1E5AA8] transition hover:border-[#3B8BFF] hover:bg-[#3B8BFF] hover:text-white"
+            >
+              <IdCard className="h-4 w-4" />
+              Get Your ID
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+            </Link>
             <button
               type="button"
               onClick={() => setActiveTab('guide')}
