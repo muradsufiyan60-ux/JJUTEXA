@@ -498,7 +498,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       notify({
         type: 'success',
         title: 'Profile & Digital ID Saved',
-        message: `Credential ${card.cardNumber} has been updated with your latest details.`,
+        message: `Membership ID ${card.membershipId ?? card.cardNumber} has been updated with your latest details.`,
       });
       return card;
     },
@@ -564,7 +564,9 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
           title: `Application ${status}`,
           message:
             status === 'Approved'
-              ? 'Applicant approved — standard digital ID issued automatically.'
+              ? updated.membershipId
+                ? `Applicant approved — membership ID ${updated.membershipId} issued automatically.`
+                : 'Applicant approved — standard digital ID issued automatically.'
               : `Applicant status updated to ${status}.`,
         });
       } catch (error) {

@@ -178,7 +178,7 @@ export const StudentDashboardPage: React.FC = () => {
       notify({ type: 'error', title: 'Card not ready', message: 'Generate your card first.' });
       return;
     }
-    const fileName = cardFileBaseName(card.studentId);
+    const fileName = cardFileBaseName(card.membershipId ?? card.studentId);
     setExporting(format);
     try {
       if (format === 'png') {
@@ -301,7 +301,7 @@ export const StudentDashboardPage: React.FC = () => {
             icon={<IdCard className="h-4 w-4" />}
             label="Digital ID"
             value={card ? card.status : 'Pending'}
-            hint={card ? card.cardNumber : 'Issued automatically on approval'}
+            hint={card ? (card.membershipId ?? card.cardNumber) : 'Issued automatically on approval'}
           />
           <StatTile
             icon={<CalendarDays className="h-4 w-4" />}
@@ -476,6 +476,23 @@ export const StudentDashboardPage: React.FC = () => {
                     }
                   />
                   <DetailRow
+                    icon={<BadgeCheck className="h-4 w-4" />}
+                    label="Membership ID"
+                    value={
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleCopy(card.membershipId ?? card.cardNumber, 'Membership ID')
+                        }
+                        className="group inline-flex items-center gap-1.5 font-mono"
+                        title="Copy membership ID"
+                      >
+                        {card.membershipId ?? card.cardNumber}
+                        <Copy className="h-3 w-3 text-slate-400 transition group-hover:text-[#3B8BFF]" />
+                      </button>
+                    }
+                  />
+                  <DetailRow
                     icon={<UserRound className="h-4 w-4" />}
                     label="Gender"
                     value={card.gender}
@@ -626,15 +643,17 @@ export const StudentDashboardPage: React.FC = () => {
                   />
                   <DetailRow
                     icon={<BadgeCheck className="h-4 w-4" />}
-                    label="Card number"
+                    label="Membership ID"
                     value={
                       <button
                         type="button"
-                        onClick={() => void handleCopy(card.cardNumber, 'Card number')}
+                        onClick={() =>
+                          void handleCopy(card.membershipId ?? card.cardNumber, 'Membership ID')
+                        }
                         className="group inline-flex items-center gap-1.5 font-mono text-[13px]"
-                        title="Copy card number"
+                        title="Copy membership ID"
                       >
-                        {card.cardNumber}
+                        {card.membershipId ?? card.cardNumber}
                         <Copy className="h-3 w-3 text-slate-400 transition group-hover:text-[#3B8BFF]" />
                       </button>
                     }
@@ -744,6 +763,15 @@ export const StudentDashboardPage: React.FC = () => {
                     icon={<IdCard className="h-4 w-4" />}
                     label="Student ID"
                     value={<span className="font-mono">{card.studentId}</span>}
+                  />
+                  <DetailRow
+                    icon={<BadgeCheck className="h-4 w-4" />}
+                    label="Membership ID"
+                    value={
+                      <span className="font-mono">
+                        {card.membershipId ?? application?.membershipId ?? '—'}
+                      </span>
+                    }
                   />
                   <DetailRow
                     icon={<ShieldCheck className="h-4 w-4" />}

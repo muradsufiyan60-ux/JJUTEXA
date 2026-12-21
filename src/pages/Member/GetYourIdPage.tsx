@@ -203,6 +203,15 @@ export const GetYourIdPage: React.FC = () => {
                                   Your digital ID has been issued
                                 </p>
                                 <p className="mt-0.5 text-xs leading-relaxed text-[#51657B]">
+                                  {result.membershipId ? (
+                                    <>
+                                      Your membership ID is{' '}
+                                      <span className="font-mono font-bold text-[#0B1F3B]">
+                                        {result.membershipId}
+                                      </span>
+                                      .{' '}
+                                    </>
+                                  ) : null}
                                   Your standard ID was issued automatically on approval. Use the
                                   separate Login page to open your dashboard and download it.
                                 </p>

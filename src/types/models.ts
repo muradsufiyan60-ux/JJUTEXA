@@ -46,6 +46,8 @@ export interface MembershipApplication {
   referenceNumber: string;
   fullName: string;
   studentId: string;
+  /** Permanent JJUTEXA membership ID, assigned once on approval (`TEXA/0001/26`). */
+  membershipId?: string;
   gender?: 'Male' | 'Female' | 'Prefer not to say' | '';
   universityEmail: string;
   phone: string;
@@ -302,8 +304,10 @@ export type StudentGender = 'Male' | 'Female' | 'Prefer not to say';
 export interface StudentIdCard {
   /** Stable internal card id. */
   id: string;
-  /** Human-readable credential number printed on the card (unique per student). */
+  /** Legacy deterministic credential number retained for compatibility. */
   cardNumber: string;
+  /** Permanent JJUTEXA membership ID printed on the card (`TEXA/0001/26`). */
+  membershipId?: string;
   /** Student ID exactly as the student typed it (display value). */
   studentId: string;
   /** Uppercased, whitespace-free student ID used as the unique key. */

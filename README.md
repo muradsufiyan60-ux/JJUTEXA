@@ -88,7 +88,7 @@ for scrypt hashes or legacy plaintext `password`). See `.env.example`.
 | `GET` | `/api/admin/session` | admin cookie | Current administrator |
 | `POST` | `/api/admin/logout` | admin cookie | Revoke the admin session |
 | `GET` | `/api/admin/applications` | admin cookie | List applications |
-| `PATCH` | `/api/admin/applications/:id` | admin cookie | Edit / approve / reject |
+| `PATCH` | `/api/admin/applications/:id` | admin cookie | Edit / approve / reject (approval issues the standard card and permanent `TEXA/####/YY` membership ID) |
 | `DELETE` | `/api/admin/applications/:id` | admin cookie | Delete an application |
 | `POST` | `/api/admin/reset-membership-data` | admin cookie | Restore seeded demo records |
 
@@ -98,9 +98,13 @@ Drizzle schema: `server/db/schema.ts`; migrations: `server/db/migrations/`.
 
 - `membership_applications` — one row per student (unique normalized student ID and
   case-insensitive unique university email); stores the scrypt `password_hash` and
-  `password_updated_at` used for student login
+  `password_updated_at` used for student login, plus the permanent unique
+  `membership_id` assigned on approval
 - `student_cards` — exactly one card per student (unique `student_id_key`); a
-  standard ID is issued automatically when an application is approved
+  standard ID is issued automatically when an application is approved and carries
+  the same permanent `membership_id`
+- `membership_id_counters` — one atomic per-year counter row backing sequential
+  `TEXA/####/YY` membership IDs (resets numerically each calendar year)
 - `student_sessions` — hashed session tokens with expiry and revocation
 - `admin_sessions` — hashed administrator session tokens
 - `login_attempts` — persistent throttle for unified student and administrator login
@@ -122,6 +126,12 @@ Profile photos are stored on disk under `server/uploads/` (gitignored) and serve
   issues the standard digital ID, and approval is re-checked on every protected member API
   request. Failed login attempts are throttled per email and lock for 60 seconds after five
   failures.
+- Membership IDs (`TEXA/0001/26`, then `TEXA/0002/26`, …, `TEXA/0001/27` in 2027) are
+  generated only on the backend when an application is approved. A PostgreSQL counter row
+  per calendar year is incremented atomically with `UPDATE … RETURNING`, and the ID column
+  has a unique constraint, so simultaneous approvals can never receive the same ID. The ID
+  is stored permanently on the application and card, is never reassigned or overwritten on
+  later edits/re-approvals, and existing approved records are backfilled once at startup.
 - The unified `/api/auth/login` endpoint detects the account role server-side. Administrator
   identifiers are matched against configured admin accounts and verified against scrypt
   password hashes (built-in accounts; `ADMIN_ACCOUNTS` supports `passwordHash`) with a

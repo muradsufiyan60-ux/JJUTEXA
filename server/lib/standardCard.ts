@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import QRCode from 'qrcode';
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { db } from '../db/client';
 import {
   membershipApplications,
@@ -20,6 +20,7 @@ import {
   normalizeEthiopianPhone,
   toInternationalEthiopianPhone,
 } from '../../src/utils/validation';
+import { ensureMembershipIdForApplication } from './membershipId';
 
 const GENDERS: StudentGender[] = ['Male', 'Female', 'Prefer not to say'];
 
@@ -37,9 +38,11 @@ function formatCardPhone(value: string, fallback: string): string {
  * Issues or refreshes the single digital ID card for an approved member.
  *
  * When a member is approved for the first time this creates the standard
- * JJUTEXA ID immediately (no extra onboarding form required). If the member
- * already personalized their card (photo/course), those choices are preserved
- * while application-derived fields stay in sync.
+ * JJUTEXA ID immediately (no extra onboarding form required) and permanently
+ * assigns their `TEXA/####/YY` membership ID. If the member already
+ * personalized their card (photo/course), those choices are preserved while
+ * application-derived fields stay in sync. An existing membership ID is never
+ * reassigned.
  */
 export async function issueStandardCard(
   application: MembershipApplicationRow
@@ -50,22 +53,72 @@ export async function issueStandardCard(
     .where(eq(studentCards.studentIdKey, application.studentIdKey))
     .limit(1);
 
+  let syncedApplication = application;
+  let membershipId = application.membershipId ?? null;
+
+  // If an older card already carries an ID, persist it onto the application
+  // instead of allocating a replacement.
+  if (!membershipId && existing?.membershipId) {
+    try {
+      const [adopted] = await db
+        .update(membershipApplications)
+        .set({ membershipId: existing.membershipId })
+        .where(
+          and(
+            eq(membershipApplications.id, application.id),
+            isNull(membershipApplications.membershipId)
+          )
+        )
+        .returning();
+      if (adopted?.membershipId) {
+        syncedApplication = adopted;
+        membershipId = adopted.membershipId;
+      } else {
+        const [current] = await db
+          .select()
+          .from(membershipApplications)
+          .where(eq(membershipApplications.id, application.id))
+          .limit(1);
+        if (current?.membershipId) {
+          syncedApplication = current;
+          membershipId = current.membershipId;
+        }
+      }
+    } catch (error) {
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? (error as { code?: string }).code
+          : undefined;
+      if (code !== '23505') throw error;
+      // If adoption conflicts (data anomaly), fall through and allocate fresh
+      // only when the application still has no stored ID.
+    }
+  }
+
+  if (!membershipId) {
+    const ensured = await ensureMembershipIdForApplication(syncedApplication);
+    syncedApplication = ensured.application;
+    membershipId = ensured.membershipId;
+  }
+
   const now = new Date();
-  const fullName = application.fullName.trim() || existing?.fullName || 'JJUTEXA Member';
+  const fullName =
+    syncedApplication.fullName.trim() || existing?.fullName || 'JJUTEXA Member';
   const gender = normalizeGender(
-    application.gender,
+    syncedApplication.gender,
     normalizeGender(existing?.gender, 'Prefer not to say')
   );
   const department =
-    application.department.trim() || existing?.department || 'Institute of Technology';
-  const phone = formatCardPhone(application.phone ?? '', existing?.phone ?? '');
+    syncedApplication.department.trim() || existing?.department || 'Institute of Technology';
+  const phone = formatCardPhone(syncedApplication.phone ?? '', existing?.phone ?? '');
   const course = existing?.course?.trim() || STANDARD_ID_COURSE;
   const photoUrl = existing?.photoUrl?.trim() || STANDARD_ID_PHOTO;
 
   const qrPayload = buildQrPayload({
-    studentId: application.studentId,
+    studentId: syncedApplication.studentId,
     gender,
     course,
+    membershipId,
   });
   const qrImage = await QRCode.toDataURL(qrPayload, {
     errorCorrectionLevel: 'M',
@@ -78,8 +131,9 @@ export async function issueStandardCard(
     const [updated] = await db
       .update(studentCards)
       .set({
-        studentId: application.studentId,
-        studentIdKey: application.studentIdKey,
+        membershipId,
+        studentId: syncedApplication.studentId,
+        studentIdKey: syncedApplication.studentIdKey,
         fullName,
         gender,
         department,
@@ -99,9 +153,10 @@ export async function issueStandardCard(
     .insert(studentCards)
     .values({
       id: `card_${crypto.randomUUID()}`,
-      cardNumber: buildCardNumber(application.studentId),
-      studentId: application.studentId,
-      studentIdKey: application.studentIdKey,
+      cardNumber: buildCardNumber(syncedApplication.studentId),
+      membershipId,
+      studentId: syncedApplication.studentId,
+      studentIdKey: syncedApplication.studentIdKey,
       fullName,
       gender,
       department,
@@ -126,7 +181,10 @@ export async function suspendStandardCard(studentIdKey: string): Promise<void> {
     .where(eq(studentCards.studentIdKey, studentIdKey));
 }
 
-/** Backfills standard IDs for approved applications that don't have a card yet. */
+/**
+ * Backfills standard ID cards and permanent membership IDs for approved
+ * applications that were approved before auto-issuance existed.
+ */
 export async function ensureStandardCardsForApprovedApplications(): Promise<number> {
   const approved = await db
     .select()
@@ -136,13 +194,15 @@ export async function ensureStandardCardsForApprovedApplications(): Promise<numb
   let issued = 0;
   for (const application of approved) {
     const [existing] = await db
-      .select({ id: studentCards.id })
+      .select({ id: studentCards.id, membershipId: studentCards.membershipId })
       .from(studentCards)
       .where(eq(studentCards.studentIdKey, application.studentIdKey))
       .limit(1);
     if (!existing) {
       await issueStandardCard(application);
       issued += 1;
+    } else if (!application.membershipId || !existing.membershipId) {
+      await issueStandardCard(application);
     }
   }
   return issued;

@@ -10,6 +10,7 @@ export function serializeApplication(row: MembershipApplicationRow): MembershipA
     referenceNumber: row.referenceNumber,
     fullName: row.fullName,
     studentId: row.studentId,
+    membershipId: row.membershipId ?? undefined,
     gender: (row.gender as MembershipApplication['gender']) || '',
     universityEmail: row.universityEmail,
     phone: row.phone,
@@ -35,6 +36,7 @@ export function serializeCard(row: StudentCardRow): StudentIdCard {
   return {
     id: row.id,
     cardNumber: row.cardNumber,
+    membershipId: row.membershipId ?? undefined,
     studentId: row.studentId,
     studentIdKey: row.studentIdKey,
     fullName: row.fullName,

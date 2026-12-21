@@ -68,7 +68,7 @@ export const DigitalIdCard: React.FC<DigitalIdCardProps> = ({ card, logoUrl, cla
                   Member ID
                 </p>
                 <p className="mt-[0.7cqw] font-mono text-[2.6cqw] font-semibold tracking-tight text-white/90">
-                  {card.cardNumber}
+                  {card.membershipId ?? card.cardNumber}
                 </p>
               </div>
             </div>

@@ -16,7 +16,7 @@ import {
   verifyAdminCredentials,
 } from '../lib/auth';
 import { asyncHandler, asStringArray } from '../lib/http';
-import { serializeApplication } from '../lib/serialize';
+import { serializeApplication, serializeCard } from '../lib/serialize';
 import {
   ensureStandardCardsForApprovedApplications,
   issueStandardCard,
@@ -214,18 +214,29 @@ adminRouter.patch(
     }
 
     if (updated.status === 'Approved') {
-      // Approval immediately issues the standard digital ID (or refreshes an
-      // existing personalized card with the latest application details).
-      await issueStandardCard(updated);
-    } else {
-      // Withdraw access: revoke live member sessions and suspend the card so a
-      // pending/rejected record can never keep browsing the Member Portal.
-      await db
-        .update(studentSessions)
-        .set({ revokedAt: new Date() })
-        .where(eq(studentSessions.studentIdKey, nextKey));
-      await suspendStandardCard(nextKey);
+      // Approval immediately issues the standard digital ID and permanently
+      // assigns the member's TEXA/####/YY membership ID (an existing ID is
+      // never reassigned).
+      const card = await issueStandardCard(updated);
+      const [refreshed] = await db
+        .select()
+        .from(membershipApplications)
+        .where(eq(membershipApplications.id, updated.id))
+        .limit(1);
+      res.json({
+        application: serializeApplication(refreshed ?? updated),
+        card: serializeCard(card),
+      });
+      return;
     }
+
+    // Withdraw access: revoke live member sessions and suspend the card so a
+    // pending/rejected record can never keep browsing the Member Portal.
+    await db
+      .update(studentSessions)
+      .set({ revokedAt: new Date() })
+      .where(eq(studentSessions.studentIdKey, nextKey));
+    await suspendStandardCard(nextKey);
 
     res.json({ application: serializeApplication(updated) });
   })

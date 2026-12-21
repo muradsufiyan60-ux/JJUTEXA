@@ -16,6 +16,11 @@ export const membershipApplications = pgTable(
     fullName: text('full_name').notNull(),
     studentId: text('student_id').notNull(),
     studentIdKey: text('student_id_key').notNull().unique(),
+    /**
+     * Permanent JJUTEXA membership credential (e.g. `TEXA/0001/26`).
+     * Allocated once on approval and never reassigned. Null until approval.
+     */
+    membershipId: text('membership_id').unique(),
     gender: text('gender').notNull().default(''),
     universityEmail: text('university_email').notNull().default(''),
     phone: text('phone').notNull().default(''),
@@ -42,7 +47,10 @@ export const membershipApplications = pgTable(
 
 export const studentCards = pgTable('student_cards', {
   id: text('id').primaryKey(),
+  /** Legacy deterministic credential number retained for compatibility. */
   cardNumber: text('card_number').notNull().unique(),
+  /** Permanent JJUTEXA membership credential printed on the card. */
+  membershipId: text('membership_id').unique(),
   studentId: text('student_id').notNull(),
   studentIdKey: text('student_id_key').notNull().unique(),
   fullName: text('full_name').notNull(),
@@ -87,6 +95,15 @@ export const loginAttempts = pgTable('login_attempts', {
   fails: integer('fails').notNull().default(0),
   lockedUntil: timestamp('locked_until', { withTimezone: true }),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Per-year monotonic counter backing membership ID allocation.
+ * Each calendar year has its own row so the numeric part resets every year.
+ */
+export const membershipIdCounters = pgTable('membership_id_counters', {
+  year: integer('year').primaryKey(),
+  lastValue: integer('last_value').notNull().default(0),
 });
 
 export type MembershipApplicationRow = typeof membershipApplications.$inferSelect;

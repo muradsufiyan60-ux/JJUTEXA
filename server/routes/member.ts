@@ -17,6 +17,7 @@ import {
 import { asyncHandler, isNonEmptyString } from '../lib/http';
 import { hashPassword, verifyPassword } from '../lib/password';
 import { serializeApplication, serializeCard } from '../lib/serialize';
+import { ensureMembershipIdForApplication } from '../lib/membershipId';
 import { issueStandardCard } from '../lib/standardCard';
 import {
   checkLoginThrottle,
@@ -280,7 +281,7 @@ memberRouter.get(
       return;
     }
     let resolvedCard = card;
-    if (!resolvedCard) {
+    if (!resolvedCard || !resolvedCard.membershipId) {
       const [row] = await db
         .select()
         .from(membershipApplications)
@@ -396,11 +397,14 @@ memberRouter.put(
       return;
     }
 
+    const { membershipId, application: memberApplication } =
+      await ensureMembershipIdForApplication(application);
     const phoneInternational = `+${toInternationalEthiopianPhone(phoneDigits)}`;
     const qrPayload = buildQrPayload({
-      studentId: application.studentId,
+      studentId: memberApplication.studentId,
       gender,
       course,
+      membershipId,
     });
     const qrImage = await QRCode.toDataURL(qrPayload, {
       errorCorrectionLevel: 'M',
@@ -417,7 +421,8 @@ memberRouter.put(
 
     const now = new Date();
     const cardValues = {
-      studentId: application.studentId,
+      membershipId,
+      studentId: memberApplication.studentId,
       studentIdKey,
       fullName,
       gender,
@@ -434,8 +439,8 @@ memberRouter.put(
       // Keep the approved membership profile in sync with the card details.
       const [updatedApp] = await tx
         .update(membershipApplications)
-        .set({ fullName, gender, department, phone: phoneInternational })
-        .where(eq(membershipApplications.id, application.id))
+        .set({ membershipId, fullName, gender, department, phone: phoneInternational })
+        .where(eq(membershipApplications.id, memberApplication.id))
         .returning();
 
       const [savedCard] = existing
@@ -449,7 +454,7 @@ memberRouter.put(
             .values({
               ...cardValues,
               id: `card_${crypto.randomUUID()}`,
-              cardNumber: buildCardNumber(application.studentId),
+              cardNumber: buildCardNumber(memberApplication.studentId),
               status: 'Active',
               issuedAt: now,
             })
