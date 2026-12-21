@@ -4,7 +4,7 @@ import { db } from '../db/client';
 import { membershipApplications } from '../db/schema';
 import { asyncHandler, isNonEmptyString } from '../lib/http';
 import { hashPassword } from '../lib/password';
-import { serializeApplication } from '../lib/serialize';
+import { serializeApplication, serializePublicApplication } from '../lib/serialize';
 import { generateReferenceNumber } from '../../src/utils/id';
 import {
   getPasswordValidationError,
@@ -57,7 +57,7 @@ membershipRouter.get(
       res.status(404).json({ error: 'No membership application matched that search.' });
       return;
     }
-    res.json({ application: serializeApplication(row) });
+    res.json({ application: serializePublicApplication(row) });
   })
 );
 

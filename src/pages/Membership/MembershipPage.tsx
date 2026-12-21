@@ -502,7 +502,8 @@ export const MembershipPage: React.FC = () => {
                           Create your Student Login password *
                         </p>
                         <p className="mt-0.5 text-xs leading-relaxed text-[#51657B]">
-                          You will use your university email and this password to log in to your
+                          You will use your Student ID (generated automatically on approval) and
+                          this password to log in to your
                           Student Dashboard once your application is approved. Use at least 8
                           characters with letters and numbers.
                         </p>
@@ -892,7 +893,7 @@ export const MembershipPage: React.FC = () => {
                               </p>
                               <p className="mt-0.5 text-xs text-[#51657B]">
                                 Your standard digital ID was issued automatically on approval.
-                                Log in with your university email and password to open your Student
+                                Log in with your Student ID and password to open your Student
                                 Dashboard and download it.
                               </p>
                             </div>

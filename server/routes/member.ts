@@ -4,7 +4,7 @@ import path from 'node:path';
 import { Router } from 'express';
 import multer from 'multer';
 import QRCode from 'qrcode';
-import { and, eq, or, sql } from 'drizzle-orm';
+import { and, eq, or } from 'drizzle-orm';
 import { db } from '../db/client';
 import { membershipApplications, studentCards } from '../db/schema';
 import {
@@ -20,6 +20,11 @@ import { serializeApplication, serializeCard } from '../lib/serialize';
 import { ensureMembershipIdForApplication } from '../lib/membershipId';
 import { issueStandardCard } from '../lib/standardCard';
 import {
+  findMemberApplicationByIdentifier,
+  memberThrottleKey,
+  parseMemberIdentifier,
+} from '../lib/memberLookup';
+import {
   checkLoginThrottle,
   clearLoginFailures,
   recordLoginFailure,
@@ -29,10 +34,9 @@ import {
   getPasswordValidationError,
   isValidEmail,
   isValidOptionalUrl,
-  normalizeEmail,
+  isValidEthiopianPhone,
   normalizeEthiopianPhone,
   normalizeStudentId,
-  isValidEthiopianPhone,
   toInternationalEthiopianPhone,
 } from '../../src/utils/validation';
 
@@ -80,24 +84,25 @@ async function loadMember(studentIdKey: string) {
   };
 }
 
-async function findApplicationByEmail(emailKey: string) {
-  const [row] = await db
-    .select()
-    .from(membershipApplications)
-    .where(sql`lower(btrim(${membershipApplications.universityEmail})) = ${emailKey}`)
-    .limit(1);
-  return row ?? null;
-}
-
 memberRouter.post(
   '/login',
   asyncHandler(async (req, res) => {
     const body = req.body ?? {};
-    const email = typeof body.email === 'string' ? normalizeEmail(body.email) : '';
+    const rawIdentifier =
+      typeof body.studentId === 'string'
+        ? body.studentId
+        : typeof body.identifier === 'string'
+          ? body.identifier
+          : typeof body.email === 'string'
+            ? body.email
+            : '';
+    const identifier = parseMemberIdentifier(rawIdentifier);
     const password = typeof body.password === 'string' ? body.password : '';
 
-    if (!email || !isValidEmail(email)) {
-      res.status(422).json({ error: 'Enter your registered university email address.' });
+    if (!identifier) {
+      res.status(422).json({
+        error: 'Enter your Student ID (e.g., TEXA/0001/26) or registered university email.',
+      });
       return;
     }
     if (!password || password.length > 256) {
@@ -105,7 +110,7 @@ memberRouter.post(
       return;
     }
 
-    const throttleKey = `member:${email}`;
+    const throttleKey = memberThrottleKey(identifier);
     const now = Date.now();
     const previousFails = await checkLoginThrottle(throttleKey, res, now);
     if (previousFails === null) return;
@@ -115,23 +120,23 @@ memberRouter.post(
       res.status(status).json({ error: message });
     };
 
-    const application = await findApplicationByEmail(email);
+    const application = await findMemberApplicationByIdentifier(identifier);
     if (!application) {
-      await recordLoginFailureFor('Incorrect email or password.');
+      await recordLoginFailureFor('Incorrect Student ID/email or password.');
       return;
     }
 
     if (!application.passwordHash) {
       res.status(403).json({
         error:
-          'This account has not set a password yet. Activate your account using your student ID and registered phone, then log in again.',
+          'This account has not set a password yet. Activate your account using your Student ID and registered phone, then log in again.',
       });
       return;
     }
 
     const passwordMatches = await verifyPassword(password, application.passwordHash);
     if (!passwordMatches) {
-      await recordLoginFailureFor('Incorrect email or password.');
+      await recordLoginFailureFor('Incorrect Student ID/email or password.');
       return;
     }
 
@@ -147,16 +152,27 @@ memberRouter.post(
     const { token, expiresAt } = await createStudentSession(application.studentIdKey);
     setStudentCookie(res, token, expiresAt);
 
-    const loaded = await loadMember(application.studentIdKey);
+    let loaded = await loadMember(application.studentIdKey);
+    if (
+      !loaded.application ||
+      !loaded.card ||
+      !loaded.card.membershipId ||
+      !loaded.application.membershipId
+    ) {
+      await issueStandardCard(application);
+      loaded = await loadMember(application.studentIdKey);
+    }
+    const currentApplication = loaded.application ?? serializeApplication(application);
     const card = loaded.card ?? serializeCard(await issueStandardCard(application));
     res.json({
       session: {
         isAuthenticated: true,
         studentIdKey: application.studentIdKey,
+        studentId: currentApplication.membershipId ?? currentApplication.studentId,
         issuedAt: new Date().toISOString(),
         expiresAt: expiresAt.toISOString(),
       },
-      application: serializeApplication(application),
+      application: currentApplication,
       card,
     });
   })
@@ -174,7 +190,7 @@ memberRouter.post(
     const password = typeof body.password === 'string' ? body.password : '';
 
     if (!studentIdKey) {
-      res.status(422).json({ error: 'Enter your student ID number.' });
+      res.status(422).json({ error: 'Enter your Student ID (e.g., TEXA/0001/26).' });
       return;
     }
     if (!phone) {
@@ -205,7 +221,7 @@ memberRouter.post(
 
     if (!application) {
       await recordLoginFailure(throttleKey, previousFails, now);
-      res.status(401).json({ error: 'No membership record matches that student ID.' });
+      res.status(401).json({ error: 'No membership record matches that Student ID.' });
       return;
     }
     if (application.status !== 'Approved') {
@@ -216,7 +232,7 @@ memberRouter.post(
     }
     if (application.passwordHash) {
       res.status(409).json({
-        error: 'This account already has a password. Log in with your email and password instead.',
+        error: 'This account already has a password. Log in with your Student ID and password instead.',
       });
       return;
     }
@@ -256,13 +272,18 @@ memberRouter.post(
 
     if (!updated) {
       res.status(409).json({
-        error: 'This account already has a password. Log in with your email and password instead.',
+        error: 'This account already has a password. Log in with your Student ID and password instead.',
       });
       return;
     }
 
     await clearLoginFailures(throttleKey);
-    res.json({ ok: true, email: application.universityEmail });
+    res.json({
+      ok: true,
+      email: application.universityEmail,
+      // The generated Student ID is the preferred login identifier.
+      studentId: application.membershipId ?? application.studentId,
+    });
   })
 );
 
@@ -272,7 +293,7 @@ memberRouter.get(
   asyncHandler(async (_req, res) => {
     const studentIdKey = res.locals.studentIdKey as string;
     const expiresAt = res.locals.sessionExpiresAt as Date;
-    const { application, card } = await loadMember(studentIdKey);
+    let { application, card } = await loadMember(studentIdKey);
     if (!application) {
       res.status(401).json({ error: 'Your membership record is no longer available.' });
       return;
@@ -281,8 +302,7 @@ memberRouter.get(
       res.status(401).json({ error: 'Only approved members can access the Member Dashboard.' });
       return;
     }
-    let resolvedCard = card;
-    if (!resolvedCard || !resolvedCard.membershipId) {
+    if (!card || !card.membershipId || !application.membershipId) {
       const [row] = await db
         .select()
         .from(membershipApplications)
@@ -292,17 +312,25 @@ memberRouter.get(
         res.status(401).json({ error: 'Your membership record is no longer available.' });
         return;
       }
-      resolvedCard = serializeCard(await issueStandardCard(row));
+      await issueStandardCard(row);
+      const refreshed = await loadMember(studentIdKey);
+      application = refreshed.application;
+      card = refreshed.card;
+    }
+    if (!application || !card) {
+      res.status(401).json({ error: 'Your membership record is no longer available.' });
+      return;
     }
     res.json({
       session: {
         isAuthenticated: true,
         studentIdKey,
+        studentId: application.membershipId ?? application.studentId,
         issuedAt: new Date().toISOString(),
         expiresAt: expiresAt.toISOString(),
       },
       application,
-      card: resolvedCard,
+      card,
     });
   })
 );

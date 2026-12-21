@@ -31,20 +31,28 @@ Open http://localhost:5173.
 
 All seeded demo student accounts use the password **`Jjutexa2026!`**.
 
-| Role | Email | Student ID | Phone |
+| Role | Email (fallback login) | Student ID | Phone |
 | --- | --- | --- | --- |
-| Approved student | `abdi.hassan@jju.edu.et` | `JJU/0101/16` | `911000001` |
-| Approved student | `hana.bekele@jju.edu.et` | `JJU/0102/17` | `911000002` |
-| Pending applicant | `selamawit.girma@jju.edu.et` | `JJU/0104/14` | `911000004` |
+| Approved student | `abdi.hassan@jju.edu.et` | `TEXA/0002/26` | `911000001` |
+| Approved student | `hana.bekele@jju.edu.et` | `TEXA/0003/26` | `911000002` |
+| Pending applicant | `selamawit.girma@jju.edu.et` | not issued until approval | `911000004` |
 
 | Role | Credentials |
 | --- | --- |
 | Administrator | `abdurehmankamal6` / `jjutexa6` |
 
-There is one unified Login page at `/login` for both roles. Students sign in with
-their registered university email and password; administrators sign in with their admin
-username or email and password. The server detects the account role, opens the matching
-session and redirects students to `/student/dashboard` and administrators to `/admin`.
+There is one unified Login page at `/login` for both roles. Approved students sign in
+with their auto-generated **Student ID** (e.g., `TEXA/0001/26`) and password; their
+registered university email remains accepted as a backward-compatible fallback.
+Administrators keep their separate admin username/email and password credentials. The
+server detects the account role, opens the matching session and redirects students to
+`/student/dashboard` and administrators to `/admin`.
+
+The Student Dashboard loads the authenticated student's complete approved record —
+profile photo, full name, Student ID, gender, department, course, phone, college,
+academic year and membership details — from the database and lets them preview and
+download their QR-coded digital membership card. Every member endpoint is scoped to the
+session's own `studentIdKey`, so a student can only view or update their own record.
 
 **Get Your ID** remains a separate eligibility/status journey at `/get-your-id`. Only
 approved members can sign in; pending and rejected applications receive a clear access
@@ -77,8 +85,8 @@ for scrypt hashes or legacy plaintext `password`). See `.env.example`.
 | `GET` | `/api/membership/summary` | public | Application counts |
 | `GET` | `/api/membership/lookup?query=` | public | Status lookup by student ID or reference |
 | `POST` | `/api/membership` | public | Submit a membership application (sets the student login password) |
-| `POST` | `/api/auth/login` | public | Unified login for students (email + password) and administrators (admin credentials); returns `role` and dashboard `redirectTo` |
-| `POST` | `/api/member/activate` | public | Set a password on an older approved record (student ID + registered phone) |
+| `POST` | `/api/auth/login` | public | Unified login for students (Student ID or email + password) and administrators (admin credentials); returns `role`, full student profile/card and dashboard `redirectTo` |
+| `POST` | `/api/member/activate` | public | Set a password on an older approved record (Student ID + registered phone) |
 | `GET` | `/api/member/session` | member cookie | Session, application and card |
 | `POST` | `/api/member/logout` | member cookie | Revoke the session |
 | `POST` | `/api/member/photo` | member cookie | Upload a profile photo (max 4 MB) |
@@ -121,11 +129,11 @@ Profile photos are stored on disk under `server/uploads/` (gitignored) and serve
   comparison. Password policy: 8–128 characters, at least one letter and one number, and
   not equal to the account email. Passwords are required when submitting a membership
   application and are never returned by the API.
-- Student login requires a matching email + password, and then an **approved**
-  application (pending/rejected accounts receive a distinct message). Approval immediately
-  issues the standard digital ID, and approval is re-checked on every protected member API
-  request. Failed login attempts are throttled per email and lock for 60 seconds after five
-  failures.
+- Student login requires a matching Student ID (e.g., `TEXA/0001/26`) or registered
+  university email, plus password, and then an **approved** application (pending/rejected
+  accounts receive a distinct message). Approval immediately issues the standard digital
+  ID, and approval is re-checked on every protected member API request. Failed login
+  attempts are throttled per identifier and lock for 60 seconds after five failures.
 - Membership IDs (`TEXA/0001/26`, then `TEXA/0002/26`, …, `TEXA/0001/27` in 2027) are
   generated only on the backend when an application is approved. A PostgreSQL counter row
   per calendar year is incremented atomically with `UPDATE … RETURNING`, and the ID column

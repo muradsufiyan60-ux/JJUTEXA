@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { db } from '../db/client';
 import { membershipApplications, studentCards } from '../db/schema';
 import {
@@ -19,17 +19,23 @@ import { verifyPassword } from '../lib/password';
 import { serializeApplication, serializeCard } from '../lib/serialize';
 import { issueStandardCard } from '../lib/standardCard';
 import {
+  findMemberApplicationByIdentifier,
+  memberThrottleKey,
+  parseMemberIdentifier,
+} from '../lib/memberLookup';
+import {
   checkLoginThrottle,
   clearLoginFailures,
   recordLoginFailure,
 } from '../lib/throttle';
-import { isValidEmail, normalizeEmail } from '../../src/utils/validation';
 
 const PENDING_MESSAGE =
   'Your membership application is still under review. You can log in once it is approved.';
 const REJECTED_MESSAGE =
   'This membership application was not approved, so a student account cannot be accessed. Please contact the Executive Committee.';
-const INVALID_CREDENTIALS = 'Incorrect email/username or password.';
+const INVALID_CREDENTIALS = 'Incorrect Student ID/email or password.';
+const INVALID_IDENTIFIER =
+  'Enter your Student ID (e.g., TEXA/0001/26), university email, or administrator username.';
 
 export const authRouter = Router();
 
@@ -57,11 +63,11 @@ authRouter.post(
     const password = typeof body.password === 'string' ? body.password : '';
 
     if (!identifier || !password) {
-      res.status(422).json({ error: 'Enter your email or username and your password.' });
+      res.status(422).json({ error: INVALID_IDENTIFIER });
       return;
     }
     if (identifier.length > 254 || password.length > 256) {
-      res.status(422).json({ error: 'Enter a valid email/username and password.' });
+      res.status(422).json({ error: INVALID_IDENTIFIER });
       return;
     }
 
@@ -100,18 +106,15 @@ authRouter.post(
       return;
     }
 
-    // Any non-administrator identifier must be a valid student email.
-    if (!isValidEmail(identifier)) {
-      const guardKey = `login:${identifier.toLowerCase()}`;
-      const previousFails = await checkLoginThrottle(guardKey, res, now);
-      if (previousFails === null) return;
-      await recordLoginFailure(guardKey, previousFails, now);
+    // Students authenticate with their auto-generated Student ID (TEXA/0001/26)
+    // or, for backward compatibility, their registered university email.
+    const memberIdentifier = parseMemberIdentifier(identifier);
+    if (!memberIdentifier) {
       res.status(401).json({ error: INVALID_CREDENTIALS });
       return;
     }
 
-    const email = normalizeEmail(identifier);
-    const throttleKey = `member:${email}`;
+    const throttleKey = memberThrottleKey(memberIdentifier);
     const previousFails = await checkLoginThrottle(throttleKey, res, now);
     if (previousFails === null) return;
 
@@ -119,11 +122,7 @@ authRouter.post(
       await recordLoginFailure(throttleKey, previousFails, now);
     };
 
-    const [application] = await db
-      .select()
-      .from(membershipApplications)
-      .where(sql`lower(btrim(${membershipApplications.universityEmail})) = ${email}`)
-      .limit(1);
+    const application = await findMemberApplicationByIdentifier(memberIdentifier);
 
     if (!application) {
       await recordFailure();
@@ -134,7 +133,7 @@ authRouter.post(
     if (!application.passwordHash) {
       res.status(403).json({
         error:
-          'This account has not set a password yet. Activate your account using your student ID and registered phone, then log in again.',
+          'This account has not set a password yet. Activate your account using your Student ID and registered phone, then log in again.',
       });
       return;
     }
@@ -165,19 +164,31 @@ authRouter.post(
       .from(studentCards)
       .where(eq(studentCards.studentIdKey, application.studentIdKey))
       .limit(1);
-    const resolvedCard = card ? serializeCard(card) : serializeCard(await issueStandardCard(application));
+    let currentApplication = application;
+    let resolvedCard = card;
+    if (!resolvedCard || !resolvedCard.membershipId || !currentApplication.membershipId) {
+      resolvedCard = await issueStandardCard(application);
+      const [refreshed] = await db
+        .select()
+        .from(membershipApplications)
+        .where(eq(membershipApplications.id, application.id))
+        .limit(1);
+      if (refreshed) currentApplication = refreshed;
+    }
 
+    const serializedCard = serializeCard(resolvedCard);
     res.json({
       role: 'student',
       redirectTo: '/student/dashboard',
       session: {
         isAuthenticated: true,
-        studentIdKey: application.studentIdKey,
+        studentIdKey: currentApplication.studentIdKey,
+        studentId: currentApplication.membershipId ?? currentApplication.studentId,
         issuedAt: new Date().toISOString(),
         expiresAt: expiresAt.toISOString(),
       },
-      application: serializeApplication(application),
-      card: resolvedCard,
+      application: serializeApplication(currentApplication),
+      card: serializedCard,
     });
   })
 );

@@ -85,7 +85,7 @@ export const LoginPage: React.FC = () => {
 
     const cleanIdentifier = identifier.trim();
     if (!cleanIdentifier) {
-      setError('Enter your university email or administrator username.');
+      setError('Enter your Student ID, university email, or administrator username.');
       return;
     }
     if (!password) {
@@ -112,7 +112,7 @@ export const LoginPage: React.FC = () => {
     setNotice('');
 
     if (!studentId.trim()) {
-      setError('Enter your student ID number.');
+      setError('Enter your Student ID (e.g., TEXA/0001/26).');
       return;
     }
     const phoneDigits = phone.replace(/\D/g, '').slice(-9);
@@ -142,13 +142,13 @@ export const LoginPage: React.FC = () => {
       return;
     }
 
-    setIdentifier(result.email ?? '');
+    setIdentifier(result.studentId ?? result.email ?? '');
     setMode('login');
     setPassword('');
     setNewPassword('');
     setConfirmPassword('');
     setShowPassword(false);
-    setNotice('Account activated. Enter your password to sign in to your dashboard.');
+    setNotice('Account activated. Enter your password to sign in with your Student ID.');
   };
 
   return (
@@ -239,9 +239,9 @@ export const LoginPage: React.FC = () => {
                 </span>
               </h1>
               <p className="mt-4 max-w-lg text-sm leading-relaxed text-slate-300 sm:mt-5 sm:text-base">
-                Students sign in with their registered university email and password. Administrators
-                use their admin credentials. We verify your account, identify your role and open
-                the right dashboard automatically.
+                Students sign in with their auto-generated Student ID (e.g., TEXA/0001/26) and
+                password. Administrators keep their separate admin login. We verify your account,
+                identify your role and open the right dashboard automatically.
               </p>
 
               <div className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2">
@@ -253,7 +253,7 @@ export const LoginPage: React.FC = () => {
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-white">Students</p>
                       <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#8BC2FF]">
-                        University email + password
+                        Student ID + password
                       </p>
                     </div>
                   </div>
@@ -347,7 +347,7 @@ export const LoginPage: React.FC = () => {
 
                         <div>
                           <label htmlFor="login-identifier" className={labelClass}>
-                            Email or username
+                            Student ID or admin username
                           </label>
                           <div className={inputShellClass}>
                             <span className={iconPrefixClass}>
@@ -360,15 +360,16 @@ export const LoginPage: React.FC = () => {
                               value={identifier}
                               onChange={(e) => setIdentifier(e.target.value)}
                               className={inputClass}
-                              placeholder="University email or admin username"
+                              placeholder="TEXA/0001/26 or admin username"
                               autoComplete="username"
-                              autoCapitalize="none"
+                              autoCapitalize="characters"
                               spellCheck={false}
                             />
                           </div>
                           <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">
-                            Students use their registered university email. Administrators use their
-                            admin username or email.
+                            Students use their auto-generated Student ID (e.g., TEXA/0001/26) or
+                            registered university email. Administrators use their admin username
+                            or email.
                           </p>
                         </div>
 
@@ -455,14 +456,15 @@ export const LoginPage: React.FC = () => {
                         <div className="flex items-start gap-2.5 rounded-xl border border-[#3B8BFF]/25 bg-[#3B8BFF]/10 px-3.5 py-3 text-xs leading-relaxed text-[#B9D6FF]">
                           <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#8BC2FF]" />
                           <span>
-                            Approved before password login was introduced? Verify your Membership ID
-                            and registered phone number once to set your account password.
+                            Approved before password login was introduced? Verify your Student ID
+                            (e.g., TEXA/0001/26) and registered phone number once to set your
+                            account password.
                           </span>
                         </div>
 
                         <div>
                           <label htmlFor="student-id" className={labelClass}>
-                            Membership ID
+                            Student ID
                           </label>
                           <div className={inputShellClass}>
                             <span className={iconPrefixClass}>

@@ -25,6 +25,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { useAppData } from '../../contexts/AppDataContext';
+import { MediaImage } from '../../components/common/MediaImage';
 import { DigitalIdCard } from '../../components/member/DigitalIdCard';
 import {
   ProfileCompletionForm,
@@ -217,11 +218,19 @@ export const StudentDashboardPage: React.FC = () => {
   };
 
   const firstName = (card?.fullName ?? application?.fullName ?? 'Member').split(' ')[0];
-  const initials = (card?.fullName ?? application?.fullName ?? 'Member')
+  const fullName = card?.fullName ?? application?.fullName ?? 'Member';
+  const initials = fullName
     .split(/\s+/)
     .slice(0, 2)
     .map((part) => part.charAt(0).toUpperCase())
     .join('');
+  const profilePhoto = card?.photoUrl ?? '';
+  const studentIdDisplay =
+    card?.membershipId ??
+    application?.membershipId ??
+    studentSession?.studentId ??
+    application?.studentId ??
+    'your Student ID';
   const isStandardCard =
     !card || card.photoUrl === STANDARD_ID_PHOTO || card.course === STANDARD_ID_COURSE;
   const approvedDate = card?.issuedAt ?? application?.reviewedAt ?? application?.submittedAt;
@@ -246,8 +255,16 @@ export const StudentDashboardPage: React.FC = () => {
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div className="flex items-start gap-4">
-              <span className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.08] font-display text-lg font-extrabold text-white shadow-[0_18px_40px_-20px_rgba(59,139,255,0.9)] backdrop-blur-sm sm:inline-flex">
-                {initials || 'JJ'}
+              <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-white/[0.08] font-display text-lg font-extrabold text-white shadow-[0_18px_40px_-20px_rgba(59,139,255,0.9)] backdrop-blur-sm sm:h-16 sm:w-16">
+                {profilePhoto ? (
+                  <MediaImage
+                    src={profilePhoto}
+                    alt={fullName}
+                    className="h-full w-full object-cover object-[center_18%]"
+                  />
+                ) : (
+                  initials || 'JJ'
+                )}
               </span>
               <div>
                 <span className="inline-flex items-center gap-2 rounded-full border border-[#5BE38B]/30 bg-[#5BE38B]/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#9BF0BE]">
@@ -257,11 +274,10 @@ export const StudentDashboardPage: React.FC = () => {
                   Welcome back, {firstName}
                 </h1>
                 <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300">
-                  Signed in as{' '}
-                  <span className="font-semibold text-white">
-                    {application?.universityEmail ?? 'your registered email'}
-                  </span>
-                  . Manage your profile, preview your JJUTEXA membership ID and download it any time.
+                  Signed in with Student ID{' '}
+                  <span className="font-mono font-semibold text-white">{studentIdDisplay}</span>.
+                  View your registered profile, preview your JJUTEXA membership ID and download it
+                  any time.
                 </p>
               </div>
             </div>
@@ -449,6 +465,30 @@ export const StudentDashboardPage: React.FC = () => {
                   </button>
                 </div>
 
+                <div className="mt-4 flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-3.5">
+                  <span className="inline-flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white bg-white font-display text-base font-extrabold text-[#0B1F3B] shadow-sm">
+                    {profilePhoto ? (
+                      <MediaImage
+                        src={profilePhoto}
+                        alt={fullName}
+                        className="h-full w-full object-cover object-[center_18%]"
+                      />
+                    ) : (
+                      initials || 'JJ'
+                    )}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-extrabold text-[#0B1F3B]">{fullName}</p>
+                    <p className="mt-0.5 truncate text-xs font-medium text-[#51657B]">
+                      {application?.status ?? 'Approved'} ·{' '}
+                      {application?.membershipTier ?? 'Member'}
+                    </p>
+                    <p className="mt-1 font-mono text-[11px] font-semibold text-[#3B8BFF]">
+                      {card.membershipId ?? card.cardNumber}
+                    </p>
+                  </div>
+                </div>
+
                 <div className="mt-2 divide-y divide-slate-100">
                   <DetailRow
                     icon={<UserRound className="h-4 w-4" />}
@@ -456,21 +496,16 @@ export const StudentDashboardPage: React.FC = () => {
                     value={card.fullName}
                   />
                   <DetailRow
-                    icon={<Mail className="h-4 w-4" />}
-                    label="University email"
-                    value={application?.universityEmail ?? '—'}
-                  />
-                  <DetailRow
-                    icon={<BadgeCheck className="h-4 w-4" />}
-                    label="Membership ID"
+                    icon={<IdCard className="h-4 w-4" />}
+                    label="Student ID"
                     value={
                       <button
                         type="button"
                         onClick={() =>
-                          void handleCopy(card.membershipId ?? card.cardNumber, 'Membership ID')
+                          void handleCopy(card.membershipId ?? card.cardNumber, 'Student ID')
                         }
                         className="group inline-flex items-center gap-1.5 font-mono"
-                        title="Copy membership ID"
+                        title="Copy Student ID"
                       >
                         {card.membershipId ?? card.cardNumber}
                         <Copy className="h-3 w-3 text-slate-400 transition group-hover:text-[#3B8BFF]" />
@@ -498,6 +533,30 @@ export const StudentDashboardPage: React.FC = () => {
                     value={formatEthiopianPhone(card.phone)}
                   />
                   <DetailRow
+                    icon={<Mail className="h-4 w-4" />}
+                    label="University email"
+                    value={application?.universityEmail ?? '—'}
+                  />
+                  <DetailRow
+                    icon={<GraduationCap className="h-4 w-4" />}
+                    label="College / Institute"
+                    value={application?.college ?? '—'}
+                  />
+                  <DetailRow
+                    icon={<CalendarDays className="h-4 w-4" />}
+                    label="Academic year"
+                    value={application?.academicYear ?? '—'}
+                  />
+                  <DetailRow
+                    icon={<BadgeCheck className="h-4 w-4" />}
+                    label="Membership details"
+                    value={`${application?.status ?? 'Approved'} · ${application?.membershipTier ?? 'Member'}${
+                      application?.referenceNumber
+                        ? ` · Ref ${application.referenceNumber}`
+                        : ''
+                    }`}
+                  />
+                  <DetailRow
                     icon={<CalendarDays className="h-4 w-4" />}
                     label="Approved / card issued"
                     value={formatDateTime(approvedDate ?? '')}
@@ -506,8 +565,8 @@ export const StudentDashboardPage: React.FC = () => {
 
                 <div className="mt-5 rounded-2xl border border-[#3B8BFF]/15 bg-[#F2F7FF] px-3.5 py-3 text-[11px] leading-relaxed text-[#51657B]">
                   <ShieldCheck className="mr-1 inline h-3.5 w-3.5 text-[#3B8BFF]" />
-                  This credential is unique to your student ID. Updating your profile updates the
-                  same card and never creates a duplicate.
+                  Your Student ID is permanent and unique to your account. Updating your profile
+                  updates the same card and never creates a duplicate.
                 </div>
               </div>
             </div>
@@ -613,15 +672,15 @@ export const StudentDashboardPage: React.FC = () => {
                 <div className="mt-2 divide-y divide-slate-100">
                   <DetailRow
                     icon={<BadgeCheck className="h-4 w-4" />}
-                    label="Membership ID"
+                    label="Student ID"
                     value={
                       <button
                         type="button"
                         onClick={() =>
-                          void handleCopy(card.membershipId ?? card.cardNumber, 'Membership ID')
+                          void handleCopy(card.membershipId ?? card.cardNumber, 'Student ID')
                         }
                         className="group inline-flex items-center gap-1.5 font-mono text-[13px]"
-                        title="Copy membership ID"
+                        title="Copy Student ID"
                       >
                         {card.membershipId ?? card.cardNumber}
                         <Copy className="h-3 w-3 text-slate-400 transition group-hover:text-[#3B8BFF]" />
@@ -726,12 +785,12 @@ export const StudentDashboardPage: React.FC = () => {
                 <div className="mt-2 divide-y divide-slate-100">
                   <DetailRow
                     icon={<Mail className="h-4 w-4" />}
-                    label="Login email"
+                    label="University email"
                     value={application?.universityEmail ?? '—'}
                   />
                   <DetailRow
                     icon={<BadgeCheck className="h-4 w-4" />}
-                    label="Membership ID"
+                    label="Student ID"
                     value={
                       <span className="font-mono">
                         {card.membershipId ?? application?.membershipId ?? '—'}
@@ -762,8 +821,9 @@ export const StudentDashboardPage: React.FC = () => {
 
                 <div className="mt-4 rounded-2xl border border-[#3B8BFF]/15 bg-[#F2F7FF] px-3.5 py-3 text-[11px] leading-relaxed text-[#51657B]">
                   <ShieldCheck className="mr-1 inline h-3.5 w-3.5 text-[#3B8BFF]" />
-                  Your university email is your login identifier. To change it, contact the
-                  Executive Committee so your membership record stays verified.
+                  Your Student ID and password are your login credentials. To update your
+                  university email, contact the Executive Committee so your membership record stays
+                  verified.
                 </div>
 
                 <Link

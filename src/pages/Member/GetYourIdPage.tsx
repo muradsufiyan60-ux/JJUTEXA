@@ -33,7 +33,7 @@ const STEPS = [
   {
     icon: <KeyRound className="h-5 w-5" />,
     title: '3 · Secure Login',
-    text: 'Sign in on the Login page with your university email and password to open your Student Dashboard.',
+    text: 'Sign in on the Login page with your Student ID (e.g., TEXA/0001/26) and password to open your Student Dashboard.',
   },
   {
     icon: <Download className="h-5 w-5" />,
@@ -85,8 +85,8 @@ export const GetYourIdPage: React.FC = () => {
             </h1>
             <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-300">
               Get Your ID is the credential journey for approved members. Check your application
-              status here, then use the separate Login page to open your personalized dashboard and
-              download your card.
+              status here, then use the separate Login page with your Student ID to open your
+              personalized dashboard and download your card.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">

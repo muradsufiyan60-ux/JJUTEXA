@@ -458,9 +458,10 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         notify({
           type: 'success',
           title: 'Student Account Activated',
-          message: 'Your password is set. Log in with your university email to open your dashboard.',
+          message:
+            'Your password is set. Log in with your Student ID to open your dashboard.',
         });
-        return { ok: true, email: payload.email };
+        return { ok: true, email: payload.email, studentId: payload.studentId };
       } catch (error) {
         return {
           ok: false,

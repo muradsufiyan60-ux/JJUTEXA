@@ -103,6 +103,7 @@ export interface StudentActivationInput {
 export interface StudentActivationResult {
   ok: boolean;
   email?: string;
+  studentId?: string;
   error?: string;
 }
 
@@ -149,8 +150,10 @@ export const memberApi = {
       body: JSON.stringify({ email, password }),
     }),
 
-  activate: (input: StudentActivationInput): Promise<{ ok: boolean; email: string }> =>
-    request<{ ok: boolean; email: string }>('/api/member/activate', {
+  activate: (
+    input: StudentActivationInput
+  ): Promise<{ ok: boolean; email: string; studentId: string }> =>
+    request<{ ok: boolean; email: string; studentId: string }>('/api/member/activate', {
       method: 'POST',
       body: JSON.stringify(input),
     }),

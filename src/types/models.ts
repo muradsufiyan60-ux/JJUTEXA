@@ -331,8 +331,10 @@ export interface StudentIdCard {
 
 export interface StudentSession {
   isAuthenticated: boolean;
-  /** Normalized student ID the session belongs to. */
+  /** Normalized internal key the session belongs to. */
   studentIdKey: string;
+  /** Permanent JJUTEXA Student ID (`TEXA/0001/26`). */
+  studentId?: string;
   issuedAt: string;
   expiresAt: string;
 }
