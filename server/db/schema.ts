@@ -47,9 +47,9 @@ export const membershipApplications = pgTable(
 
 export const studentCards = pgTable('student_cards', {
   id: text('id').primaryKey(),
-  /** Legacy deterministic credential number retained for compatibility. */
+  /** Canonical credential number printed on the card (`TEXA/####/YY`). */
   cardNumber: text('card_number').notNull().unique(),
-  /** Permanent JJUTEXA membership credential printed on the card. */
+  /** Permanent JJUTEXA membership credential (same value as `cardNumber`). */
   membershipId: text('membership_id').unique(),
   studentId: text('student_id').notNull(),
   studentIdKey: text('student_id_key').notNull().unique(),

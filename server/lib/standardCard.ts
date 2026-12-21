@@ -10,7 +10,6 @@ import {
 } from '../db/schema';
 import type { StudentGender } from '../../src/types';
 import {
-  buildCardNumber,
   buildQrPayload,
   STANDARD_ID_COURSE,
   STANDARD_ID_PHOTO,
@@ -131,6 +130,7 @@ export async function issueStandardCard(
     const [updated] = await db
       .update(studentCards)
       .set({
+        cardNumber: membershipId,
         membershipId,
         studentId: syncedApplication.studentId,
         studentIdKey: syncedApplication.studentIdKey,
@@ -153,7 +153,7 @@ export async function issueStandardCard(
     .insert(studentCards)
     .values({
       id: `card_${crypto.randomUUID()}`,
-      cardNumber: buildCardNumber(syncedApplication.studentId),
+      cardNumber: membershipId,
       membershipId,
       studentId: syncedApplication.studentId,
       studentIdKey: syncedApplication.studentIdKey,
@@ -194,14 +194,22 @@ export async function ensureStandardCardsForApprovedApplications(): Promise<numb
   let issued = 0;
   for (const application of approved) {
     const [existing] = await db
-      .select({ id: studentCards.id, membershipId: studentCards.membershipId })
+      .select({
+        id: studentCards.id,
+        membershipId: studentCards.membershipId,
+        cardNumber: studentCards.cardNumber,
+      })
       .from(studentCards)
       .where(eq(studentCards.studentIdKey, application.studentIdKey))
       .limit(1);
     if (!existing) {
       await issueStandardCard(application);
       issued += 1;
-    } else if (!application.membershipId || !existing.membershipId) {
+    } else if (
+      !application.membershipId ||
+      !existing.membershipId ||
+      existing.cardNumber !== existing.membershipId
+    ) {
       await issueStandardCard(application);
     }
   }

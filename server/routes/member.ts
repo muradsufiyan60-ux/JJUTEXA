@@ -24,11 +24,7 @@ import {
   clearLoginFailures,
   recordLoginFailure,
 } from '../lib/throttle';
-import {
-  buildCardNumber,
-  buildQrPayload,
-  STANDARD_ID_PHOTO,
-} from '../../src/utils/memberCard';
+import { buildQrPayload, STANDARD_ID_PHOTO } from '../../src/utils/memberCard';
 import {
   getPasswordValidationError,
   isValidEmail,
@@ -421,6 +417,7 @@ memberRouter.put(
 
     const now = new Date();
     const cardValues = {
+      cardNumber: membershipId,
       membershipId,
       studentId: memberApplication.studentId,
       studentIdKey,
@@ -454,7 +451,6 @@ memberRouter.put(
             .values({
               ...cardValues,
               id: `card_${crypto.randomUUID()}`,
-              cardNumber: buildCardNumber(memberApplication.studentId),
               status: 'Active',
               issuedAt: now,
             })

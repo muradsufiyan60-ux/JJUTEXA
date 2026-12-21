@@ -35,7 +35,8 @@ export function serializeApplication(row: MembershipApplicationRow): MembershipA
 export function serializeCard(row: StudentCardRow): StudentIdCard {
   return {
     id: row.id,
-    cardNumber: row.cardNumber,
+    // The permanent TEXA/####/YY ID is the canonical card credential number.
+    cardNumber: row.membershipId ?? row.cardNumber,
     membershipId: row.membershipId ?? undefined,
     studentId: row.studentId,
     studentIdKey: row.studentIdKey,

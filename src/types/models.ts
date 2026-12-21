@@ -304,7 +304,7 @@ export type StudentGender = 'Male' | 'Female' | 'Prefer not to say';
 export interface StudentIdCard {
   /** Stable internal card id. */
   id: string;
-  /** Legacy deterministic credential number retained for compatibility. */
+  /** Credential number printed on the card — canonical `TEXA/0001/26` form. */
   cardNumber: string;
   /** Permanent JJUTEXA membership ID printed on the card (`TEXA/0001/26`). */
   membershipId?: string;
