@@ -50,7 +50,6 @@ export const MembershipPage: React.FC = () => {
 
   // Registration Form State
   const [fullName, setFullName] = useState('');
-  const [studentId, setStudentId] = useState('');
   const [gender, setGender] = useState<'Male' | 'Female' | 'Prefer not to say' | ''>('');
   const [universityEmail, setUniversityEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -125,10 +124,6 @@ export const MembershipPage: React.FC = () => {
       setFormError('Please enter your full name.');
       return;
     }
-    if (!studentId.trim()) {
-      setFormError('Student ID is required.');
-      return;
-    }
     if (!isValidEmail(universityEmail)) {
       setFormError('Please enter a valid university email address.');
       return;
@@ -174,7 +169,6 @@ export const MembershipPage: React.FC = () => {
     setSubmitting(true);
     const res = await submitApplication({
       fullName,
-      studentId,
       gender,
       universityEmail,
       password,
@@ -198,7 +192,6 @@ export const MembershipPage: React.FC = () => {
 
     setSubmittedApp(res.application);
     setFullName('');
-    setStudentId('');
     setGender('');
     setUniversityEmail('');
     setPassword('');
@@ -317,8 +310,10 @@ export const MembershipPage: React.FC = () => {
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-[#5B6B7F]">Student ID</p>
-                      <p className="mt-1 font-bold text-[#0B1F3B]">{submittedApp.studentId}</p>
+                      <p className="text-xs font-semibold text-[#5B6B7F]">Membership ID</p>
+                      <p className="mt-1 font-mono font-bold text-[#0B1F3B]">
+                        {submittedApp.membershipId ?? 'Generated after approval'}
+                      </p>
                     </div>
                     <div>
                       <p className="text-xs font-semibold text-[#5B6B7F]">Current Status</p>
@@ -360,8 +355,9 @@ export const MembershipPage: React.FC = () => {
                       Student Membership Application Form
                     </h2>
                     <p className="mt-1 text-sm text-[#5B6B7F]">
-                      Applications are reviewed by the Executive Committee. Duplicate applications
-                      for the same Student ID are automatically blocked.
+                      Applications are reviewed by the Executive Committee. Your permanent
+                      membership ID (e.g., <code className="font-semibold text-[#3B8BFF]">TEXA/0001/26</code>)
+                      is generated automatically once approved — no need to enter an ID.
                     </p>
                   </div>
 
@@ -390,21 +386,7 @@ export const MembershipPage: React.FC = () => {
 
                     <div>
                       <label className="block text-sm font-semibold text-[#0B1F3B]">
-                        2. Student ID *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={studentId}
-                        onChange={(e) => setStudentId(e.target.value)}
-                        placeholder="e.g., JJU/0452/16"
-                        className="mt-1.5 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-[#3B8BFF] focus:outline-none focus:ring-2 focus:ring-[#3B8BFF]/20"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-semibold text-[#0B1F3B]">
-                        3. Gender <span className="font-normal text-[#5B6B7F]">(Optional)</span>
+                        2. Gender <span className="font-normal text-[#5B6B7F]">(Optional)</span>
                       </label>
                       <select
                         value={gender}
@@ -422,7 +404,7 @@ export const MembershipPage: React.FC = () => {
 
                     <div>
                       <label className="block text-sm font-semibold text-[#0B1F3B]">
-                        4. University Email *
+                        3. University Email *
                       </label>
                       <input
                         type="email"
@@ -436,7 +418,7 @@ export const MembershipPage: React.FC = () => {
 
                     <div>
                       <label className="block text-sm font-semibold text-[#0B1F3B]">
-                        5. Phone Number *
+                        4. Phone Number *
                       </label>
                       <input
                         type="tel"
@@ -450,7 +432,7 @@ export const MembershipPage: React.FC = () => {
 
                     <div>
                       <label className="block text-sm font-semibold text-[#0B1F3B]">
-                        6. College / Institute *
+                        5. College / Institute *
                       </label>
                       <select
                         value={college}
@@ -467,7 +449,7 @@ export const MembershipPage: React.FC = () => {
 
                     <div>
                       <label className="block text-sm font-semibold text-[#0B1F3B]">
-                        7. Department *
+                        6. Department *
                       </label>
                       <select
                         value={department}
@@ -493,7 +475,7 @@ export const MembershipPage: React.FC = () => {
 
                     <div>
                       <label className="block text-sm font-semibold text-[#0B1F3B]">
-                        8. Academic Year *
+                        7. Academic Year *
                       </label>
                       <select
                         value={academicYear}
@@ -571,7 +553,7 @@ export const MembershipPage: React.FC = () => {
                   {/* 9. Technical Skills */}
                   <div className="border-t border-neutral-100 pt-5">
                     <label className="block text-sm font-semibold text-[#0B1F3B]">
-                      9. Technical Skills *{' '}
+                      8. Technical Skills *{' '}
                       <span className="text-xs font-normal text-[#5B6B7F]">
                         (Select existing or add your own)
                       </span>
@@ -654,7 +636,7 @@ export const MembershipPage: React.FC = () => {
                   {/* 10. Technology Interests */}
                   <div className="border-t border-neutral-100 pt-5">
                     <label className="block text-sm font-semibold text-[#0B1F3B]">
-                      10. Technology Interests *
+                      9. Technology Interests *
                     </label>
                     <div className="mt-2.5 flex flex-wrap gap-2">
                       {INTEREST_SUGGESTIONS.map((interest) => {
@@ -732,7 +714,7 @@ export const MembershipPage: React.FC = () => {
                   <div className="space-y-4 border-t border-neutral-100 pt-5">
                     <div>
                       <label className="block text-sm font-semibold text-[#0B1F3B]">
-                        11. Previous Experience{' '}
+                        10. Previous Experience{' '}
                         <span className="font-normal text-[#5B6B7F]">(Projects, clubs, coursework)</span>
                       </label>
                       <textarea
@@ -746,7 +728,7 @@ export const MembershipPage: React.FC = () => {
 
                     <div>
                       <label className="block text-sm font-semibold text-[#0B1F3B]">
-                        12. Why do you want to join JJUTEXA? *
+                        11. Why do you want to join JJUTEXA? *
                       </label>
                       <textarea
                         rows={3}
@@ -760,7 +742,7 @@ export const MembershipPage: React.FC = () => {
 
                     <div>
                       <label className="block text-sm font-semibold text-[#0B1F3B]">
-                        13. What contribution can you make? *
+                        12. What contribution can you make? *
                       </label>
                       <textarea
                         rows={3}
@@ -783,7 +765,7 @@ export const MembershipPage: React.FC = () => {
                         className="mt-1 h-4 w-4 rounded border-neutral-300 accent-[#3B8BFF]"
                       />
                       <span className="text-sm leading-relaxed text-[#0B1F3B]">
-                        14. I have read and agree to follow JJUTEXA&apos;s{' '}
+                        13. I have read and agree to follow JJUTEXA&apos;s{' '}
                         <button
                           type="button"
                           onClick={() => setRulesModalOpen(true)}
@@ -817,7 +799,7 @@ export const MembershipPage: React.FC = () => {
                 Check Application Status
               </h2>
               <p className="mt-1 text-sm text-[#5B6B7F]">
-                Enter your Student ID (e.g., <code className="text-[#3B8BFF]">JJU/0101/16</code>) or
+                Enter your Membership ID (e.g., <code className="text-[#3B8BFF]">TEXA/0001/26</code>) or
                 Application Reference Number (<code className="text-[#3B8BFF]">JJUTEXA-2026-...</code>).
               </p>
 
@@ -829,7 +811,7 @@ export const MembershipPage: React.FC = () => {
                     required
                     value={lookupQuery}
                     onChange={(e) => setLookupQuery(e.target.value)}
-                    placeholder="Enter Student ID or Reference Number..."
+                    placeholder="TEXA/0001/26 or JJUTEXA-2026-..."
                     className="w-full rounded-xl border border-neutral-300 py-2.5 pl-10 pr-4 text-sm focus:border-[#3B8BFF] focus:outline-none focus:ring-2 focus:ring-[#3B8BFF]/20"
                   />
                 </div>
@@ -859,7 +841,8 @@ export const MembershipPage: React.FC = () => {
                             {lookupResult.fullName}
                           </h3>
                           <p className="text-sm text-[#5B6B7F]">
-                            {lookupResult.studentId} • {lookupResult.department} (
+                            {lookupResult.membershipId ?? lookupResult.referenceNumber} •{' '}
+                            {lookupResult.department} (
                             {lookupResult.academicYear})
                           </p>
                         </div>

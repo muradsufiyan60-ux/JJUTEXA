@@ -325,7 +325,7 @@ export const CourseDetailPage: React.FC = () => {
                         required
                         value={studentId}
                         onChange={(e) => setStudentId(e.target.value)}
-                        placeholder="e.g., JJU/1234/16"
+                        placeholder="e.g., TEXA/0001/26"
                         className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none ${
                           isDuplicateId
                             ? 'border-red-400 focus:border-red-500'

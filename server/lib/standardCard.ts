@@ -198,6 +198,7 @@ export async function ensureStandardCardsForApprovedApplications(): Promise<numb
         id: studentCards.id,
         membershipId: studentCards.membershipId,
         cardNumber: studentCards.cardNumber,
+        qrPayload: studentCards.qrPayload,
       })
       .from(studentCards)
       .where(eq(studentCards.studentIdKey, application.studentIdKey))
@@ -208,7 +209,8 @@ export async function ensureStandardCardsForApprovedApplications(): Promise<numb
     } else if (
       !application.membershipId ||
       !existing.membershipId ||
-      existing.cardNumber !== existing.membershipId
+      existing.cardNumber !== existing.membershipId ||
+      existing.qrPayload.includes('\nID:')
     ) {
       await issueStandardCard(application);
     }

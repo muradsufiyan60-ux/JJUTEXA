@@ -98,9 +98,6 @@ export const DigitalIdCard: React.FC<DigitalIdCardProps> = ({ card, logoUrl, cla
                 </p>
 
                 <div className="mt-[1.6cqw] flex flex-wrap items-center gap-[1cqw]">
-                  <span className="rounded-[1cqw] border border-white/15 bg-white/[0.07] px-[1.5cqw] py-[0.6cqw] font-mono text-[max(8.5px,1.95cqw)] tracking-tight text-white/85">
-                    {card.studentId}
-                  </span>
                   <span className="min-w-0 max-w-full truncate rounded-[1cqw] border border-white/15 bg-white/[0.07] px-[1.5cqw] py-[0.6cqw] text-[max(8.5px,1.95cqw)] text-white/80">
                     {card.department}
                   </span>

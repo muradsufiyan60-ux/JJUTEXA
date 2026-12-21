@@ -50,7 +50,7 @@ import { normalizeEmail, normalizePhone, normalizeStudentId } from '../utils/val
 
 interface SubmitApplicationInput {
   fullName: string;
-  studentId: string;
+  studentId?: string;
   gender?: 'Male' | 'Female' | 'Prefer not to say' | '';
   universityEmail: string;
   password: string;

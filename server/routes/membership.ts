@@ -48,6 +48,7 @@ membershipRouter.get(
       .where(
         or(
           eq(membershipApplications.studentIdKey, normalized),
+          eq(membershipApplications.membershipId, normalized),
           eq(membershipApplications.referenceNumber, query.trim().toUpperCase())
         )
       )
@@ -64,8 +65,10 @@ membershipRouter.post(
   '/',
   asyncHandler(async (req, res) => {
     const body = req.body ?? {};
+    // Membership IDs are generated automatically by the backend; the optional
+    // studentId input is kept only for backward compatibility with older clients.
     const studentId = isNonEmptyString(body.studentId, 3) ? body.studentId.trim() : '';
-    const studentIdKey = normalizeStudentId(studentId);
+    const providedStudentIdKey = studentId ? normalizeStudentId(studentId) : '';
     const fullName = isNonEmptyString(body.fullName, 3) ? body.fullName.trim() : '';
     const universityEmail = isNonEmptyString(body.universityEmail)
       ? body.universityEmail.trim()
@@ -76,10 +79,6 @@ membershipRouter.post(
     const department = isNonEmptyString(body.department) ? body.department.trim() : '';
     const academicYear = isNonEmptyString(body.academicYear) ? body.academicYear.trim() : '';
 
-    if (!studentIdKey) {
-      res.status(422).json({ error: 'A valid student ID is required.' });
-      return;
-    }
     if (!fullName) {
       res.status(422).json({ error: 'Please enter your full name.' });
       return;
@@ -110,16 +109,18 @@ membershipRouter.post(
       return;
     }
 
-    const [duplicate] = await db
-      .select({ id: membershipApplications.id })
-      .from(membershipApplications)
-      .where(eq(membershipApplications.studentIdKey, studentIdKey))
-      .limit(1);
-    if (duplicate) {
-      res.status(409).json({
-        error: `An application with Student ID "${studentId}" already exists.`,
-      });
-      return;
+    if (providedStudentIdKey) {
+      const [duplicate] = await db
+        .select({ id: membershipApplications.id })
+        .from(membershipApplications)
+        .where(eq(membershipApplications.studentIdKey, providedStudentIdKey))
+        .limit(1);
+      if (duplicate) {
+        res.status(409).json({
+          error: `An application with Student ID "${studentId}" already exists.`,
+        });
+        return;
+      }
     }
 
     const normalizedEmail = normalizeEmail(universityEmail);
@@ -150,10 +151,13 @@ membershipRouter.post(
       referenceNumber = generateReferenceNumber('JJUTEXA');
     }
 
+    const applicationId = `app-${crypto.randomUUID()}`;
+    const studentIdKey = providedStudentIdKey || applicationId;
+
     const [row] = await db
       .insert(membershipApplications)
       .values({
-        id: `app-${crypto.randomUUID()}`,
+        id: applicationId,
         referenceNumber,
         studentId,
         studentIdKey,

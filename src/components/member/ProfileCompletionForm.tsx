@@ -25,7 +25,7 @@ export interface ProfileFormValues {
 }
 
 interface ProfileCompletionFormProps {
-  studentId: string;
+  membershipId: string;
   initialValues: ProfileFormValues;
   courseOptions: string[];
   submitting?: boolean;
@@ -42,7 +42,7 @@ const fieldClass =
   'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-[#0B1F3B] shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#3B8BFF] focus:ring-4 focus:ring-[#3B8BFF]/10';
 
 export const ProfileCompletionForm: React.FC<ProfileCompletionFormProps> = ({
-  studentId,
+  membershipId,
   initialValues,
   courseOptions,
   submitting = false,
@@ -142,13 +142,13 @@ export const ProfileCompletionForm: React.FC<ProfileCompletionFormProps> = ({
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#3B8BFF] shadow-sm">
             <IdCard className="h-4 w-4" />
           </span>
-          Student ID
+          Membership ID
           <span className="rounded-lg bg-white px-2 py-1 font-mono text-[13px] tracking-tight text-[#0B1F3B] shadow-sm">
-            {studentId}
+            {membershipId || 'Generated on approval'}
           </span>
         </div>
         <p className="text-xs font-medium text-[#51657B]">
-          Pre-filled from your approved membership record.
+          Auto-generated — permanent for your account.
         </p>
       </div>
 

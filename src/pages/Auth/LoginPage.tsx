@@ -455,14 +455,14 @@ export const LoginPage: React.FC = () => {
                         <div className="flex items-start gap-2.5 rounded-xl border border-[#3B8BFF]/25 bg-[#3B8BFF]/10 px-3.5 py-3 text-xs leading-relaxed text-[#B9D6FF]">
                           <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#8BC2FF]" />
                           <span>
-                            Approved before password login was introduced? Verify your student ID
+                            Approved before password login was introduced? Verify your Membership ID
                             and registered phone number once to set your account password.
                           </span>
                         </div>
 
                         <div>
                           <label htmlFor="student-id" className={labelClass}>
-                            Student ID number
+                            Membership ID
                           </label>
                           <div className={inputShellClass}>
                             <span className={iconPrefixClass}>
@@ -475,7 +475,7 @@ export const LoginPage: React.FC = () => {
                               value={studentId}
                               onChange={(e) => setStudentId(e.target.value)}
                               className={`${inputClass} tracking-wide`}
-                              placeholder="JJU/0101/16"
+                              placeholder="TEXA/0001/26"
                               autoComplete="username"
                               autoCapitalize="characters"
                             />

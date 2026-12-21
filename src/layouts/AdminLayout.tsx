@@ -261,7 +261,7 @@ export const AdminLayout: React.FC = () => {
       entries.push({
         id: `app-${app.id}`,
         title: app.fullName,
-        subtitle: `${app.studentId} • ${app.department} • ${app.status}`,
+        subtitle: `${app.membershipId ?? app.referenceNumber} • ${app.department} • ${app.status}`,
         to: '/admin/applications',
         kind: 'Application',
         icon: ClipboardList,
@@ -760,7 +760,7 @@ export const AdminLayout: React.FC = () => {
                                   {app.fullName}
                                 </span>
                                 <span className="mt-0.5 block truncate text-[11px] text-slate-500">
-                                  {app.studentId} • {app.department}
+                                  {app.membershipId ?? app.referenceNumber} • {app.department}
                                 </span>
                               </span>
                               <ChevronRight className="mt-1 h-3.5 w-3.5 shrink-0 text-slate-300" />

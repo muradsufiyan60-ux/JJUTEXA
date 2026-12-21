@@ -16,9 +16,10 @@ export function buildQrPayload(input: {
 }): string {
   return [
     'JJUTEXA Member',
-    ...(input.membershipId ? [`Membership ID: ${input.membershipId}`] : []),
+    ...(input.membershipId
+      ? [`Membership ID: ${input.membershipId}`]
+      : [`ID: ${normalizeStudentId(input.studentId)}`]),
     `Gender: ${input.gender}`,
     `Course: ${input.course}`,
-    `ID: ${normalizeStudentId(input.studentId)}`,
   ].join('\n');
 }

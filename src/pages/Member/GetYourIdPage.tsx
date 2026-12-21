@@ -129,7 +129,7 @@ export const GetYourIdPage: React.FC = () => {
                       Get Your ID — check eligibility
                     </h2>
                     <p className="mt-0.5 text-xs font-medium text-[#51657B]">
-                      Enter your Student ID or application reference number to see if your ID is
+                      Enter your Membership ID or application reference number to see if your ID is
                       ready.
                     </p>
                   </div>
@@ -137,7 +137,7 @@ export const GetYourIdPage: React.FC = () => {
 
                 <form onSubmit={handleCheck} className="mt-6 space-y-3" noValidate>
                   <label htmlFor="get-id-query" className="block text-sm font-bold text-[#0B1F3B]">
-                    Student ID or reference number
+                    Membership ID or reference number
                   </label>
                   <div className="flex flex-col gap-2.5 sm:flex-row">
                     <div className="flex flex-1 items-center overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition focus-within:border-[#3B8BFF] focus-within:ring-4 focus-within:ring-[#3B8BFF]/10">
@@ -150,7 +150,7 @@ export const GetYourIdPage: React.FC = () => {
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         className="w-full px-3.5 py-3 text-sm font-semibold text-[#0B1F3B] outline-none placeholder:font-medium placeholder:text-slate-400"
-                        placeholder="e.g. JJU/0101/16 or JJUTEXA-2026-1001"
+                        placeholder="e.g. TEXA/0001/26 or JJUTEXA-2026-1001"
                         autoCapitalize="characters"
                       />
                     </div>
@@ -174,7 +174,7 @@ export const GetYourIdPage: React.FC = () => {
                     {!result ? (
                       <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-xs font-semibold leading-relaxed text-amber-900">
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                        No membership application matched that Student ID or reference number.
+                        No membership application matched that Membership ID or reference number.
                         Check the spelling or apply for membership.
                       </div>
                     ) : (
@@ -188,7 +188,7 @@ export const GetYourIdPage: React.FC = () => {
                               {result.fullName}
                             </h3>
                             <p className="text-sm text-[#5B6B7F]">
-                              {result.studentId} · {result.department}
+                              {result.membershipId ?? result.referenceNumber} · {result.department}
                             </p>
                           </div>
                           <StatusBadge status={result.status} />

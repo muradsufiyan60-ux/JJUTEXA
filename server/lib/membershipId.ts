@@ -140,7 +140,12 @@ export async function ensureMembershipIdForApplication(
     try {
       const [updated] = await db
         .update(membershipApplications)
-        .set({ membershipId })
+        .set({
+          membershipId,
+          // New auto-registered applications have no typed student ID; their
+          // permanent TEXA membership ID becomes the displayed student ID.
+          ...(application.studentId.trim() ? {} : { studentId: membershipId }),
+        })
         .where(
           and(
             eq(membershipApplications.id, application.id),

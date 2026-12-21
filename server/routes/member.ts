@@ -4,7 +4,7 @@ import path from 'node:path';
 import { Router } from 'express';
 import multer from 'multer';
 import QRCode from 'qrcode';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, or, sql } from 'drizzle-orm';
 import { db } from '../db/client';
 import { membershipApplications, studentCards } from '../db/schema';
 import {
@@ -195,7 +195,12 @@ memberRouter.post(
     const [application] = await db
       .select()
       .from(membershipApplications)
-      .where(eq(membershipApplications.studentIdKey, studentIdKey))
+      .where(
+        or(
+          eq(membershipApplications.studentIdKey, studentIdKey),
+          eq(membershipApplications.membershipId, studentIdKey)
+        )
+      )
       .limit(1);
 
     if (!application) {

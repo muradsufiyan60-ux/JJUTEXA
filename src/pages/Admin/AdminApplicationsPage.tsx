@@ -73,6 +73,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
       const matchQ =
         !q ||
         app.fullName.toLowerCase().includes(q) ||
+        (app.membershipId ?? '').toLowerCase().includes(q) ||
         app.studentId.toLowerCase().includes(q) ||
         app.referenceNumber.toLowerCase().includes(q);
       const matchDept = deptFilter === 'All' || app.department === deptFilter;
@@ -115,7 +116,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
       [
         'Reference Number',
         'Full Name',
-        'Student ID',
+        'Membership ID',
         'Gender',
         'University Email',
         'Phone',
@@ -134,7 +135,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
       filtered.map((a) => [
         a.referenceNumber,
         a.fullName,
-        a.studentId,
+        a.membershipId ?? '',
         a.gender || '',
         a.universityEmail,
         a.phone,
@@ -221,7 +222,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search name, student ID, or reference..."
+              placeholder="Search name, membership ID, or reference..."
               className="w-full rounded-lg border border-neutral-300 py-2 pl-9 pr-3 text-sm focus:border-[#3B8BFF] focus:outline-none"
             />
           </div>
@@ -302,7 +303,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
               <thead className="border-b border-neutral-200 bg-[#F6F8FB] text-xs font-bold uppercase tracking-wider text-[#5B6B7F]">
                 <tr>
                   <th className="px-4 py-3">Applicant</th>
-                  <th className="px-4 py-3">Student ID</th>
+                  <th className="px-4 py-3">Membership ID</th>
                   <th className="px-4 py-3">Department / Year</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Tier</th>
@@ -317,7 +318,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
                       <p className="text-xs text-[#5B6B7F]">{app.referenceNumber}</p>
                     </td>
                     <td className="px-4 py-3.5 font-mono text-xs font-semibold text-[#0B1F3B]">
-                      {app.studentId}
+                      {app.membershipId ?? '—'}
                     </td>
                     <td className="px-4 py-3.5">
                       <p className="font-medium text-[#0B1F3B]">{app.department}</p>
@@ -398,7 +399,11 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
         open={Boolean(detailApp)}
         onClose={() => setDetailApp(null)}
         title={detailApp?.fullName ?? ''}
-        subtitle={detailApp ? `${detailApp.referenceNumber} • ${detailApp.studentId}` : ''}
+        subtitle={
+          detailApp
+            ? `${detailApp.referenceNumber} • ${detailApp.membershipId ?? 'Membership ID generated on approval'}`
+            : ''
+        }
       >
         {detailApp && (
           <div className="space-y-4 text-sm">
@@ -559,13 +564,12 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold">Student ID</label>
+                <label className="block text-xs font-bold">Membership ID</label>
                 <input
                   type="text"
-                  required
-                  value={editApp.studentId}
-                  onChange={(e) => setEditApp({ ...editApp, studentId: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2"
+                  readOnly
+                  value={editApp.membershipId ?? 'Generated on approval'}
+                  className="mt-1 w-full rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 font-mono text-xs text-[#0B1F3B]"
                 />
               </div>
               <div>
@@ -679,7 +683,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
           if (deleteTarget) deleteApplication(deleteTarget.id);
         }}
         title="Delete Membership Record?"
-        description={`Remove "${deleteTarget?.fullName}" (${deleteTarget?.studentId}) permanently from local browser storage?`}
+        description={`Remove "${deleteTarget?.fullName}" (${deleteTarget?.membershipId ?? deleteTarget?.referenceNumber ?? ''}) permanently from local browser storage?`}
         confirmLabel="Delete Record"
       />
     </div>

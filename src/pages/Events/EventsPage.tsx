@@ -244,13 +244,13 @@ export const EventsPage: React.FC = () => {
           <div className="mt-14 rounded-2xl border border-neutral-200 bg-[#F6F8FB] p-6 sm:p-8">
             <h2 className="text-xl font-bold text-[#0B1F3B]">Verify Event Registration</h2>
             <p className="mt-1 text-sm text-[#5B6B7F]">
-              Enter your Student ID or Event Reference Number (<code className="text-[#3B8BFF]">EVT-...</code>).
+              Enter your Membership ID or Event Reference Number (<code className="text-[#3B8BFF]">EVT-...</code>).
             </p>
             <input
               type="text"
               value={lookupQuery}
               onChange={(e) => setLookupQuery(e.target.value)}
-              placeholder="e.g., JJU/0101/16 or EVT-2026-9012"
+              placeholder="e.g., TEXA/0001/26 or EVT-2026-9012"
               className="mt-4 w-full max-w-md rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm focus:border-[#3B8BFF] focus:outline-none"
             />
             {lookupQuery.trim() && (

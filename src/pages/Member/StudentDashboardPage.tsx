@@ -362,7 +362,7 @@ export const StudentDashboardPage: React.FC = () => {
             </div>
             <div className="mx-auto mt-6 max-w-2xl">
               <ProfileCompletionForm
-                studentId={displayStudentId}
+                membershipId={application?.membershipId ?? ''}
                 initialValues={initialValues}
                 courseOptions={courseOptions}
                 submitting={submitting}
@@ -403,7 +403,7 @@ export const StudentDashboardPage: React.FC = () => {
                       Membership credential
                     </p>
                     <h2 className="mt-1 font-display text-xl font-extrabold text-[#0B1F3B]">
-                      JJUTEXA Student ID
+                      JJUTEXA Membership ID
                     </h2>
                   </div>
                   <button
@@ -459,21 +459,6 @@ export const StudentDashboardPage: React.FC = () => {
                     icon={<Mail className="h-4 w-4" />}
                     label="University email"
                     value={application?.universityEmail ?? '—'}
-                  />
-                  <DetailRow
-                    icon={<IdCard className="h-4 w-4" />}
-                    label="Student ID"
-                    value={
-                      <button
-                        type="button"
-                        onClick={() => void handleCopy(card.studentId, 'Student ID')}
-                        className="group inline-flex items-center gap-1.5 font-mono"
-                        title="Copy student ID"
-                      >
-                        {card.studentId}
-                        <Copy className="h-3 w-3 text-slate-400 transition group-hover:text-[#3B8BFF]" />
-                      </button>
-                    }
                   />
                   <DetailRow
                     icon={<BadgeCheck className="h-4 w-4" />}
@@ -565,7 +550,7 @@ export const StudentDashboardPage: React.FC = () => {
                       Membership credential
                     </p>
                     <h2 className="mt-1 font-display text-xl font-extrabold text-[#0B1F3B]">
-                      JJUTEXA Student ID
+                      JJUTEXA Membership ID
                     </h2>
                   </div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-[#5BE38B]/40 bg-[#ECFDF3] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#0F6B3B]">
@@ -626,21 +611,6 @@ export const StudentDashboardPage: React.FC = () => {
                 </div>
 
                 <div className="mt-2 divide-y divide-slate-100">
-                  <DetailRow
-                    icon={<IdCard className="h-4 w-4" />}
-                    label="Student ID"
-                    value={
-                      <button
-                        type="button"
-                        onClick={() => void handleCopy(card.studentId, 'Student ID')}
-                        className="group inline-flex items-center gap-1.5 font-mono"
-                        title="Copy student ID"
-                      >
-                        {card.studentId}
-                        <Copy className="h-3 w-3 text-slate-400 transition group-hover:text-[#3B8BFF]" />
-                      </button>
-                    }
-                  />
                   <DetailRow
                     icon={<BadgeCheck className="h-4 w-4" />}
                     label="Membership ID"
@@ -737,7 +707,7 @@ export const StudentDashboardPage: React.FC = () => {
                   </p>
                 </div>
                 <ProfileCompletionForm
-                  studentId={displayStudentId}
+                  membershipId={card.membershipId ?? application?.membershipId ?? ''}
                   initialValues={initialValues}
                   courseOptions={courseOptions}
                   submitting={submitting}
@@ -758,11 +728,6 @@ export const StudentDashboardPage: React.FC = () => {
                     icon={<Mail className="h-4 w-4" />}
                     label="Login email"
                     value={application?.universityEmail ?? '—'}
-                  />
-                  <DetailRow
-                    icon={<IdCard className="h-4 w-4" />}
-                    label="Student ID"
-                    value={<span className="font-mono">{card.studentId}</span>}
                   />
                   <DetailRow
                     icon={<BadgeCheck className="h-4 w-4" />}
