@@ -4,6 +4,8 @@ import {
   Download,
   Edit3,
   Eye,
+  FileDown,
+  Loader2,
   Search,
   Trash2,
   XCircle,
@@ -15,6 +17,8 @@ import { Pagination } from '../../components/common/Pagination';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { useAppData } from '../../contexts/AppDataContext';
 import type { AcademicYear, ApplicationStatus, MembershipApplication, MembershipTier } from '../../types';
+import { downloadApprovedStudentsPdf } from '../../services/approvedStudentsReport';
+import { ApiError } from '../../services/memberService';
 import { exportToCsv } from '../../utils/csv';
 import { formatDateTime } from '../../utils/date';
 
@@ -36,6 +40,8 @@ const YEARS: AcademicYear[] = [
 export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mode }) => {
   const {
     applications,
+    settings,
+    notify,
     setApplicationStatus,
     updateApplication,
     deleteApplication,
@@ -47,6 +53,7 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
   const [statusFilter, setStatusFilter] = useState<'All' | ApplicationStatus>('All');
   const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'name'>('newest');
   const [page, setPage] = useState(1);
+  const [pdfBusy, setPdfBusy] = useState(false);
 
   const [detailApp, setDetailApp] = useState<MembershipApplication | null>(null);
   const [noteInput, setNoteInput] = useState('');
@@ -154,6 +161,34 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
     );
   };
 
+  const handleDownloadPdf = async () => {
+    if (pdfBusy) return;
+    setPdfBusy(true);
+    try {
+      const result = await downloadApprovedStudentsPdf({
+        organizationName: settings.associationName,
+        abbreviation: settings.abbreviation,
+        logoUrl: settings.logoUrl,
+      });
+      notify({
+        type: 'success',
+        title: 'Approved Students PDF ready',
+        message: `${result.total} approved student${result.total === 1 ? '' : 's'} included in the report.`,
+      });
+    } catch (error) {
+      notify({
+        type: 'error',
+        title: 'Could not generate PDF report',
+        message:
+          error instanceof ApiError
+            ? error.message
+            : 'Please try again or refresh the page.',
+      });
+    } finally {
+      setPdfBusy(false);
+    }
+  };
+
   const handleSaveEdit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editApp) return;
@@ -174,14 +209,31 @@ export const AdminApplicationsPage: React.FC<AdminApplicationsPageProps> = ({ mo
               : 'Review incoming applications, update statuses, add notes, and export CSV records.'}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleExportCsv}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#0B1F3B] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#3B8BFF]"
-        >
-          <Download className="h-4 w-4" />
-          Export CSV ({filtered.length})
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {mode === 'approved' && (
+            <button
+              type="button"
+              onClick={() => void handleDownloadPdf()}
+              disabled={pdfBusy}
+              className="inline-flex items-center gap-2 rounded-xl border border-[#0B1F3B]/15 bg-white px-4 py-2.5 text-xs font-bold text-[#0B1F3B] shadow-sm transition hover:border-[#3B8BFF]/50 hover:bg-[#F2F7FF] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {pdfBusy ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <FileDown className="h-4 w-4" />
+              )}
+              {pdfBusy ? 'Preparing PDF…' : 'Download PDF Report'}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0B1F3B] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#3B8BFF]"
+          >
+            <Download className="h-4 w-4" />
+            Export CSV ({filtered.length})
+          </button>
+        </div>
       </div>
 
       {/* Summary Stats */}

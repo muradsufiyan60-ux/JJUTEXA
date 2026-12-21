@@ -133,6 +133,21 @@ export interface MembershipSummary {
   rejected: number;
 }
 
+export interface ApprovedStudentReportRow {
+  /** Generated Student ID (`TEXA/0001/26`). */
+  studentId: string;
+  fullName: string;
+  gender: string;
+  department: string;
+  course: string;
+}
+
+export interface ApprovedStudentsReportResponse {
+  students: ApprovedStudentReportRow[];
+  total: number;
+  generatedAt: string;
+}
+
 export const authApi = {
   /** Unified login: the server detects whether the account is a student or admin. */
   login: (identifier: string, password: string): Promise<UnifiedLoginResponse> =>
@@ -261,4 +276,7 @@ export const adminApi = {
 
   resetMembershipData: (): Promise<{ ok: boolean; seeded: number }> =>
     request('/api/admin/reset-membership-data', { method: 'POST' }),
+
+  getApprovedStudentsReport: (): Promise<ApprovedStudentsReportResponse> =>
+    request<ApprovedStudentsReportResponse>('/api/admin/reports/approved-students'),
 };

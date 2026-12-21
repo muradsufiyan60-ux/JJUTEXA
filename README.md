@@ -98,6 +98,7 @@ for scrypt hashes or legacy plaintext `password`). See `.env.example`.
 | `GET` | `/api/admin/applications` | admin cookie | List applications |
 | `PATCH` | `/api/admin/applications/:id` | admin cookie | Edit / approve / reject (approval issues the standard card and permanent `TEXA/####/YY` membership ID) |
 | `DELETE` | `/api/admin/applications/:id` | admin cookie | Delete an application |
+| `GET` | `/api/admin/reports/approved-students` | admin cookie | Live approved roster (A–Z) with only Student ID, full name, gender, department and course for the PDF report |
 | `POST` | `/api/admin/reset-membership-data` | admin cookie | Restore seeded demo records |
 
 ## Database

@@ -28,6 +28,7 @@ import {
   recordLoginFailure,
 } from '../lib/throttle';
 import { seedDemoApplications } from '../db/seed';
+import { STANDARD_ID_COURSE } from '../../src/utils/memberCard';
 import { isValidEmail, normalizeEmail, normalizeStudentId } from '../../src/utils/validation';
 
 export const adminRouter = Router();
@@ -96,6 +97,53 @@ adminRouter.get(
       .from(membershipApplications)
       .orderBy(desc(membershipApplications.submittedAt));
     res.json({ applications: rows.map(serializeApplication) });
+  })
+);
+
+/**
+ * Approved students roster for the downloadable PDF report.
+ * Reads live database records only, excludes pending/rejected applications,
+ * joins each member's card for their course, and returns only the fields
+ * required for the report (no photos, phone numbers or dates).
+ */
+adminRouter.get(
+  '/reports/approved-students',
+  requireAdmin,
+  asyncHandler(async (_req, res) => {
+    const rows = await db
+      .select({
+        studentId: sql<string>`coalesce(nullif(${membershipApplications.membershipId}, ''), ${membershipApplications.studentId})`,
+        fullName: membershipApplications.fullName,
+        gender: sql<string>`coalesce(${membershipApplications.gender}, '')`,
+        department: membershipApplications.department,
+        course: sql<string>`coalesce(nullif(${studentCards.course}, ''), ${STANDARD_ID_COURSE})`,
+      })
+      .from(membershipApplications)
+      .leftJoin(
+        studentCards,
+        eq(studentCards.studentIdKey, membershipApplications.studentIdKey)
+      )
+      .where(eq(membershipApplications.status, 'Approved'));
+
+    const students = rows
+      .map((row) => ({
+        studentId: row.studentId.trim(),
+        fullName: row.fullName.trim(),
+        gender: row.gender.trim(),
+        department: row.department.trim(),
+        course: row.course.trim(),
+      }))
+      .sort(
+        (a, b) =>
+          a.fullName.localeCompare(b.fullName, 'en', { sensitivity: 'base' }) ||
+          a.studentId.localeCompare(b.studentId, 'en')
+      );
+
+    res.json({
+      students,
+      total: students.length,
+      generatedAt: new Date().toISOString(),
+    });
   })
 );
 
