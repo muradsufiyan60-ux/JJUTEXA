@@ -58,6 +58,7 @@ async function initialize(): Promise<void> {
 export function ensureServerReady(): Promise<void> {
   if (!readyPromise) {
     readyPromise = initialize().catch((error: unknown) => {
+      console.error('[api] Database initialization failed:', error);
       readyPromise = null;
       throw error;
     });

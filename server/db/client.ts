@@ -11,9 +11,21 @@ export const databaseConfig = {
   source: resolved.source,
 };
 
+function normalizeDatabaseUrl(url: string): string {
+  if (!/sslmode=require/.test(url) || url.includes('uselibpqcompat')) {
+    return url;
+  }
+  // Newer pg treats sslmode=require like verify-full. Ask for libpq
+  // semantics instead so Neon/Supabase connections work.
+  return url.replace('sslmode=require', 'sslmode=require&uselibpqcompat=true');
+}
+
 export const pool = new pg.Pool({
-  connectionString: resolved.url,
+  connectionString: normalizeDatabaseUrl(resolved.url),
   max: process.env.VERCEL ? 3 : 10,
+  connectionTimeoutMillis: 10000,
+  // Fail fast instead of hanging the serverless function for 300s.
+  options: '-c statement_timeout=10000',
 });
 export const db = drizzle(pool, { schema });
 export { schema };
