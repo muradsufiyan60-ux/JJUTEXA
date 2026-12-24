@@ -1,12 +1,12 @@
 import crypto from 'node:crypto';
 import { eq } from 'drizzle-orm';
-import { db } from '../db/client';
-import { adminAccounts } from '../db/schema';
-import { normalizeEmail } from '../../src/utils/validation';
+import { db } from '../db/client.js';
+import { adminAccounts } from '../db/schema.js';
+import { normalizeEmail } from '../../src/utils/validation.js';
 import {
   getAdminPasswordPolicyError,
   hashAdminPassword,
-} from './adminPassword';
+} from './adminPassword.js';
 
 const DEFAULT_ADMIN_EMAIL = 'jjutexa@gmail.com';
 const DEFAULT_ADMIN_DISPLAY_NAME = 'JJUTEXA Administrator';

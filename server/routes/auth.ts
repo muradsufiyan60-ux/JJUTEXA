@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { eq } from 'drizzle-orm';
-import { db } from '../db/client';
-import { membershipApplications, studentCards } from '../db/schema';
+import { db } from '../db/client.js';
+import { membershipApplications, studentCards } from '../db/schema.js';
 import {
   ADMIN_COOKIE,
   MEMBER_COOKIE,
@@ -13,21 +13,21 @@ import {
   setAdminCookie,
   setStudentCookie,
   verifyAdminAccountPassword,
-} from '../lib/auth';
-import { asyncHandler } from '../lib/http';
-import { verifyPassword } from '../lib/password';
-import { serializeApplication, serializeCard } from '../lib/serialize';
-import { issueStandardCard } from '../lib/standardCard';
+} from '../lib/auth.js';
+import { asyncHandler } from '../lib/http.js';
+import { verifyPassword } from '../lib/password.js';
+import { serializeApplication, serializeCard } from '../lib/serialize.js';
+import { issueStandardCard } from '../lib/standardCard.js';
 import {
   findMemberApplicationByIdentifier,
   memberThrottleKey,
   parseMemberIdentifier,
-} from '../lib/memberLookup';
+} from '../lib/memberLookup.js';
 import {
   checkLoginThrottle,
   clearLoginFailures,
   recordLoginFailure,
-} from '../lib/throttle';
+} from '../lib/throttle.js';
 
 const PENDING_MESSAGE =
   'Your membership application is still under review. You can log in once it is approved.';

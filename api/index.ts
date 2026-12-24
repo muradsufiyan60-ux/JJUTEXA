@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Request, Response } from 'express';
-import { createApp } from '../server/app';
+import { createApp } from '../server/app.js';
 
 const app = createApp();
 

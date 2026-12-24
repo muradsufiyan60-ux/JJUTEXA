@@ -4,14 +4,14 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import cookieParser from 'cookie-parser';
 import multer from 'multer';
 import { sql } from 'drizzle-orm';
-import { db } from './db/client';
-import { authRouter } from './routes/auth';
-import { membershipRouter } from './routes/membership';
-import { memberRouter } from './routes/member';
-import { adminRouter } from './routes/admin';
-import { photosRouter } from './routes/photos';
-import { ensureServerReady } from './lib/databaseSetup';
-import { uploadsDir } from './lib/uploads';
+import { db } from './db/client.js';
+import { authRouter } from './routes/auth.js';
+import { membershipRouter } from './routes/membership.js';
+import { memberRouter } from './routes/member.js';
+import { adminRouter } from './routes/admin.js';
+import { photosRouter } from './routes/photos.js';
+import { ensureServerReady } from './lib/databaseSetup.js';
+import { uploadsDir } from './lib/uploads.js';
 
 /**
  * Builds the complete Express application (API + optional local SPA serving).

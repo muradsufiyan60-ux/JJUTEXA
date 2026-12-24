@@ -3,31 +3,31 @@ import { Router } from 'express';
 import multer from 'multer';
 import QRCode from 'qrcode';
 import { and, eq, or } from 'drizzle-orm';
-import { db } from '../db/client';
-import { memberPhotos, membershipApplications, studentCards } from '../db/schema';
+import { db } from '../db/client.js';
+import { memberPhotos, membershipApplications, studentCards } from '../db/schema.js';
 import {
   createStudentSession,
   MEMBER_COOKIE,
   requireStudent,
   revokeStudentSession,
   setStudentCookie,
-} from '../lib/auth';
-import { asyncHandler, isNonEmptyString } from '../lib/http';
-import { hashPassword, verifyPassword } from '../lib/password';
-import { serializeApplication, serializeCard } from '../lib/serialize';
-import { ensureMembershipIdForApplication } from '../lib/membershipId';
-import { issueStandardCard } from '../lib/standardCard';
+} from '../lib/auth.js';
+import { asyncHandler, isNonEmptyString } from '../lib/http.js';
+import { hashPassword, verifyPassword } from '../lib/password.js';
+import { serializeApplication, serializeCard } from '../lib/serialize.js';
+import { ensureMembershipIdForApplication } from '../lib/membershipId.js';
+import { issueStandardCard } from '../lib/standardCard.js';
 import {
   findMemberApplicationByIdentifier,
   memberThrottleKey,
   parseMemberIdentifier,
-} from '../lib/memberLookup';
+} from '../lib/memberLookup.js';
 import {
   checkLoginThrottle,
   clearLoginFailures,
   recordLoginFailure,
-} from '../lib/throttle';
-import { buildQrPayload, STANDARD_ID_PHOTO } from '../../src/utils/memberCard';
+} from '../lib/throttle.js';
+import { buildQrPayload, STANDARD_ID_PHOTO } from '../../src/utils/memberCard.js';
 import {
   getPasswordValidationError,
   isValidEmail,
@@ -36,7 +36,7 @@ import {
   normalizeEthiopianPhone,
   normalizeStudentId,
   toInternationalEthiopianPhone,
-} from '../../src/utils/validation';
+} from '../../src/utils/validation.js';
 
 const PENDING_MESSAGE =
   'Your membership application is still under review. You can log in once it is approved.';

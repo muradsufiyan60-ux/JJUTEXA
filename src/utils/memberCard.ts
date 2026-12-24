@@ -1,5 +1,5 @@
-import { normalizeStudentId } from './validation';
-import type { StudentGender } from '../types';
+import { normalizeStudentId } from './validation.js';
+import type { StudentGender } from '../types/index.js';
 
 /** Course label used on the standard ID issued automatically on approval. */
 export const STANDARD_ID_COURSE = 'General Technology Program';

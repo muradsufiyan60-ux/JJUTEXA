@@ -1,18 +1,18 @@
 import { Router } from 'express';
 import { eq, or, sql } from 'drizzle-orm';
-import { db } from '../db/client';
-import { membershipApplications } from '../db/schema';
-import { asyncHandler, isNonEmptyString } from '../lib/http';
-import { hashPassword } from '../lib/password';
-import { serializeApplication, serializePublicApplication } from '../lib/serialize';
-import { generateReferenceNumber } from '../../src/utils/id';
+import { db } from '../db/client.js';
+import { membershipApplications } from '../db/schema.js';
+import { asyncHandler, isNonEmptyString } from '../lib/http.js';
+import { hashPassword } from '../lib/password.js';
+import { serializeApplication, serializePublicApplication } from '../lib/serialize.js';
+import { generateReferenceNumber } from '../../src/utils/id.js';
 import {
   getPasswordValidationError,
   isValidEmail,
   isValidPhone,
   normalizeEmail,
   normalizeStudentId,
-} from '../../src/utils/validation';
+} from '../../src/utils/validation.js';
 
 export const membershipRouter = Router();
 

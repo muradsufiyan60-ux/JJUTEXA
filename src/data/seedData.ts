@@ -10,7 +10,7 @@ import type {
   NewsArticle,
   Project,
   WebsiteSettings,
-} from '../types';
+} from '../types/index.js';
 
 export const OFFICIAL_HACKATHON_ARTICLE = `Jigjiga University is proud to announce the successful participation of its students in the recent Cursor Inter-University Hackathon hosted at Haramaya University.
 

@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import { getPasswordValidationError } from '../../src/utils/validation';
+import { getPasswordValidationError } from '../../src/utils/validation.js';
 
 /** bcrypt silently ignores bytes beyond 72; reject longer passwords instead. */
 export const ADMIN_PASSWORD_MAX_BYTES = 72;

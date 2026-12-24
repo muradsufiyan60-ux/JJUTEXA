@@ -1,5 +1,5 @@
-import type { MembershipApplication, StudentGender, StudentIdCard } from '../../src/types';
-import type { MembershipApplicationRow, StudentCardRow } from '../db/schema';
+import type { MembershipApplication, StudentGender, StudentIdCard } from '../../src/types/index.js';
+import type { MembershipApplicationRow, StudentCardRow } from '../db/schema.js';
 
 const iso = (value: Date | null | undefined): string | undefined =>
   value ? value.toISOString() : undefined;

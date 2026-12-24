@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { eq } from 'drizzle-orm';
-import { db } from '../db/client';
-import { memberPhotos } from '../db/schema';
-import { asyncHandler } from '../lib/http';
+import { db } from '../db/client.js';
+import { memberPhotos } from '../db/schema.js';
+import { asyncHandler } from '../lib/http.js';
 
 export const photosRouter = Router();
 

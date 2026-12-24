@@ -1,11 +1,11 @@
 import { and, eq, isNull, sql } from 'drizzle-orm';
-import { db } from '../db/client';
+import { db } from '../db/client.js';
 import {
   membershipApplications,
   membershipIdCounters,
   studentCards,
   type MembershipApplicationRow,
-} from '../db/schema';
+} from '../db/schema.js';
 
 /** Fixed prefix printed on every JJUTEXA membership credential. */
 export const MEMBERSHIP_ID_PREFIX = 'TEXA';

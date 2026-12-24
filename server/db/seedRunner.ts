@@ -1,8 +1,8 @@
 import 'dotenv/config';
-import { pool } from './client';
-import { ensureDemoStudentCredentials, seedDemoApplications } from './seed';
-import { ensureStandardCardsForApprovedApplications } from '../lib/standardCard';
-import { ensureInitialAdminAccount } from '../lib/adminAccounts';
+import { pool } from './client.js';
+import { ensureDemoStudentCredentials, seedDemoApplications } from './seed.js';
+import { ensureStandardCardsForApprovedApplications } from '../lib/standardCard.js';
+import { ensureInitialAdminAccount } from '../lib/adminAccounts.js';
 
 const count = await seedDemoApplications();
 const credentials = await ensureDemoStudentCredentials();

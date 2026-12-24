@@ -1,7 +1,7 @@
 import type { Response } from 'express';
 import { eq } from 'drizzle-orm';
-import { db } from '../db/client';
-import { loginAttempts } from '../db/schema';
+import { db } from '../db/client.js';
+import { loginAttempts } from '../db/schema.js';
 
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_MS = 60 * 1000;

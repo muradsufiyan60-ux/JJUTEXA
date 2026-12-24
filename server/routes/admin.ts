@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { and, desc, eq, ne, sql } from 'drizzle-orm';
-import { db } from '../db/client';
+import { db } from '../db/client.js';
 import {
   adminAccounts,
   adminSessions,
@@ -8,7 +8,7 @@ import {
   membershipApplications,
   studentCards,
   studentSessions,
-} from '../db/schema';
+} from '../db/schema.js';
 import {
   ADMIN_COOKIE,
   createAdminSession,
@@ -16,27 +16,27 @@ import {
   revokeAdminSession,
   setAdminCookie,
   verifyAdminCredentials,
-} from '../lib/auth';
+} from '../lib/auth.js';
 import {
   getAdminPasswordPolicyError,
   hashAdminPassword,
   verifyAdminPassword,
-} from '../lib/adminPassword';
-import { asyncHandler, asStringArray } from '../lib/http';
-import { serializeApplication, serializeCard } from '../lib/serialize';
+} from '../lib/adminPassword.js';
+import { asyncHandler, asStringArray } from '../lib/http.js';
+import { serializeApplication, serializeCard } from '../lib/serialize.js';
 import {
   ensureStandardCardsForApprovedApplications,
   issueStandardCard,
   suspendStandardCard,
-} from '../lib/standardCard';
+} from '../lib/standardCard.js';
 import {
   checkLoginThrottle,
   clearLoginFailures,
   recordLoginFailure,
-} from '../lib/throttle';
-import { seedDemoApplications } from '../db/seed';
-import { STANDARD_ID_COURSE } from '../../src/utils/memberCard';
-import { isValidEmail, normalizeEmail, normalizeStudentId } from '../../src/utils/validation';
+} from '../lib/throttle.js';
+import { seedDemoApplications } from '../db/seed.js';
+import { STANDARD_ID_COURSE } from '../../src/utils/memberCard.js';
+import { isValidEmail, normalizeEmail, normalizeStudentId } from '../../src/utils/validation.js';
 
 export const adminRouter = Router();
 

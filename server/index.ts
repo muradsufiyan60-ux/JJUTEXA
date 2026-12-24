@@ -1,9 +1,9 @@
 import 'dotenv/config';
 import fs from 'node:fs';
-import { createApp } from './app';
-import { pool } from './db/client';
-import { ensureServerReady } from './lib/databaseSetup';
-import { uploadsDir } from './lib/uploads';
+import { createApp } from './app.js';
+import { pool } from './db/client.js';
+import { ensureServerReady } from './lib/databaseSetup.js';
+import { uploadsDir } from './lib/uploads.js';
 
 const app = createApp();
 const port = Number(process.env.API_PORT ?? 4000);

@@ -1,25 +1,25 @@
 import crypto from 'node:crypto';
 import QRCode from 'qrcode';
 import { and, eq, isNull } from 'drizzle-orm';
-import { db } from '../db/client';
+import { db } from '../db/client.js';
 import {
   membershipApplications,
   studentCards,
   type MembershipApplicationRow,
   type StudentCardRow,
-} from '../db/schema';
-import type { StudentGender } from '../../src/types';
+} from '../db/schema.js';
+import type { StudentGender } from '../../src/types/index.js';
 import {
   buildQrPayload,
   STANDARD_ID_COURSE,
   STANDARD_ID_PHOTO,
-} from '../../src/utils/memberCard';
+} from '../../src/utils/memberCard.js';
 import {
   isValidEthiopianPhone,
   normalizeEthiopianPhone,
   toInternationalEthiopianPhone,
-} from '../../src/utils/validation';
-import { ensureMembershipIdForApplication } from './membershipId';
+} from '../../src/utils/validation.js';
+import { ensureMembershipIdForApplication } from './membershipId.js';
 
 const GENDERS: StudentGender[] = ['Male', 'Female', 'Prefer not to say'];
 

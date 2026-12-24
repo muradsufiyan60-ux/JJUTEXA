@@ -1,7 +1,7 @@
 import { eq, or, sql } from 'drizzle-orm';
-import { db } from '../db/client';
-import { membershipApplications, type MembershipApplicationRow } from '../db/schema';
-import { isValidEmail, normalizeEmail, normalizeStudentId } from '../../src/utils/validation';
+import { db } from '../db/client.js';
+import { membershipApplications, type MembershipApplicationRow } from '../db/schema.js';
+import { isValidEmail, normalizeEmail, normalizeStudentId } from '../../src/utils/validation.js';
 
 export type MemberIdentifierKind = 'email' | 'student_id';
 

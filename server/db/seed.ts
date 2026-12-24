@@ -1,10 +1,10 @@
 import { eq } from 'drizzle-orm';
-import { normalizeStudentId } from '../../src/utils/validation';
-import { DEMO_STUDENT_PASSWORD } from '../../src/utils/demoAuth';
-import { SEED_APPLICATIONS } from '../../src/data/seedData';
-import { db } from './client';
-import { membershipApplications } from './schema';
-import { hashPassword } from '../lib/password';
+import { normalizeStudentId } from '../../src/utils/validation.js';
+import { DEMO_STUDENT_PASSWORD } from '../../src/utils/demoAuth.js';
+import { SEED_APPLICATIONS } from '../../src/data/seedData.js';
+import { db } from './client.js';
+import { membershipApplications } from './schema.js';
+import { hashPassword } from '../lib/password.js';
 
 /** Loads the demo membership applications. Safe to run repeatedly. */
 export async function seedDemoApplications(): Promise<number> {

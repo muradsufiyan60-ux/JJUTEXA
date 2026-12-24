@@ -1,16 +1,16 @@
 import crypto from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { and, eq, gt, isNull } from 'drizzle-orm';
-import { db } from '../db/client';
+import { db } from '../db/client.js';
 import {
   adminAccounts,
   adminSessions,
   membershipApplications,
   studentSessions,
-} from '../db/schema';
-import { normalizeEmail } from '../../src/utils/validation';
-import { verifyAdminPassword } from './adminPassword';
-import { verifyPassword } from './password';
+} from '../db/schema.js';
+import { normalizeEmail } from '../../src/utils/validation.js';
+import { verifyAdminPassword } from './adminPassword.js';
+import { verifyPassword } from './password.js';
 
 export interface AdminAccount {
   id?: string;

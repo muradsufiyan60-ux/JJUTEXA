@@ -1,11 +1,11 @@
 import path from 'node:path';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
-import { pool } from '../db/client';
-import * as schema from '../db/schema';
-import { ensureInitialAdminAccount } from './adminAccounts';
-import { ensureStandardCardsForApprovedApplications } from './standardCard';
-import { ensureDemoStudentCredentials } from '../db/seed';
+import { pool } from '../db/client.js';
+import * as schema from '../db/schema.js';
+import { ensureInitialAdminAccount } from './adminAccounts.js';
+import { ensureStandardCardsForApprovedApplications } from './standardCard.js';
+import { ensureDemoStudentCredentials } from '../db/seed.js';
 
 /**
  * Advisory lock key so concurrent serverless cold starts never race to run
