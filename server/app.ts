@@ -4,7 +4,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import cookieParser from 'cookie-parser';
 import multer from 'multer';
 import { sql } from 'drizzle-orm';
-import { db } from './db/client.js';
+import { databaseConfig, db } from './db/client.js';
 import { authRouter } from './routes/auth.js';
 import { membershipRouter } from './routes/membership.js';
 import { memberRouter } from './routes/member.js';
@@ -28,8 +28,35 @@ export function createApp() {
   // Legacy locally stored uploads remain available during development.
   app.use('/uploads', express.static(uploadsDir, { maxAge: '7d', fallthrough: true }));
 
-  // Ensure migrations and bootstrap records are ready before any API request,
-  // including on serverless cold starts.
+  // Health check reports a sanitized diagnostic without exposing secrets.
+  app.get('/api/health', async (_req, res) => {
+    const migrationsJournal = path.resolve(
+      process.cwd(),
+      'server/db/migrations/meta/_journal.json'
+    );
+    try {
+      await ensureServerReady();
+      await db.execute(sql`select 1`);
+      res.json({ ok: true, databaseConfigured: databaseConfig.configured });
+    } catch (error: unknown) {
+      console.error('[api] Health check failed:', error);
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code?: unknown }).code)
+          : 'INIT_FAILED';
+      res.status(503).json({
+        ok: false,
+        error: 'Database unavailable.',
+        code,
+        databaseConfigured: databaseConfig.configured,
+        databaseEnv: databaseConfig.source,
+        migrationsPresent: fs.existsSync(migrationsJournal),
+      });
+    }
+  });
+
+  // Ensure migrations and bootstrap records are ready before any other API
+  // request, including on serverless cold starts.
   app.use('/api', async (_req: Request, res: Response, next: NextFunction) => {
     try {
       await ensureServerReady();
@@ -39,15 +66,6 @@ export function createApp() {
       res.status(503).json({
         error: 'The service database is not ready yet. Please try again shortly.',
       });
-    }
-  });
-
-  app.get('/api/health', async (_req, res) => {
-    try {
-      await db.execute(sql`select 1`);
-      res.json({ ok: true });
-    } catch {
-      res.status(503).json({ ok: false, error: 'Database unavailable.' });
     }
   });
 
