@@ -15,6 +15,7 @@ import {
   LayoutDashboard,
   LogOut,
   Mail,
+  KeyRound,
   Menu,
   Newspaper,
   PanelLeftClose,
@@ -393,6 +394,9 @@ export const AdminLayout: React.FC = () => {
 
   if (!adminSession?.isAuthenticated) {
     return <Navigate to="/login" replace />;
+  }
+  if (adminSession.mustChangePassword) {
+    return <Navigate to="/admin/change-password" replace />;
   }
 
   const adminName = adminSession.displayName || 'Administrator';
@@ -888,6 +892,13 @@ export const AdminLayout: React.FC = () => {
                       >
                         <Settings className="h-4 w-4 text-slate-400" />
                         Website settings
+                      </Link>
+                      <Link
+                        to="/admin/change-password"
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-[#F6F9FF] hover:text-[#0B1F3B]"
+                      >
+                        <KeyRound className="h-4 w-4 text-slate-400" />
+                        Change password
                       </Link>
                       <Link
                         to="/"

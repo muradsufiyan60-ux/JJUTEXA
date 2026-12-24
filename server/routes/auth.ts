@@ -12,7 +12,7 @@ import {
   revokeStudentSession,
   setAdminCookie,
   setStudentCookie,
-  verifyAdminCredentials,
+  verifyAdminAccountPassword,
 } from '../lib/auth';
 import { asyncHandler } from '../lib/http';
 import { verifyPassword } from '../lib/password';
@@ -35,7 +35,7 @@ const REJECTED_MESSAGE =
   'This membership application was not approved, so a student account cannot be accessed. Please contact the Executive Committee.';
 const INVALID_CREDENTIALS = 'Incorrect Student ID/email or password.';
 const INVALID_IDENTIFIER =
-  'Enter your Student ID (e.g., TEXA/0001/26), university email, or administrator username.';
+  'Enter your Student ID (e.g., TEXA/0001/26), university email, or administrator email.';
 
 export const authRouter = Router();
 
@@ -73,14 +73,15 @@ authRouter.post(
 
     const now = Date.now();
 
-    // Administrators authenticate with their username or admin email.
-    if (findAdminAccount(identifier)) {
+    // Administrators authenticate with their email (database or configured env account).
+    const adminAccount = await findAdminAccount(identifier);
+    if (adminAccount) {
       const guardKey = `admin:${identifier.toLowerCase()}`;
       const previousFails = await checkLoginThrottle(guardKey, res, now);
       if (previousFails === null) return;
 
-      const account = await verifyAdminCredentials(identifier, password);
-      if (!account) {
+      const passwordMatches = await verifyAdminAccountPassword(adminAccount, password);
+      if (!passwordMatches) {
         await recordLoginFailure(guardKey, previousFails, now);
         res.status(401).json({ error: INVALID_CREDENTIALS });
         return;
@@ -90,16 +91,17 @@ authRouter.post(
       await revokeStudentSession(req);
       res.clearCookie(MEMBER_COOKIE, { path: '/' });
 
-      const { token, expiresAt, identity } = await createAdminSession(account);
+      const { token, expiresAt, identity } = await createAdminSession(adminAccount);
       setAdminCookie(res, token, expiresAt);
       res.json({
         role: 'admin',
-        redirectTo: '/admin',
+        redirectTo: identity.mustChangePassword ? '/admin/change-password' : '/admin',
         session: {
           isAuthenticated: true,
           username: identity.identifier,
           displayName: identity.displayName,
           role: identity.role,
+          mustChangePassword: identity.mustChangePassword,
           loggedInAt: new Date().toISOString(),
         },
       });

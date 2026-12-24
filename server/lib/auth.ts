@@ -3,27 +3,35 @@ import type { NextFunction, Request, Response } from 'express';
 import { and, eq, gt, isNull } from 'drizzle-orm';
 import { db } from '../db/client';
 import {
+  adminAccounts,
   adminSessions,
   membershipApplications,
   studentSessions,
 } from '../db/schema';
+import { normalizeEmail } from '../../src/utils/validation';
+import { verifyAdminPassword } from './adminPassword';
 import { verifyPassword } from './password';
 
 export interface AdminAccount {
-  username: string;
+  id?: string;
+  username?: string;
   email: string;
   displayName: string;
   role: string;
-  /** Preferred: scrypt password hash produced by `hashPassword`. */
+  /** bcrypt hash for database accounts; scrypt hash for legacy env accounts. */
   passwordHash?: string;
-  /** Legacy env fallback used only when `passwordHash` is not supplied. */
+  /** Legacy env-only plaintext fallback; never used for database accounts. */
   password?: string;
+  mustChangePassword: boolean;
+  isActive: boolean;
+  source: 'database' | 'environment';
 }
 
 export interface AdminIdentity {
   identifier: string;
   displayName: string;
   role: string;
+  mustChangePassword: boolean;
 }
 
 const MEMBER_SESSION_MS = 12 * 60 * 60 * 1000; // 12 hours
@@ -39,7 +47,11 @@ const cookieOptions = () => ({
   path: '/',
 });
 
-/** Demo accounts; override with ADMIN_ACCOUNTS (JSON array) in production. */
+/**
+ * Legacy administrator accounts kept for compatibility with existing installs.
+ * Passwords are stored only as scrypt hashes. New deployments should bootstrap
+ * the database-backed initial administrator instead (see adminAccounts.ts).
+ */
 const DEFAULT_ADMIN_ACCOUNTS: AdminAccount[] = [
   {
     username: 'abdurehmankamal6',
@@ -48,6 +60,9 @@ const DEFAULT_ADMIN_ACCOUNTS: AdminAccount[] = [
       'scrypt$16384$8$1$sVs/ihtjixlildOAwKimRg==$YKc8q06bv+bpMh90C8p/3lHQ1hv6IEJSoqrDKBe5/Zlvg1HrGC90chvhP32kaamBG6tVzuE5Wovp28YmYNJE4w==',
     displayName: 'Abdurehman Kemal SH. Juneydi',
     role: 'President (Frontend Admin)',
+    mustChangePassword: false,
+    isActive: true,
+    source: 'environment',
   },
   {
     username: 'muradsufiyan6',
@@ -56,42 +71,84 @@ const DEFAULT_ADMIN_ACCOUNTS: AdminAccount[] = [
       'scrypt$16384$8$1$QJWiFUsB1zk/VZ+h8vwKzg==$H0G1cltPp4mXYrjCABo1UihfLB60tICkNh0UBUlJTALcDgviUYS8wojqgEmVGZ16n25b8K/6KNNhrScMWfR7Sw==',
     displayName: 'Murad Sufiyan Muhammed',
     role: 'Secretary (Frontend Admin)',
+    mustChangePassword: false,
+    isActive: true,
+    source: 'environment',
   },
 ];
 
-function isAdminAccount(item: unknown): item is AdminAccount {
-  if (!item || typeof item !== 'object') return false;
-  const record = item as Record<string, unknown>;
-  return (
-    typeof record.username === 'string' &&
-    typeof record.email === 'string' &&
-    typeof record.displayName === 'string' &&
-    typeof record.role === 'string' &&
-    (typeof record.passwordHash === 'string' || typeof record.password === 'string')
-  );
-}
-
-export function getAdminAccounts(): AdminAccount[] {
+function getEnvAdminAccounts(): AdminAccount[] {
   const raw = process.env.ADMIN_ACCOUNTS;
   if (!raw) return DEFAULT_ADMIN_ACCOUNTS;
   try {
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      const accounts = parsed.filter(isAdminAccount);
+    if (Array.isArray(parsed)) {
+      const accounts: AdminAccount[] = [];
+      for (const item of parsed) {
+        if (!item || typeof item !== 'object') continue;
+        const record = item as Record<string, unknown>;
+        if (
+          typeof record.email !== 'string' ||
+          typeof record.displayName !== 'string' ||
+          typeof record.role !== 'string' ||
+          (typeof record.passwordHash !== 'string' && typeof record.password !== 'string')
+        ) {
+          continue;
+        }
+        accounts.push({
+          username: typeof record.username === 'string' ? record.username : undefined,
+          email: record.email,
+          displayName: record.displayName,
+          role: record.role,
+          passwordHash: typeof record.passwordHash === 'string' ? record.passwordHash : undefined,
+          password: typeof record.password === 'string' ? record.password : undefined,
+          mustChangePassword: false,
+          isActive: true,
+          source: 'environment',
+        });
+      }
       if (accounts.length > 0) return accounts;
     }
   } catch {
-    console.warn('[auth] ADMIN_ACCOUNTS is not valid JSON; using demo accounts.');
+    console.warn('[auth] ADMIN_ACCOUNTS is not valid JSON; using legacy demo accounts.');
   }
   return DEFAULT_ADMIN_ACCOUNTS;
 }
 
-export function findAdminAccount(identifier: string): AdminAccount | undefined {
+async function findDatabaseAdminAccount(
+  identifier: string
+): Promise<AdminAccount | undefined> {
+  const email = normalizeEmail(identifier);
+  if (!email) return undefined;
+  const [row] = await db
+    .select()
+    .from(adminAccounts)
+    .where(eq(adminAccounts.email, email))
+    .limit(1);
+  if (!row) return undefined;
+  return {
+    id: row.id,
+    email: row.email,
+    displayName: row.displayName,
+    role: row.role,
+    passwordHash: row.passwordHash,
+    mustChangePassword: row.mustChangePassword,
+    isActive: row.isActive,
+    source: 'database',
+  };
+}
+
+export async function findAdminAccount(
+  identifier: string
+): Promise<AdminAccount | undefined> {
   const normalized = identifier.trim().toLowerCase();
   if (!normalized) return undefined;
-  return getAdminAccounts().find(
+  const dbAccount = await findDatabaseAdminAccount(identifier);
+  if (dbAccount) return dbAccount;
+  return getEnvAdminAccounts().find(
     (item) =>
-      item.username.toLowerCase() === normalized || item.email.toLowerCase() === normalized
+      item.username?.toLowerCase() === normalized ||
+      normalizeEmail(item.email) === normalizeEmail(identifier)
   );
 }
 
@@ -109,20 +166,33 @@ function safeEqual(a: string, b: string): boolean {
   return left.length === right.length && crypto.timingSafeEqual(left, right);
 }
 
+export async function verifyAdminAccountPassword(
+  account: AdminAccount,
+  password: string
+): Promise<boolean> {
+  if (!password || !account.isActive) return false;
+  if (account.source === 'database') {
+    return account.passwordHash
+      ? verifyAdminPassword(password, account.passwordHash)
+      : false;
+  }
+  if (account.passwordHash) {
+    return verifyPassword(password, account.passwordHash);
+  }
+  if (typeof account.password === 'string') {
+    return safeEqual(account.password, password);
+  }
+  return false;
+}
+
 export async function verifyAdminCredentials(
   identifier: string,
   password: string
 ): Promise<AdminAccount | undefined> {
   if (!password) return undefined;
-  const account = findAdminAccount(identifier);
+  const account = await findAdminAccount(identifier);
   if (!account) return undefined;
-  if (account.passwordHash) {
-    return (await verifyPassword(password, account.passwordHash)) ? account : undefined;
-  }
-  if (typeof account.password === 'string') {
-    return safeEqual(account.password, password) ? account : undefined;
-  }
-  return undefined;
+  return (await verifyAdminAccountPassword(account, password)) ? account : undefined;
 }
 
 export async function createStudentSession(studentIdKey: string): Promise<{
@@ -197,6 +267,7 @@ export async function createAdminSession(account: AdminAccount): Promise<{
       identifier: account.email,
       displayName: account.displayName,
       role: account.role,
+      mustChangePassword: account.mustChangePassword,
     },
   };
 }
@@ -219,7 +290,41 @@ export async function findAdminSession(req: Request): Promise<AdminIdentity | nu
       )
     )
     .limit(1);
-  return rows[0] ?? null;
+  const session = rows[0];
+  if (!session) return null;
+
+  const [account] = await db
+    .select({
+      displayName: adminAccounts.displayName,
+      role: adminAccounts.role,
+      mustChangePassword: adminAccounts.mustChangePassword,
+      isActive: adminAccounts.isActive,
+    })
+    .from(adminAccounts)
+    .where(eq(adminAccounts.email, normalizeEmail(session.identifier)))
+    .limit(1);
+
+  if (account) {
+    if (!account.isActive) return null;
+    return {
+      identifier: session.identifier,
+      displayName: account.displayName,
+      role: account.role,
+      mustChangePassword: account.mustChangePassword,
+    };
+  }
+
+  // Legacy env-provided administrators remain valid while explicitly configured.
+  const envAccount = getEnvAdminAccounts().find(
+    (item) => normalizeEmail(item.email) === normalizeEmail(session.identifier)
+  );
+  if (!envAccount || !envAccount.isActive) return null;
+  return {
+    identifier: session.identifier,
+    displayName: envAccount.displayName,
+    role: envAccount.role,
+    mustChangePassword: false,
+  };
 }
 
 export function setAdminCookie(res: Response, token: string, expiresAt: Date): void {
@@ -279,6 +384,15 @@ export async function requireAdmin(
   const admin = await findAdminSession(req);
   if (!admin) {
     res.status(401).json({ error: 'Administrator login is required.' });
+    return;
+  }
+  const forcedChangeAllowedPaths = new Set(['/session', '/change-password', '/logout']);
+  if (admin.mustChangePassword && !forcedChangeAllowedPaths.has(req.path)) {
+    res.status(403).json({
+      error:
+        'You must change your initial administrator password before accessing administrative features.',
+      code: 'PASSWORD_CHANGE_REQUIRED',
+    });
     return;
   }
   res.locals.admin = admin;

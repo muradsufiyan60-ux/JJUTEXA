@@ -7,6 +7,7 @@ import { PublicLayout } from './layouts/PublicLayout';
 import { AboutPage } from './pages/About/AboutPage';
 import { LoginPage } from './pages/Auth/LoginPage';
 import { AdminApplicationsPage } from './pages/Admin/AdminApplicationsPage';
+import { AdminChangePasswordPage } from './pages/Admin/AdminChangePasswordPage';
 import { AdminCoursesPage } from './pages/Admin/AdminCoursesPage';
 import { AdminEnrollmentsPage } from './pages/Admin/AdminEnrollmentsPage';
 import { AdminEventRegistrationsPage } from './pages/Admin/AdminEventRegistrationsPage';
@@ -82,6 +83,9 @@ export const App: React.FC = () => {
             <Route path="/contact" element={<ContactPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
+
+          {/* Administrator password change (also used for mandatory first-login change) */}
+          <Route path="/admin/change-password" element={<AdminChangePasswordPage />} />
 
           {/* Protected Admin Dashboard */}
           <Route path="/admin" element={<AdminLayout />}>

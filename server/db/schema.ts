@@ -90,6 +90,33 @@ export const adminSessions = pgTable('admin_sessions', {
   revokedAt: timestamp('revoked_at', { withTimezone: true }),
 });
 
+/**
+ * Database-backed administrator accounts.
+ *
+ * Passwords are stored only as bcrypt hashes. The initial account is
+ * bootstrapped from server-side environment variables and must change its
+ * password on first login before any administrative API is available.
+ */
+export const adminAccounts = pgTable(
+  'admin_accounts',
+  {
+    id: text('id').primaryKey(),
+    /** Normalized lowercase email; the unique login identifier. */
+    email: text('email').notNull().unique(),
+    displayName: text('display_name').notNull(),
+    role: text('role').notNull().default('admin'),
+    passwordHash: text('password_hash').notNull(),
+    mustChangePassword: boolean('must_change_password').notNull().default(true),
+    isActive: boolean('is_active').notNull().default(true),
+    passwordUpdatedAt: timestamp('password_updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('admin_accounts_role_idx').on(table.role)]
+);
+
 export const loginAttempts = pgTable('login_attempts', {
   studentIdKey: text('student_id_key').primaryKey(),
   fails: integer('fails').notNull().default(0),
@@ -108,3 +135,4 @@ export const membershipIdCounters = pgTable('membership_id_counters', {
 
 export type MembershipApplicationRow = typeof membershipApplications.$inferSelect;
 export type StudentCardRow = typeof studentCards.$inferSelect;
+export type AdminAccountRow = typeof adminAccounts.$inferSelect;

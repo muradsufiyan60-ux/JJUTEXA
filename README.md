@@ -39,14 +39,17 @@ All seeded demo student accounts use the password **`Jjutexa2026!`**.
 
 | Role | Credentials |
 | --- | --- |
-| Administrator | `abdurehmankamal6` / `jjutexa6` |
+| Initial administrator | `jjutexa@gmail.com` / password supplied in `ADMIN_INITIAL_PASSWORD` |
+| Legacy demo administrator | `abdurehmankamal6` / `jjutexa6` |
 
 There is one unified Login page at `/login` for both roles. Approved students sign in
 with their auto-generated **Student ID** (e.g., `TEXA/0001/26`) and password; their
 registered university email remains accepted as a backward-compatible fallback.
-Administrators keep their separate admin username/email and password credentials. The
-server detects the account role, opens the matching session and redirects students to
-`/student/dashboard` and administrators to `/admin`.
+Administrators sign in with their administrator email and password. The server detects
+the account role, opens the matching session and redirects students to
+`/student/dashboard` and administrators to `/admin`. A database-backed administrator whose
+initial password has not been replaced yet is sent to `/admin/change-password` and cannot
+use administrative APIs until the change succeeds.
 
 The Student Dashboard loads the authenticated student's complete approved record —
 profile photo, full name, Student ID, gender, department, course, phone, college,
@@ -59,9 +62,25 @@ approved members can sign in; pending and rejected applications receive a clear 
 message. Legacy `/student/login`, `/admin/login` and `/member/login` URLs redirect to
 `/login`, and `/member` redirects to `/student/dashboard`.
 
-Built-in demo administrator passwords are stored as scrypt hashes. Administrators can be
-overridden with the `ADMIN_ACCOUNTS` environment variable (JSON array, using `passwordHash`
-for scrypt hashes or legacy plaintext `password`). See `.env.example`.
+### Initial administrator account
+
+Set `ADMIN_INITIAL_PASSWORD` (and optionally `ADMIN_INITIAL_EMAIL`, which defaults to
+`jjutexa@gmail.com`) in `.env`, then apply the migration and start the API:
+
+```bash
+npm run db:migrate
+npm run server
+```
+
+At startup the API idempotently creates `jjutexa@gmail.com` with the `admin` role, stores
+only a bcrypt hash, and sets `must_change_password = true`. The unique email constraint and
+an existence check prevent duplicate administrator accounts. After the account exists the
+environment password is ignored; the administrator must sign in through `/login` and
+replace the initial password on first login before the Admin Console unlocks.
+
+For existing deployments the legacy `ADMIN_ACCOUNTS` environment variable (JSON array,
+using `passwordHash` for scrypt hashes or legacy plaintext `password`) and the built-in
+scrypt-hashed demo administrators remain supported. See `.env.example`.
 
 ## Scripts
 
@@ -94,6 +113,7 @@ for scrypt hashes or legacy plaintext `password`). See `.env.example`.
 | `POST` | `/api/member/login` | public | Legacy student-only login endpoint (retained for compatibility) |
 | `POST` | `/api/admin/login` | public | Legacy administrator-only login endpoint (retained for compatibility) |
 | `GET` | `/api/admin/session` | admin cookie | Current administrator |
+| `POST` | `/api/admin/change-password` | admin cookie | Replace the current administrator password and rotate admin sessions |
 | `POST` | `/api/admin/logout` | admin cookie | Revoke the admin session |
 | `GET` | `/api/admin/applications` | admin cookie | List applications |
 | `PATCH` | `/api/admin/applications/:id` | admin cookie | Edit / approve / reject (approval issues the standard card and permanent `TEXA/####/YY` membership ID) |
@@ -115,6 +135,9 @@ Drizzle schema: `server/db/schema.ts`; migrations: `server/db/migrations/`.
 - `membership_id_counters` — one atomic per-year counter row backing sequential
   `TEXA/####/YY` membership IDs (resets numerically each calendar year)
 - `student_sessions` — hashed session tokens with expiry and revocation
+- `admin_accounts` — database-backed administrator accounts with unique email, role,
+  bcrypt `password_hash`, active flag and `must_change_password` flag; the initial
+  `jjutexa@gmail.com` row is bootstrapped once from environment variables
 - `admin_sessions` — hashed administrator session tokens
 - `login_attempts` — persistent throttle for unified student and administrator login
 
@@ -130,6 +153,11 @@ Profile photos are stored on disk under `server/uploads/` (gitignored) and serve
   comparison. Password policy: 8–128 characters, at least one letter and one number, and
   not equal to the account email. Passwords are required when submitting a membership
   application and are never returned by the API.
+- Administrator passwords for database-backed accounts are hashed with bcrypt (cost factor
+  configurable via `ADMIN_BCRYPT_ROUNDS`, default 12; max 72 bytes). The initial password is
+  read from `ADMIN_INITIAL_PASSWORD` on the server only, hashed before storage, and never
+  returned by any API or included in frontend code. Changing the password revokes every
+  existing admin session and issues a fresh one.
 - Student login requires a matching Student ID (e.g., `TEXA/0001/26`) or registered
   university email, plus password, and then an **approved** application (pending/rejected
   accounts receive a distinct message). Approval immediately issues the standard digital
@@ -142,11 +170,14 @@ Profile photos are stored on disk under `server/uploads/` (gitignored) and serve
   is stored permanently on the application and card, is never reassigned or overwritten on
   later edits/re-approvals, and existing approved records are backfilled once at startup.
 - The unified `/api/auth/login` endpoint detects the account role server-side. Administrator
-  identifiers are matched against configured admin accounts and verified against scrypt
-  password hashes (built-in accounts; `ADMIN_ACCOUNTS` supports `passwordHash`) with a
-  legacy plaintext `password` fallback for existing configuration. Failed credentials return
-  a generic error and are throttled per account/identifier. On success, only the matching
-  role session is issued and any opposite-role cookie is revoked and cleared.
+  identifiers are matched first against `admin_accounts` (bcrypt) and then against legacy
+  configured accounts (`ADMIN_ACCOUNTS` or built-in demo accounts, verified against scrypt
+  hashes with a legacy plaintext `password` fallback for existing configuration). Failed
+  credentials return a generic error and are throttled per account/identifier. On success,
+  only the matching role session is issued and any opposite-role cookie is revoked and
+  cleared. Database administrators flagged `must_change_password` receive `403
+  PASSWORD_CHANGE_REQUIRED` from admin endpoints other than session, password change and
+  logout until they replace the initial password.
 - Role-based access control is enforced by separate cookie sessions and middleware:
   member endpoints require an approved student session (`/api/member/*`), while admin
   endpoints require an administrator session (`/api/admin/*`).

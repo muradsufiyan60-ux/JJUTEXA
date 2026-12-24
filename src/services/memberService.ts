@@ -76,7 +76,7 @@ export interface StudentLoginResult {
 
 export interface UnifiedAdminLoginResponse {
   role: 'admin';
-  redirectTo: '/admin';
+  redirectTo: '/admin' | '/admin/change-password';
   session: AdminSession;
 }
 
@@ -279,4 +279,13 @@ export const adminApi = {
 
   getApprovedStudentsReport: (): Promise<ApprovedStudentsReportResponse> =>
     request<ApprovedStudentsReportResponse>('/api/admin/reports/approved-students'),
+
+  changePassword: (input: {
+    currentPassword: string;
+    newPassword: string;
+  }): Promise<{ ok: boolean; session: AdminSession }> =>
+    request<{ ok: boolean; session: AdminSession }>('/api/admin/change-password', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
 };

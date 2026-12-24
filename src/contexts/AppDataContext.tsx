@@ -120,6 +120,10 @@ interface AppDataContextValue {
   // Auth (unified login detects the role server-side)
   login: (identifier: string, password: string) => Promise<UnifiedLoginResult>;
   logoutAdmin: () => Promise<void>;
+  changeAdminPassword: (
+    currentPassword: string,
+    newPassword: string
+  ) => Promise<{ ok: true; session: AdminSession } | { ok: false; error: string }>;
 
   // Student member dashboard
   activateStudentAccount: (input: StudentActivationInput) => Promise<StudentActivationResult>;
@@ -449,6 +453,34 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       message: 'You have been logged out of the Admin Dashboard.',
     });
   }, [notify]);
+
+  const changeAdminPassword = useCallback(
+    async (
+      currentPassword: string,
+      newPassword: string
+    ): Promise<{ ok: true; session: AdminSession } | { ok: false; error: string }> => {
+      try {
+        const payload = await adminApi.changePassword({ currentPassword, newPassword });
+        authService.persist(payload.session);
+        setAdminSession(payload.session);
+        notify({
+          type: 'success',
+          title: 'Password Updated',
+          message: 'Your new administrator password is now active.',
+        });
+        return { ok: true, session: payload.session };
+      } catch (error) {
+        return {
+          ok: false,
+          error:
+            error instanceof ApiError
+              ? error.message
+              : 'The authentication service is unavailable. Please try again shortly.',
+        };
+      }
+    },
+    [notify]
+  );
 
   // Student account activation (legacy approved records without a password)
   const activateStudentAccount = useCallback(
@@ -1101,6 +1133,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       resetDemoData,
       login,
       logoutAdmin,
+      changeAdminPassword,
       activateStudentAccount,
       logoutStudent,
       refreshStudentSession,
@@ -1161,6 +1194,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       resetDemoData,
       login,
       logoutAdmin,
+      changeAdminPassword,
       activateStudentAccount,
       logoutStudent,
       refreshStudentSession,

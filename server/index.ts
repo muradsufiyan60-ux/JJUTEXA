@@ -11,6 +11,7 @@ import { membershipRouter } from './routes/membership';
 import { memberRouter, uploadsDir } from './routes/member';
 import { adminRouter } from './routes/admin';
 import { ensureStandardCardsForApprovedApplications } from './lib/standardCard';
+import { ensureInitialAdminAccount } from './lib/adminAccounts';
 import { ensureDemoStudentCredentials } from './db/seed';
 
 const app = express();
@@ -74,8 +75,12 @@ const server = app.listen(port, '127.0.0.1', () => {
 // Backfill passwords for seeded demo students and standard digital IDs for
 // members approved before auto-issuance existed.
 void (async () => {
+  const admins = await ensureInitialAdminAccount();
   const passwords = await ensureDemoStudentCredentials();
   const issued = await ensureStandardCardsForApprovedApplications();
+  if (admins > 0) {
+    console.log('[api] Bootstrapped the initial database administrator account.');
+  }
   if (passwords > 0) {
     console.log(`[api] Prepared password login for ${passwords} demo student record(s).`);
   }

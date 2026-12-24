@@ -292,6 +292,8 @@ export interface AdminSession {
   username: string;
   displayName: string;
   role: string;
+  /** True until the administrator replaces the bootstrap password. */
+  mustChangePassword?: boolean;
   loggedInAt: string;
 }
 

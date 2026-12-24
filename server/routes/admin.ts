@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { and, desc, eq, ne, sql } from 'drizzle-orm';
 import { db } from '../db/client';
 import {
+  adminAccounts,
+  adminSessions,
   loginAttempts,
   membershipApplications,
   studentCards,
@@ -15,6 +17,11 @@ import {
   setAdminCookie,
   verifyAdminCredentials,
 } from '../lib/auth';
+import {
+  getAdminPasswordPolicyError,
+  hashAdminPassword,
+  verifyAdminPassword,
+} from '../lib/adminPassword';
 import { asyncHandler, asStringArray } from '../lib/http';
 import { serializeApplication, serializeCard } from '../lib/serialize';
 import {
@@ -48,18 +55,20 @@ adminRouter.post(
       await recordLoginFailure(guardKey, previousFails, now);
       res
         .status(401)
-        .json({ error: 'Invalid credentials. Please check your username/email and password.' });
+        .json({ error: 'Invalid credentials. Please check your email and password.' });
       return;
     }
     await clearLoginFailures(guardKey);
     const { token, expiresAt, identity } = await createAdminSession(account);
     setAdminCookie(res, token, expiresAt);
     res.json({
+      redirectTo: identity.mustChangePassword ? '/admin/change-password' : '/admin',
       session: {
         isAuthenticated: true,
         username: identity.identifier,
         displayName: identity.displayName,
         role: identity.role,
+        mustChangePassword: identity.mustChangePassword,
         loggedInAt: new Date().toISOString(),
       },
     });
@@ -67,17 +76,108 @@ adminRouter.post(
 );
 
 adminRouter.get('/session', requireAdmin, (_req, res) => {
-  const admin = res.locals.admin as { identifier: string; displayName: string; role: string };
+  const admin = res.locals.admin as {
+    identifier: string;
+    displayName: string;
+    role: string;
+    mustChangePassword: boolean;
+  };
   res.json({
     session: {
       isAuthenticated: true,
       username: admin.identifier,
       displayName: admin.displayName,
       role: admin.role,
+      mustChangePassword: admin.mustChangePassword,
       loggedInAt: new Date().toISOString(),
     },
   });
 });
+
+adminRouter.post(
+  '/change-password',
+  requireAdmin,
+  asyncHandler(async (req, res) => {
+    const admin = res.locals.admin as { identifier: string };
+    const currentPassword =
+      typeof req.body?.currentPassword === 'string' ? req.body.currentPassword : '';
+    const newPassword =
+      typeof req.body?.newPassword === 'string' ? req.body.newPassword : '';
+
+    if (!currentPassword || !newPassword) {
+      res.status(422).json({ error: 'Enter your current password and a new password.' });
+      return;
+    }
+
+    const [account] = await db
+      .select()
+      .from(adminAccounts)
+      .where(eq(adminAccounts.email, normalizeEmail(admin.identifier)))
+      .limit(1);
+    if (!account || !account.isActive) {
+      res.status(400).json({
+        error: 'Password changes are only available for active database administrator accounts.',
+      });
+      return;
+    }
+
+    const currentMatches = await verifyAdminPassword(currentPassword, account.passwordHash);
+    if (!currentMatches) {
+      res.status(401).json({ error: 'Your current password is incorrect.' });
+      return;
+    }
+
+    const policyError = getAdminPasswordPolicyError(newPassword, account.email);
+    if (policyError) {
+      res.status(422).json({ error: policyError });
+      return;
+    }
+    if (newPassword === currentPassword) {
+      res.status(422).json({ error: 'Choose a new password that differs from the current one.' });
+      return;
+    }
+
+    const now = new Date();
+    const passwordHash = await hashAdminPassword(newPassword);
+    await db
+      .update(adminAccounts)
+      .set({
+        passwordHash,
+        mustChangePassword: false,
+        passwordUpdatedAt: now,
+        updatedAt: now,
+      })
+      .where(eq(adminAccounts.id, account.id));
+
+    // Invalidate every previous admin session, then issue a fresh session for
+    // the current browser so the administrator stays signed in safely.
+    await db
+      .update(adminSessions)
+      .set({ revokedAt: now })
+      .where(eq(adminSessions.identifier, account.email));
+
+    const { token, expiresAt, identity } = await createAdminSession({
+      email: account.email,
+      displayName: account.displayName,
+      role: account.role,
+      mustChangePassword: false,
+      isActive: true,
+      source: 'database',
+    });
+    setAdminCookie(res, token, expiresAt);
+    res.json({
+      ok: true,
+      session: {
+        isAuthenticated: true,
+        username: identity.identifier,
+        displayName: identity.displayName,
+        role: identity.role,
+        mustChangePassword: identity.mustChangePassword,
+        loggedInAt: new Date().toISOString(),
+      },
+    });
+  })
+);
 
 adminRouter.post(
   '/logout',

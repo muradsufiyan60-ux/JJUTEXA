@@ -57,7 +57,12 @@ export const LoginPage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
 
   if (adminSession?.isAuthenticated) {
-    return <Navigate to="/admin" replace />;
+    return (
+      <Navigate
+        to={adminSession.mustChangePassword ? '/admin/change-password' : '/admin'}
+        replace
+      />
+    );
   }
   if (studentSession?.isAuthenticated) {
     return <Navigate to="/student/dashboard" replace />;
@@ -85,7 +90,7 @@ export const LoginPage: React.FC = () => {
 
     const cleanIdentifier = identifier.trim();
     if (!cleanIdentifier) {
-      setError('Enter your Student ID, university email, or administrator username.');
+      setError('Enter your Student ID, university email, or administrator email.');
       return;
     }
     if (!password) {
