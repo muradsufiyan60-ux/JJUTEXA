@@ -25,28 +25,66 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Explains a failed request whose body was not JSON. A JSON error body means
+ * the JJUTEXA API answered; anything else (HTML 404/500 pages) means the
+ * request never reached it — typically a static host such as the GitHub Pages
+ * deployment, where no backend exists.
+ */
+function describeUnexpectedResponse(status: number): string {
+  if (status === 404) {
+    return (
+      'No JJUTEXA API answered at this address (HTTP 404). If you are viewing the ' +
+      'GitHub Pages deployment, logins cannot work there — run "npm run dev" locally ' +
+      'and open http://localhost:5174 instead.'
+    );
+  }
+  return (
+    `The server at this address returned an unexpected response (HTTP ${status}) ` +
+    'instead of API data. The JJUTEXA API may be restarting — please try again.'
+  );
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !(init.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
   }
-  const response = await fetch(path, {
-    credentials: 'same-origin',
-    ...init,
-    headers,
-  });
-  const data = (await response.json().catch(() => ({}))) as {
-    error?: string;
-    retryAfter?: number;
-  };
-  if (!response.ok) {
+
+  let response: Response;
+  try {
+    response = await fetch(path, {
+      credentials: 'same-origin',
+      ...init,
+      headers,
+    });
+  } catch {
+    // Network-level failure: the server was never reached (down, offline,
+    // blocked). Surface that instead of a generic message.
     throw new ApiError(
-      data.error || 'The server could not complete that request.',
-      response.status,
-      data.retryAfter
+      'Could not reach the JJUTEXA server. Check that it is running (npm run dev) ' +
+        'and that you are connected, then try again.',
+      0
     );
   }
-  return data as T;
+
+  const data = (await response.json().catch(() => null)) as {
+    error?: string;
+    retryAfter?: number;
+  } | null;
+
+  if (!response.ok) {
+    if (data && typeof data.error === 'string' && data.error) {
+      throw new ApiError(data.error, response.status, data.retryAfter);
+    }
+    // Non-JSON body (or JSON without an error message): the API did not answer.
+    throw new ApiError(
+      data ? 'The server could not complete that request.' : describeUnexpectedResponse(response.status),
+      response.status
+    );
+  }
+
+  return (data ?? {}) as T;
 }
 
 export interface StudentCardInput {
