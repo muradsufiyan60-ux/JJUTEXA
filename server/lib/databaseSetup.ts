@@ -6,7 +6,7 @@ import * as schema from '../db/schema.js';
 import { ensureInitialAdminAccount } from './adminAccounts.js';
 import { ensureContentSeeded } from './content.js';
 import { ensureStandardCardsForApprovedApplications } from './standardCard.js';
-import { ensureDemoStudentCredentials } from '../db/seed.js';
+import { ensureDemoStudentCredentials, seedDemoApplications } from '../db/seed.js';
 
 /**
  * Advisory lock key so concurrent serverless cold starts never race to run
@@ -33,11 +33,15 @@ async function initialize(): Promise<void> {
   // Backfill passwords for seeded demo students and standard digital IDs for
   // members approved before auto-issuance existed.
   const admins = await ensureInitialAdminAccount();
+  const demoRecords = await seedDemoApplications();
   const contentSeeded = await ensureContentSeeded();
   const passwords = await ensureDemoStudentCredentials();
   const issued = await ensureStandardCardsForApprovedApplications();
   if (admins > 0) {
     console.log('[api] Bootstrapped the initial database administrator account.');
+  }
+  if (demoRecords > 0) {
+    console.log(`[api] Seeded ${demoRecords} demo membership record(s).`);
   }
   if (contentSeeded) {
     console.log('[api] Seeded initial website content into PostgreSQL.');
