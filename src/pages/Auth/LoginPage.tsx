@@ -22,7 +22,6 @@ import {
 } from 'lucide-react';
 import { MediaImage } from '../../components/common/MediaImage';
 import { useAppData } from '../../contexts/AppDataContext';
-import { DEMO_STUDENT_EMAIL, DEMO_STUDENT_PASSWORD } from '../../utils/demoAuth';
 import { getPasswordValidationError } from '../../utils/validation';
 
 type AuthMode = 'login' | 'activate';
@@ -73,14 +72,6 @@ export const LoginPage: React.FC = () => {
     setError('');
     setNotice('');
     setShowPassword(false);
-  };
-
-  const useDemoAccount = () => {
-    setMode('login');
-    setIdentifier(DEMO_STUDENT_EMAIL);
-    setPassword(DEMO_STUDENT_PASSWORD);
-    setError('');
-    setNotice('');
   };
 
   const handleLoginSubmit = async (event: React.FormEvent) => {
@@ -623,31 +614,6 @@ export const LoginPage: React.FC = () => {
                         </>
                       )}
                     </div>
-
-                    {mode === 'login' && (
-                      <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.035] p-3.5">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
-                          Demo student account
-                        </p>
-                        <p className="mt-1.5 break-words text-xs leading-relaxed text-slate-400">
-                          Email{' '}
-                          <span className="font-mono font-semibold text-slate-100">
-                            {DEMO_STUDENT_EMAIL}
-                          </span>{' '}
-                          · password{' '}
-                          <span className="font-mono font-semibold text-slate-100">
-                            {DEMO_STUDENT_PASSWORD}
-                          </span>
-                        </p>
-                        <button
-                          type="button"
-                          onClick={useDemoAccount}
-                          className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[#8BC2FF] transition hover:text-white"
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5" /> Use demo credentials
-                        </button>
-                      </div>
-                    )}
 
                     <div className="mt-5 flex items-center justify-center gap-1.5 text-center text-[11px] font-medium text-slate-500">
                       <Lock className="h-3 w-3 shrink-0" /> Protected by encrypted password hashing
