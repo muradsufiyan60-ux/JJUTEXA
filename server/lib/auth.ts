@@ -43,7 +43,7 @@ export const ADMIN_COOKIE = 'jjx_admin_session';
 const cookieOptions = () => ({
   httpOnly: true,
   sameSite: 'lax' as const,
-  secure: process.env.COOKIE_SECURE === 'true',
+  secure: process.env.COOKIE_SECURE === 'true' || process.env.VERCEL === '1',
   path: '/',
 });
 

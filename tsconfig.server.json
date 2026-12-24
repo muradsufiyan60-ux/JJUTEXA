@@ -12,5 +12,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["server", "drizzle.config.ts"]
+  "include": ["server", "api", "drizzle.config.ts"]
 }

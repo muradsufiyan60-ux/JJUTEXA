@@ -133,6 +133,18 @@ export const membershipIdCounters = pgTable('membership_id_counters', {
   lastValue: integer('last_value').notNull().default(0),
 });
 
+/**
+ * Member profile photos stored in the database (base64-encoded) instead of
+ * the local disk, so uploads survive serverless deployments such as Vercel
+ * where the filesystem is read-only and ephemeral.
+ */
+export const memberPhotos = pgTable('member_photos', {
+  id: text('id').primaryKey(),
+  mimeType: text('mime_type').notNull(),
+  dataBase64: text('data_base64').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type MembershipApplicationRow = typeof membershipApplications.$inferSelect;
 export type StudentCardRow = typeof studentCards.$inferSelect;
 export type AdminAccountRow = typeof adminAccounts.$inferSelect;

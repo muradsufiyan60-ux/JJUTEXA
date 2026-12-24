@@ -1,12 +1,10 @@
 import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
 import { Router } from 'express';
 import multer from 'multer';
 import QRCode from 'qrcode';
 import { and, eq, or } from 'drizzle-orm';
 import { db } from '../db/client';
-import { membershipApplications, studentCards } from '../db/schema';
+import { memberPhotos, membershipApplications, studentCards } from '../db/schema';
 import {
   createStudentSession,
   MEMBER_COOKIE,
@@ -44,9 +42,6 @@ const PENDING_MESSAGE =
   'Your membership application is still under review. You can log in once it is approved.';
 const REJECTED_MESSAGE =
   'This membership application was not approved, so a student account cannot be accessed. Please contact the Executive Committee.';
-
-export const uploadsDir = path.resolve(process.cwd(), 'server/uploads');
-fs.mkdirSync(uploadsDir, { recursive: true });
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -353,15 +348,15 @@ memberRouter.post(
       res.status(422).json({ error: 'Choose a profile photo to upload.' });
       return;
     }
-    const extension =
-      req.file.mimetype === 'image/png'
-        ? 'png'
-        : req.file.mimetype === 'image/webp'
-          ? 'webp'
-          : 'jpg';
-    const fileName = `${crypto.randomUUID()}.${extension}`;
-    await fs.promises.writeFile(path.join(uploadsDir, fileName), req.file.buffer);
-    res.status(201).json({ url: `/uploads/${fileName}` });
+    // Store the photo in PostgreSQL so uploads survive serverless deployments
+    // where the local filesystem is ephemeral and read-only.
+    const photoId = `photo_${crypto.randomUUID()}`;
+    await db.insert(memberPhotos).values({
+      id: photoId,
+      mimeType: req.file.mimetype,
+      dataBase64: req.file.buffer.toString('base64'),
+    });
+    res.status(201).json({ url: `/api/photos/${photoId}` });
   })
 );
 
@@ -420,6 +415,7 @@ memberRouter.put(
       !photoUrl ||
       (photoUrl !== STANDARD_ID_PHOTO &&
         !photoUrl.startsWith('/uploads/') &&
+        !photoUrl.startsWith('/api/photos/') &&
         !isValidOptionalUrl(photoUrl))
     ) {
       res.status(422).json({ error: 'A profile photo is required for your ID card.' });

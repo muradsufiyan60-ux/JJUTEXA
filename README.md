@@ -108,7 +108,8 @@ scrypt-hashed demo administrators remain supported. See `.env.example`.
 | `POST` | `/api/member/activate` | public | Set a password on an older approved record (Student ID + registered phone) |
 | `GET` | `/api/member/session` | member cookie | Session, application and card |
 | `POST` | `/api/member/logout` | member cookie | Revoke the session |
-| `POST` | `/api/member/photo` | member cookie | Upload a profile photo (max 4 MB) |
+| `POST` | `/api/member/photo` | member cookie | Upload a profile photo stored in PostgreSQL (max 4 MB); returns `/api/photos/:id` |
+| `GET` | `/api/photos/:id` | public | Serve a member profile photo stored in PostgreSQL |
 | `PUT` | `/api/member/card` | member cookie | Update/issue the single ID card (approved only) |
 | `POST` | `/api/member/login` | public | Legacy student-only login endpoint (retained for compatibility) |
 | `POST` | `/api/admin/login` | public | Legacy administrator-only login endpoint (retained for compatibility) |
@@ -204,3 +205,29 @@ NODE_ENV=production COOKIE_SECURE=true npm run server
 The API serves `dist/` when it exists, so a single process can host the SPA and the API.
 Put it behind an HTTPS reverse proxy and point `DATABASE_URL` at the Dockerised (or managed)
 PostgreSQL instance.
+
+### Vercel (frontend + API in one deployment)
+
+The repository is ready to run as a complete app on Vercel:
+
+- `vercel.json` builds the Vite frontend into `dist/`, routes every `/api/*` request to
+  the single serverless function at `api/index.ts`, and keeps the SPA fallback.
+- `api/index.ts` mounts the same Express app used by the local server.
+- On the first API request (and after each cold start) the function applies pending
+  Drizzle migrations, serialized with a PostgreSQL advisory lock, then bootstraps the
+  initial administrator and standard member ID cards.
+- Member profile photos are stored in PostgreSQL (`member_photos`), so uploads work on
+  Vercel's read-only, ephemeral filesystem.
+
+Set these environment variables in the Vercel project (Production and Preview):
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | Public PostgreSQL URL (Neon, Supabase, Vercel Postgres, etc.; add `?sslmode=require` if required) |
+| `ADMIN_INITIAL_EMAIL` | Initial administrator email (defaults to `jjutexa@gmail.com`) |
+| `ADMIN_INITIAL_PASSWORD` | Initial administrator password (validated, stored only as a bcrypt hash, forced change on first login) |
+| `ADMIN_INITIAL_DISPLAY_NAME` | Optional display name (defaults to `JJUTEXA Administrator`) |
+
+`COOKIE_SECURE` is automatically enabled when `VERCEL=1`. Push to `main` and Vercel
+builds `dist/` plus the API function; the local Docker database cannot be reached from
+Vercel, so a hosted PostgreSQL database is required there.
