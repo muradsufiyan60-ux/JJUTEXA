@@ -102,7 +102,7 @@ export const AdminGalleryPage: React.FC = () => {
             Gallery &amp; Media Manager
           </h1>
           <p className="text-sm text-[#5B6B7F]">
-            Upload photos/videos locally into browser IndexedDB or link external media.
+            Upload photos/videos to the server or link external media.
           </p>
         </div>
         <button
@@ -271,8 +271,8 @@ export const AdminGalleryPage: React.FC = () => {
           <MediaInputField
             label={
               form.mediaType === 'video'
-                ? 'Video File (IndexedDB Upload) or URL'
-                : 'Photo File (IndexedDB Upload) or URL'
+                ? 'Video File (Upload) or URL'
+                 : 'Photo File (Upload) or URL'
             }
             value={form.mediaUrl}
             onChange={(url) => setForm({ ...form, mediaUrl: url })}

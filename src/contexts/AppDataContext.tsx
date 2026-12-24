@@ -1,31 +1,17 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
-  authService,
-  contactService,
-  coursesService,
-  enrollmentsService,
-  eventRegistrationsService,
-  eventsService,
-  galleryService,
-  initializeStoreIfNeeded,
-  leadershipService,
-  newsService,
-  projectsService,
-  resetDemoDataStore,
-  settingsService,
-} from '../services/dataService';
-import { deleteMediaFile } from '../services/mediaDb';
-import {
-  adminApi,
-  ApiError,
-  authApi,
   memberApi,
   membershipApi,
+  adminApi,
+  authApi,
+  ApiError,
   type StudentActivationInput,
   type StudentActivationResult,
   type StudentCardInput,
   type UnifiedLoginResult,
 } from '../services/memberService';
+import { contentApi } from '../services/contentService';
+import { authService } from '../services/dataService';
 import type {
   AdminSession,
   ApplicationStatus,
@@ -45,8 +31,17 @@ import type {
   ToastNotification,
   WebsiteSettings,
 } from '../types';
-import { generateId, generateReferenceNumber, slugify } from '../utils/id';
-import { normalizeEmail, normalizePhone, normalizeStudentId } from '../utils/validation';
+import { SEED_CONTACT_MESSAGES, SEED_SETTINGS } from '../data/seedData';
+import {
+  SEED_COURSES,
+  SEED_EVENTS,
+  SEED_ENROLLMENTS,
+  SEED_EVENT_REGISTRATIONS,
+  SEED_GALLERY,
+  SEED_LEADERSHIP,
+  SEED_NEWS,
+  SEED_PROJECTS,
+} from '../data/seedData';
 
 interface SubmitApplicationInput {
   fullName: string;
@@ -161,7 +156,7 @@ interface AppDataContextValue {
   deleteCourse: (id: string) => void;
   enrollInCourse: (
     input: SubmitCourseEnrollmentInput
-  ) => { ok: true; enrollment: CourseEnrollment } | { ok: false; error: string };
+  ) => Promise<{ ok: true; enrollment: CourseEnrollment } | { ok: false; error: string }>;
   updateEnrollmentStatus: (id: string, status: CourseEnrollment['status']) => void;
   deleteEnrollment: (id: string) => void;
 
@@ -170,7 +165,7 @@ interface AppDataContextValue {
   deleteEvent: (id: string) => void;
   registerForEvent: (
     input: SubmitEventRegistrationInput
-  ) => { ok: true; registration: EventRegistration } | { ok: false; error: string };
+  ) => Promise<{ ok: true; registration: EventRegistration } | { ok: false; error: string }>;
   updateEventRegistrationStatus: (id: string, status: EventRegistration['status']) => void;
   deleteEventRegistration: (id: string) => void;
 
@@ -183,7 +178,9 @@ interface AppDataContextValue {
   deleteGalleryItem: (id: string) => void;
 
   // Contact Messages
-  submitContactMessage: (input: Omit<ContactMessage, 'id' | 'status' | 'submittedAt'>) => ContactMessage;
+  submitContactMessage: (
+    input: Omit<ContactMessage, 'id' | 'status' | 'submittedAt'>
+  ) => Promise<ContactMessage>;
   updateContactStatus: (id: string, status: ContactMessage['status']) => void;
   deleteContactMessage: (id: string) => void;
 }
@@ -191,33 +188,22 @@ interface AppDataContextValue {
 const AppDataContext = createContext<AppDataContextValue | undefined>(undefined);
 
 export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Initialize localStorage once before reading initial states
-  useState(() => {
-    initializeStoreIfNeeded();
-  });
-
-  const [settings, setSettings] = useState<WebsiteSettings>(() => settingsService.get());
+  const [settings, setSettings] = useState<WebsiteSettings>(() => SEED_SETTINGS);
   const [applications, setApplications] = useState<MembershipApplication[]>([]);
   const [applicationsLoading, setApplicationsLoading] = useState(false);
   const [approvedMembersCount, setApprovedMembersCount] = useState(0);
-  const [leadership, setLeadership] = useState<LeadershipMember[]>(() => leadershipService.getAll());
-  const [news, setNews] = useState<NewsArticle[]>(() => newsService.getAll());
-  const [courses, setCourses] = useState<Course[]>(() => coursesService.getAll());
-  const [enrollments, setEnrollments] = useState<CourseEnrollment[]>(() =>
-    enrollmentsService.getAll()
+  const [leadership, setLeadership] = useState<LeadershipMember[]>(() => SEED_LEADERSHIP);
+  const [news, setNews] = useState<NewsArticle[]>(() => SEED_NEWS);
+  const [courses, setCourses] = useState<Course[]>(() => SEED_COURSES);
+  const [enrollments, setEnrollments] = useState<CourseEnrollment[]>(() => SEED_ENROLLMENTS);
+  const [events, setEvents] = useState<ClubEvent[]>(() => SEED_EVENTS);
+  const [eventRegistrations, setEventRegistrations] = useState<EventRegistration[]>(
+    () => SEED_EVENT_REGISTRATIONS
   );
-  const [events, setEvents] = useState<ClubEvent[]>(() => eventsService.getAll());
-  const [eventRegistrations, setEventRegistrations] = useState<EventRegistration[]>(() =>
-    eventRegistrationsService.getAll()
-  );
-  const [projects, setProjects] = useState<Project[]>(() => projectsService.getAll());
-  const [gallery, setGallery] = useState<GalleryItem[]>(() => galleryService.getAll());
-  const [contactMessages, setContactMessages] = useState<ContactMessage[]>(() =>
-    contactService.getAll()
-  );
-  const [adminSession, setAdminSession] = useState<AdminSession | null>(() =>
-    authService.getSession()
-  );
+  const [projects, setProjects] = useState<Project[]>(() => SEED_PROJECTS);
+  const [gallery, setGallery] = useState<GalleryItem[]>(() => SEED_GALLERY);
+  const [contactMessages, setContactMessages] = useState<ContactMessage[]>(() => SEED_CONTACT_MESSAGES);
+  const [adminSession, setAdminSession] = useState<AdminSession | null>(() => authService.getSession());
   const [studentSession, setStudentSession] = useState<StudentSession | null>(null);
   const [memberCard, setMemberCard] = useState<StudentIdCard | null>(null);
   const [memberApplication, setMemberApplication] = useState<MembershipApplication | null>(null);
@@ -230,32 +216,52 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const notify = useCallback(
     (toast: Omit<ToastNotification, 'id'>) => {
-      const id = generateId('toast');
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       setToasts((prev) => [...prev, { ...toast, id }]);
-      window.setTimeout(() => {
-        dismissToast(id);
-      }, 4500);
+      window.setTimeout(() => dismissToast(id), 4500);
     },
     [dismissToast]
   );
 
-  // Sync across tabs if localStorage changes in another tab
-  useEffect(() => {
-    const onStorage = () => {
-      setSettings(settingsService.get());
-      setLeadership(leadershipService.getAll());
-      setNews(newsService.getAll());
-      setCourses(coursesService.getAll());
-      setEnrollments(enrollmentsService.getAll());
-      setEvents(eventsService.getAll());
-      setEventRegistrations(eventRegistrationsService.getAll());
-      setProjects(projectsService.getAll());
-      setGallery(galleryService.getAll());
-      setContactMessages(contactService.getAll());
-      setAdminSession(authService.getSession());
-    };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+  const handleAdminApiError = useCallback(
+    (error: unknown) => {
+      if (error instanceof ApiError && error.status === 401) {
+        authService.logout();
+        setAdminSession(null);
+        setApplications([]);
+        notify({
+          type: 'error',
+          title: 'Admin session expired',
+          message: 'Please log in again to manage membership records.',
+        });
+        return;
+      }
+      notify({
+        type: 'error',
+        title: 'Request failed',
+        message:
+          error instanceof Error ? error.message : 'The membership service could not complete that request.',
+      });
+    },
+    [notify]
+  );
+
+  const refreshContent = useCallback(async (adminMode: boolean) => {
+    try {
+      const data = adminMode ? await contentApi.admin.get() : await contentApi.getPublic();
+      setSettings(data.settings);
+      setLeadership(data.leadership);
+      setNews(data.news);
+      setCourses(data.courses);
+      setEnrollments(data.enrollments);
+      setEvents(data.events);
+      setEventRegistrations(data.eventRegistrations);
+      setProjects(data.projects);
+      setGallery(data.gallery);
+      setContactMessages(data.contactMessages);
+    } catch {
+      /* Public content remains available from seed data if the API is unreachable. */
+    }
   }, []);
 
   const loadApplications = useCallback(async () => {
@@ -314,6 +320,10 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [refreshMembershipSummary, refreshStudentSession]);
 
   useEffect(() => {
+    void refreshContent(Boolean(adminSession?.isAuthenticated));
+  }, [refreshContent, adminSession?.isAuthenticated]);
+
+  useEffect(() => {
     if (adminSession?.isAuthenticated) {
       void loadApplications();
     } else {
@@ -323,60 +333,36 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const updateSettings = useCallback(
     (next: WebsiteSettings) => {
-      const saved = settingsService.save(next);
-      setSettings(saved);
-      notify({
-        type: 'success',
-        title: 'Website Settings Saved',
-        message: 'Public pages now reflect your updated configuration.',
-      });
+      void (async () => {
+        try {
+          const saved = await contentApi.admin.updateSettings(next);
+          setSettings(saved.settings);
+          notify({
+            type: 'success',
+            title: 'Website Settings Saved',
+            message: 'Public pages now reflect your updated configuration.',
+          });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
     },
-    [notify]
-  );
-
-  const handleAdminApiError = useCallback(
-    (error: unknown) => {
-      if (error instanceof ApiError && error.status === 401) {
-        authService.logout();
-        setAdminSession(null);
-        setApplications([]);
-        notify({
-          type: 'error',
-          title: 'Admin session expired',
-          message: 'Please log in again to manage membership records.',
-        });
-        return;
-      }
-      notify({
-        type: 'error',
-        title: 'Request failed',
-        message:
-          error instanceof Error ? error.message : 'The membership service could not complete that request.',
-      });
-    },
-    [notify]
+    [handleAdminApiError, notify]
   );
 
   const resetDemoData = useCallback(async () => {
-    await resetDemoDataStore();
     if (adminSession?.isAuthenticated) {
       try {
         await adminApi.resetMembershipData();
+        await contentApi.admin.resetContentData();
         await loadApplications();
+        await refreshContent(true);
       } catch (error) {
         handleAdminApiError(error);
       }
+    } else {
+      await refreshContent(false);
     }
-    setSettings(settingsService.get());
-    setLeadership(leadershipService.getAll());
-    setNews(newsService.getAll());
-    setCourses(coursesService.getAll());
-    setEnrollments(enrollmentsService.getAll());
-    setEvents(eventsService.getAll());
-    setEventRegistrations(eventRegistrationsService.getAll());
-    setProjects(projectsService.getAll());
-    setGallery(galleryService.getAll());
-    setContactMessages(contactService.getAll());
     await Promise.all([refreshMembershipSummary(), refreshStudentSession()]);
     notify({
       type: 'info',
@@ -388,6 +374,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     handleAdminApiError,
     loadApplications,
     notify,
+    refreshContent,
     refreshMembershipSummary,
     refreshStudentSession,
   ]);
@@ -402,6 +389,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
           setStudentSession(null);
           setMemberCard(null);
           setMemberApplication(null);
+          await refreshContent(true);
           notify({
             type: 'success',
             title: 'Welcome to JJUTEXA Admin',
@@ -414,6 +402,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
           setStudentSession(payload.session);
           setMemberCard(payload.card);
           setMemberApplication(payload.application);
+          setMemberLoading(false);
           notify({
             type: 'success',
             title: 'Logged in to your Student Dashboard',
@@ -429,13 +418,11 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         return {
           ok: false,
           error:
-            error instanceof ApiError
-              ? error.message
-              : 'The authentication service is unavailable. Please try again shortly.',
+            error instanceof ApiError ? error.message : 'The authentication service is unavailable. Please try again shortly.',
         };
       }
     },
-    [notify]
+    [notify, refreshContent]
   );
 
   const logoutAdmin = useCallback(async () => {
@@ -449,16 +436,12 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setApplications([]);
     notify({
       type: 'info',
-      title: 'Logged Out',
-      message: 'You have been logged out of the Admin Dashboard.',
+      title: 'You have been logged out of the Admin Dashboard.',
     });
   }, [notify]);
 
   const changeAdminPassword = useCallback(
-    async (
-      currentPassword: string,
-      newPassword: string
-    ): Promise<{ ok: true; session: AdminSession } | { ok: false; error: string }> => {
+    async (currentPassword: string, newPassword: string): Promise<{ ok: true; session: AdminSession } | { ok: false; error: string }> => {
       try {
         const payload = await adminApi.changePassword({ currentPassword, newPassword });
         authService.persist(payload.session);
@@ -473,16 +456,13 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         return {
           ok: false,
           error:
-            error instanceof ApiError
-              ? error.message
-              : 'The authentication service is unavailable. Please try again shortly.',
+            error instanceof ApiError ? error.message : 'The authentication service is unavailable. Please try again shortly.',
         };
       }
     },
     [notify]
   );
 
-  // Student account activation (legacy approved records without a password)
   const activateStudentAccount = useCallback(
     async (input: StudentActivationInput): Promise<StudentActivationResult> => {
       try {
@@ -490,17 +470,14 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         notify({
           type: 'success',
           title: 'Student Account Activated',
-          message:
-            'Your password is set. Log in with your Student ID to open your dashboard.',
+          message: 'Your password is set. Log in with your Student ID to open your dashboard.',
         });
         return { ok: true, email: payload.email, studentId: payload.studentId };
       } catch (error) {
         return {
           ok: false,
           error:
-            error instanceof ApiError
-              ? error.message
-              : 'The membership service is unavailable. Please try again shortly.',
+            error instanceof ApiError ? error.message : 'The membership service is unavailable. Please try again shortly.',
         };
       }
     },
@@ -508,37 +485,41 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   );
 
   const logoutStudent = useCallback(async () => {
-    try {
-      await memberApi.logout();
-    } catch {
-      /* clear local state regardless */
-    }
+    await memberApi.logout();
     setStudentSession(null);
     setMemberCard(null);
     setMemberApplication(null);
     notify({
       type: 'info',
-      title: 'Logged Out',
-      message: 'Your member session has ended securely.',
+      title: 'Your member session has ended securely.',
     });
   }, [notify]);
 
   const issueStudentCard = useCallback(
-    async (input: StudentCardInput) => {
-      const { card, application } = await memberApi.issueCard(input);
-      setMemberCard(card);
-      if (application) setMemberApplication(application);
-      notify({
-        type: 'success',
-        title: 'Profile & Digital ID Saved',
-        message: `Membership ID ${card.membershipId ?? card.cardNumber} has been updated with your latest details.`,
-      });
-      return card;
+    async (input: StudentCardInput): Promise<StudentIdCard> => {
+      try {
+        const { card, application } = await memberApi.issueCard(input);
+        setMemberCard(card);
+        setMemberApplication(application);
+        notify({
+          type: 'success',
+          title: 'Profile & Digital ID Saved',
+          message: `Membership ID ${card.membershipId ?? card.cardNumber} has been updated with your latest details.`,
+        });
+        return card;
+      } catch (error) {
+        notify({
+          type: 'error',
+          title: 'Request failed',
+          message:
+            error instanceof Error ? error.message : 'The membership service could not complete that request.',
+        });
+        throw error;
+      }
     },
     [notify]
   );
 
-  // Membership
   const submitApplication = useCallback(
     async (input: SubmitApplicationInput) => {
       try {
@@ -554,42 +535,28 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         return {
           ok: false as const,
           error:
-            error instanceof ApiError
-              ? error.message
-              : 'The membership service is unavailable. Please try again shortly.',
+            error instanceof ApiError ? error.message : 'The membership service is unavailable. Please try again shortly.',
         };
       }
     },
     [notify, refreshMembershipSummary]
   );
 
-  const updateApplication = useCallback(
-    async (id: string, patch: Partial<MembershipApplication>) => {
-      try {
-        const updated = await adminApi.updateApplication(id, patch);
-        setApplications((prev) => prev.map((item) => (item.id === id ? updated : item)));
-        void refreshMembershipSummary();
-        notify({ type: 'success', title: 'Application Updated' });
-      } catch (error) {
-        handleAdminApiError(error);
-      }
-    },
-    [handleAdminApiError, notify, refreshMembershipSummary]
-  );
+  const updateApplication = useCallback(async (id: string, patch: Partial<MembershipApplication>) => {
+    try {
+      const updated = await adminApi.updateApplication(id, patch);
+      setApplications((prev) => prev.map((item) => (item.id === id ? updated : item)));
+      void refreshMembershipSummary();
+      notify({ type: 'success', title: 'Application Updated' });
+    } catch (error) {
+      handleAdminApiError(error);
+    }
+  }, [handleAdminApiError, notify, refreshMembershipSummary]);
 
   const setApplicationStatus = useCallback(
-    async (
-      id: string,
-      status: ApplicationStatus,
-      adminNotes?: string,
-      tier?: MembershipTier
-    ) => {
+    async (id: string, status: ApplicationStatus, adminNotes?: string, tier?: MembershipTier) => {
       try {
-        const updated = await adminApi.updateApplication(id, {
-          status,
-          adminNotes,
-          membershipTier: tier,
-        });
+        const updated = await adminApi.updateApplication(id, { status, adminNotes, membershipTier: tier });
         setApplications((prev) => prev.map((item) => (item.id === id ? updated : item)));
         void refreshMembershipSummary();
         notify({
@@ -609,19 +576,16 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [handleAdminApiError, notify, refreshMembershipSummary]
   );
 
-  const deleteApplication = useCallback(
-    async (id: string) => {
-      try {
-        await adminApi.deleteApplication(id);
-        setApplications((prev) => prev.filter((item) => item.id !== id));
-        void refreshMembershipSummary();
-        notify({ type: 'info', title: 'Application Record Deleted' });
-      } catch (error) {
-        handleAdminApiError(error);
-      }
-    },
-    [handleAdminApiError, notify, refreshMembershipSummary]
-  );
+  const deleteApplication = useCallback(async (id: string) => {
+    try {
+      await adminApi.deleteApplication(id);
+      setApplications((prev) => prev.filter((item) => item.id !== id));
+      void refreshMembershipSummary();
+      notify({ type: 'info', title: 'Application Record Deleted' });
+    } catch (error) {
+      handleAdminApiError(error);
+    }
+  }, [handleAdminApiError, notify, refreshMembershipSummary]);
 
   const lookupApplication = useCallback(async (query: string) => {
     if (!query.trim()) return null;
@@ -635,475 +599,515 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   // Leadership
   const upsertLeadership = useCallback(
     (member: Omit<LeadershipMember, 'id'> & { id?: string }) => {
-      let updated: LeadershipMember[];
-      if (member.id) {
-        updated = leadership.map((item) =>
-          item.id === member.id ? { ...item, ...member, id: member.id } : item
-        );
-      } else {
-        const created: LeadershipMember = { ...member, id: generateId('lead') };
-        updated = [...leadership, created];
-      }
-      updated.sort((a, b) => a.displayOrder - b.displayOrder);
-      leadershipService.saveAll(updated);
-      setLeadership(updated);
-      notify({
-        type: 'success',
-        title: member.id ? 'Leadership Profile Updated' : 'Leadership Profile Added',
-      });
+      void (async () => {
+        try {
+          let item: LeadershipMember;
+          if (member.id) {
+            const response = await contentApi.admin.updateContentItem('leadership', member.id, {
+              ...member,
+              id: member.id,
+            } as never);
+            item = response.item as unknown as LeadershipMember;
+          } else {
+            const response = await contentApi.admin.createContentItem('leadership', {
+              ...member,
+            } as never);
+            item = response.item as unknown as LeadershipMember;
+          }
+          setLeadership((prev) => {
+            if (member.id) return prev.map((i) => (i.id === member.id ? item : i));
+            return [...prev, item];
+          });
+          notify({
+            type: 'success',
+            title: member.id ? 'Leadership Profile Updated' : 'Leadership Profile Added',
+          });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
     },
-    [leadership, notify]
+    [handleAdminApiError, notify]
   );
 
   const deleteLeadership = useCallback(
     (id: string) => {
-      const target = leadership.find((l) => l.id === id);
-      if (target?.photoUrl) void deleteMediaFile(target.photoUrl);
-      const updated = leadership.filter((item) => item.id !== id);
-      leadershipService.saveAll(updated);
-      setLeadership(updated);
-      notify({ type: 'info', title: 'Leadership Profile Removed' });
+      void (async () => {
+        try {
+          await contentApi.admin.deleteContentItem('leadership', id);
+          setLeadership((prev) => prev.filter((item) => item.id !== id));
+          notify({ type: 'info', title: 'Leadership Profile Removed' });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
     },
-    [leadership, notify]
+    [handleAdminApiError, notify]
   );
 
   const toggleLeadershipVisibility = useCallback(
     (id: string) => {
-      const updated = leadership.map((item) =>
-        item.id === id ? { ...item, isPublished: item.isPublished === false } : item
-      );
-      leadershipService.saveAll(updated);
-      setLeadership(updated);
-      const changed = updated.find((item) => item.id === id);
-      notify({
-        type: 'success',
-        title: changed?.isPublished ? 'Leader Published to Website' : 'Leader Hidden from Website',
-      });
+      void (async () => {
+        try {
+          const target = leadership.find((item) => item.id === id);
+          if (!target) return;
+          const updated = { ...target, isPublished: target.isPublished === false };
+          const response = await contentApi.admin.updateContentItem('leadership', id, updated as never);
+          const item = response.item as unknown as LeadershipMember;
+          setLeadership((prev) => prev.map((i) => (i.id === id ? item : i)));
+          notify({
+            type: 'success',
+            title: updated.isPublished ? 'Leader Published to Website' : 'Leader Hidden from Website',
+          });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
     },
-    [leadership, notify]
+    [handleAdminApiError, notify, leadership]
   );
 
   // News
   const upsertNews = useCallback(
-    (
-      article: Omit<NewsArticle, 'id' | 'slug' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ) => {
-      const now = new Date().toISOString();
-      let updated: NewsArticle[];
-      if (article.id) {
-        updated = news.map((item) =>
-          item.id === article.id
-            ? {
-                ...item,
-                ...article,
-                id: article.id,
-                slug: slugify(article.title) || item.slug,
-                updatedAt: now,
-              }
-            : item
-        );
-      } else {
-        const created: NewsArticle = {
-          ...article,
-          id: generateId('news'),
-          slug: slugify(article.title) || generateId('article'),
-          createdAt: now,
-          updatedAt: now,
-        };
-        updated = [created, ...news];
-      }
-      newsService.saveAll(updated);
-      setNews(updated);
-      notify({
-        type: 'success',
-        title: article.id ? 'News Article Updated' : 'News Article Created',
-      });
+    (article: Omit<NewsArticle, 'id' | 'slug' | 'createdAt' | 'updatedAt'> & { id?: string }) => {
+      void (async () => {
+        try {
+          let item: NewsArticle;
+          if (article.id) {
+            const response = await contentApi.admin.updateContentItem('news', article.id, {
+              ...article,
+              id: article.id,
+            } as never);
+            item = response.item as unknown as NewsArticle;
+          } else {
+            const response = await contentApi.admin.createContentItem('news', {
+              ...article,
+            } as never);
+            item = response.item as unknown as NewsArticle;
+          }
+          setNews((prev) => (article.id ? prev.map((i) => (i.id === article.id ? item : i)) : [item, ...prev]));
+          notify({
+            type: 'success',
+            title: article.id ? 'News Article Updated' : 'News Article Created',
+          });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
     },
-    [news, notify]
+    [handleAdminApiError, notify]
   );
 
   const toggleNewsStatus = useCallback(
     (id: string) => {
-      const updated = news.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              status: item.status === 'Published' ? ('Draft' as const) : ('Published' as const),
-              updatedAt: new Date().toISOString(),
-            }
-          : item
-      );
-      newsService.saveAll(updated);
-      setNews(updated);
-      notify({ type: 'success', title: 'Publication Status Updated' });
+      void (async () => {
+        try {
+          const target = news.find((item) => item.id === id);
+          if (!target) return;
+          const updated = { ...target, status: target.status === 'Published' ? 'Draft' : 'Published' };
+          const response = await contentApi.admin.updateContentItem('news', id, updated as never);
+          const item = response.item as unknown as NewsArticle;
+          setNews((prev) => prev.map((i) => (i.id === id ? item : i)));
+          notify({ type: 'success', title: 'Publication Status Updated' });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
     },
-    [news, notify]
+    [handleAdminApiError, notify, news]
   );
 
   const deleteNews = useCallback(
     (id: string) => {
-      const target = news.find((n) => n.id === id);
-      if (target?.featuredImage) void deleteMediaFile(target.featuredImage);
-      const updated = news.filter((item) => item.id !== id);
-      newsService.saveAll(updated);
-      setNews(updated);
-      notify({ type: 'info', title: 'News Article Deleted' });
+      void (async () => {
+        try {
+          await contentApi.admin.deleteContentItem('news', id);
+          setNews((prev) => prev.filter((item) => item.id !== id));
+          notify({ type: 'info', title: 'News Article Deleted' });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
     },
-    [news, notify]
+    [handleAdminApiError, notify]
   );
 
   // Courses & Enrollments
   const upsertCourse = useCallback(
     (course: Omit<Course, 'id'> & { id?: string }) => {
-      let updated: Course[];
-      if (course.id) {
-        updated = courses.map((item) =>
-          item.id === course.id ? { ...item, ...course, id: course.id } : item
-        );
-      } else {
-        updated = [{ ...course, id: generateId('course') }, ...courses];
-      }
-      coursesService.saveAll(updated);
-      setCourses(updated);
-      notify({
-        type: 'success',
-        title: course.id ? 'Course Updated' : 'Course Added',
-      });
+      void (async () => {
+        try {
+          let item: Course;
+          if (course.id) {
+            const response = await contentApi.admin.updateContentItem('courses', course.id, {
+              ...course,
+              id: course.id,
+            } as never);
+            item = response.item as unknown as Course;
+          } else {
+            const response = await contentApi.admin.createContentItem('courses', {
+              ...course,
+            } as never);
+            item = response.item as unknown as Course;
+          }
+          setCourses((prev) => (course.id ? prev.map((i) => (i.id === course.id ? item : i)) : [item, ...prev]));
+          notify({
+            type: 'success',
+            title: course.id ? 'Course Updated' : 'Course Added',
+          });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
     },
-    [courses, notify]
+    [handleAdminApiError, notify]
   );
 
   const deleteCourse = useCallback(
     (id: string) => {
-      const target = courses.find((c) => c.id === id);
-      if (target?.image) void deleteMediaFile(target.image);
-      const updated = courses.filter((item) => item.id !== id);
-      coursesService.saveAll(updated);
-      setCourses(updated);
-      notify({ type: 'info', title: 'Course Removed' });
+      void (async () => {
+        try {
+          await contentApi.admin.deleteContentItem('courses', id);
+          setCourses((prev) => prev.filter((item) => item.id !== id));
+          notify({ type: 'info', title: 'Course Removed' });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
     },
-    [courses, notify]
+    [handleAdminApiError, notify]
   );
 
   const toggleCourseVisibility = useCallback(
     (id: string) => {
-      const updated = courses.map((item) =>
-        item.id === id ? { ...item, isPublished: item.isPublished === false } : item
-      );
-      coursesService.saveAll(updated);
-      setCourses(updated);
-      const changed = updated.find((item) => item.id === id);
-      notify({
-        type: 'success',
-        title: changed?.isPublished ? 'Course Published to Website' : 'Course Hidden from Website',
-      });
+      void (async () => {
+        try {
+          const target = courses.find((item) => item.id === id);
+          if (!target) return;
+          const updated = { ...target, isPublished: target.isPublished === false };
+          const response = await contentApi.admin.updateContentItem('courses', id, updated as never);
+          const item = response.item as unknown as Course;
+          setCourses((prev) => prev.map((i) => (i.id === id ? item : i)));
+          notify({
+            type: 'success',
+            title: updated.isPublished ? 'Course Published to Website' : 'Course Hidden from Website',
+          });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
+    },
+    [handleAdminApiError, notify, courses]
+  );
+
+  const enrollInCourse = useCallback(
+    async (input: SubmitCourseEnrollmentInput) => {
+      try {
+        const { enrollment } = await contentApi.submitEnrollment({
+          courseId: input.courseId,
+          courseTitle: courses.find((c) => c.id === input.courseId)?.title ?? '',
+          studentName: input.studentName.trim(),
+          studentId: input.studentId.trim(),
+          email: input.email.trim(),
+          phone: input.phone.trim(),
+          department: input.department.trim(),
+          academicYear: input.academicYear,
+          experienceLevel: input.experienceLevel,
+          motivation: input.motivation.trim(),
+        });
+        setEnrollments((prev) => [enrollment, ...prev]);
+        notify({
+          type: 'success',
+          title: 'Course Enrollment Recorded',
+          message: `Reference ${enrollment.referenceNumber} (${enrollment.status}).`,
+        });
+        return { ok: true as const, enrollment };
+      } catch (error) {
+        const message = error instanceof ApiError ? error.message : 'The course registration service is unavailable.';
+        return { ok: false as const, error: message };
+      }
     },
     [courses, notify]
   );
 
-  const enrollInCourse = useCallback(
-    (input: SubmitCourseEnrollmentInput) => {
-      const course = courses.find((c) => c.id === input.courseId);
-      if (!course) {
-        return { ok: false as const, error: 'Selected course could not be found.' };
-      }
-      const normId = normalizeStudentId(input.studentId);
-      const normEmail = normalizeEmail(input.email);
-      const normPhone = normalizePhone(input.phone);
-
-      const courseRegistrations = enrollments.filter(
-        (e) => e.courseId === input.courseId && e.status !== 'Cancelled'
-      );
-
-      if (courseRegistrations.some((e) => normalizeStudentId(e.studentId) === normId)) {
-        return {
-          ok: false as const,
-          error: `Student ID "${input.studentId.trim()}" is already registered for "${course.title}".`,
-        };
-      }
-      if (courseRegistrations.some((e) => normalizeEmail(e.email) === normEmail)) {
-        return {
-          ok: false as const,
-          error: `Email "${input.email.trim()}" is already registered for "${course.title}". Only one registration per email is allowed for each course.`,
-        };
-      }
-      if (normPhone && courseRegistrations.some((e) => normalizePhone(e.phone) === normPhone)) {
-        return {
-          ok: false as const,
-          error: `Phone number "${input.phone.trim()}" is already registered for "${course.title}". Only one registration per phone number is allowed for each course.`,
-        };
-      }
-
-      const activeCount = enrollments.filter(
-        (e) => e.courseId === course.id && e.status === 'Enrolled'
-      ).length;
-
-      const enrollment: CourseEnrollment = {
-        id: generateId('enr'),
-        referenceNumber: generateReferenceNumber('ENR'),
-        courseId: course.id,
-        courseTitle: course.title,
-        studentName: input.studentName.trim(),
-        studentId: input.studentId.trim(),
-        email: input.email.trim(),
-        phone: input.phone.trim(),
-        department: input.department.trim(),
-        academicYear: input.academicYear,
-        experienceLevel: input.experienceLevel,
-        motivation: input.motivation.trim(),
-        status: activeCount >= course.capacity ? 'Waitlisted' : 'Enrolled',
-        enrolledAt: new Date().toISOString(),
-      };
-
-      const updated = [enrollment, ...enrollments];
-      enrollmentsService.saveAll(updated);
-      setEnrollments(updated);
-      notify({
-        type: 'success',
-        title: 'Course Enrollment Recorded',
-        message: `Reference ${enrollment.referenceNumber} (${enrollment.status}).`,
-      });
-      return { ok: true as const, enrollment };
-    },
-    [courses, enrollments, notify]
-  );
-
   const updateEnrollmentStatus = useCallback(
     (id: string, status: CourseEnrollment['status']) => {
-      const updated = enrollments.map((e) => (e.id === id ? { ...e, status } : e));
-      enrollmentsService.saveAll(updated);
-      setEnrollments(updated);
-      notify({ type: 'success', title: `Enrollment marked ${status}` });
+      void (async () => {
+        try {
+          const response = await contentApi.admin.updateEnrollmentStatus(id, status);
+          const enrollment = response.enrollment;
+          setEnrollments((prev) => prev.map((item) => (item.id === id ? enrollment : item)));
+          notify({ type: 'success', title: `Enrollment marked ${status}` });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
     },
-    [enrollments, notify]
+    [handleAdminApiError, notify]
   );
 
   const deleteEnrollment = useCallback(
     (id: string) => {
-      const updated = enrollments.filter((e) => e.id !== id);
-      enrollmentsService.saveAll(updated);
-      setEnrollments(updated);
-      notify({ type: 'info', title: 'Enrollment Record Deleted' });
+      void (async () => {
+        try {
+          await contentApi.admin.deleteEnrollment(id);
+          setEnrollments((prev) => prev.filter((item) => item.id !== id));
+          notify({ type: 'info', title: 'Enrollment Record Deleted' });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
     },
-    [enrollments, notify]
+    [handleAdminApiError, notify]
   );
 
   // Events & Registrations
   const upsertEvent = useCallback(
     (event: Omit<ClubEvent, 'id'> & { id?: string }) => {
-      let updated: ClubEvent[];
-      if (event.id) {
-        updated = events.map((item) =>
-          item.id === event.id ? { ...item, ...event, id: event.id } : item
-        );
-      } else {
-        updated = [{ ...event, id: generateId('evt') }, ...events];
-      }
-      eventsService.saveAll(updated);
-      setEvents(updated);
-      notify({
-        type: 'success',
-        title: event.id ? 'Event Updated' : 'Event Created',
-      });
+      void (async () => {
+        try {
+          let item: ClubEvent;
+          if (event.id) {
+            const response = await contentApi.admin.updateContentItem('events', event.id, {
+              ...event,
+              id: event.id,
+            } as never);
+            item = response.item as unknown as ClubEvent;
+          } else {
+            const response = await contentApi.admin.createContentItem('events', {
+              ...event,
+            } as never);
+            item = response.item as unknown as ClubEvent;
+          }
+          setEvents((prev) => (event.id ? prev.map((i) => (i.id === event.id ? item : i)) : [item, ...prev]));
+          notify({
+            type: 'success',
+            title: event.id ? 'Event Updated' : 'Event Created',
+          });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
     },
-    [events, notify]
+    [handleAdminApiError, notify]
   );
 
   const deleteEvent = useCallback(
     (id: string) => {
-      const target = events.find((e) => e.id === id);
-      if (target?.image) void deleteMediaFile(target.image);
-      const updated = events.filter((item) => item.id !== id);
-      eventsService.saveAll(updated);
-      setEvents(updated);
-      notify({ type: 'info', title: 'Event Deleted' });
+      void (async () => {
+        try {
+          await contentApi.admin.deleteContentItem('events', id);
+          setEvents((prev) => prev.filter((item) => item.id !== id));
+          notify({ type: 'info', title: 'Event Deleted' });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
+    },
+    [handleAdminApiError, notify]
+  );
+
+  const registerForEvent = useCallback(
+    async (input: SubmitEventRegistrationInput) => {
+      try {
+        const { registration } = await contentApi.submitEventRegistration({
+          eventId: input.eventId,
+          eventTitle: events.find((e) => e.id === input.eventId)?.title ?? '',
+          studentName: input.studentName.trim(),
+          studentId: input.studentId.trim(),
+          email: input.email.trim(),
+          phone: input.phone.trim(),
+          department: input.department.trim(),
+          academicYear: input.academicYear,
+          notes: input.notes.trim(),
+        });
+        setEventRegistrations((prev) => [registration, ...prev]);
+        notify({
+          type: 'success',
+          title: 'Event Registration Confirmed',
+          message: `Reference ${registration.referenceNumber} confirmed.`,
+        });
+        return { ok: true as const, registration };
+      } catch (error) {
+        const message = error instanceof ApiError ? error.message : 'The event registration service is unavailable.';
+        return { ok: false as const, error: message };
+      }
     },
     [events, notify]
   );
 
-  const registerForEvent = useCallback(
-    (input: SubmitEventRegistrationInput) => {
-      const event = events.find((e) => e.id === input.eventId);
-      if (!event) {
-        return { ok: false as const, error: 'Selected event could not be found.' };
-      }
-      if (event.registrationStatus !== 'Open') {
-        return { ok: false as const, error: 'Registration is currently closed for this event.' };
-      }
-      const normId = normalizeStudentId(input.studentId);
-      const duplicate = eventRegistrations.some(
-        (r) =>
-          r.eventId === input.eventId &&
-          normalizeStudentId(r.studentId) === normId &&
-          r.status !== 'Cancelled'
-      );
-      if (duplicate) {
-        return {
-          ok: false as const,
-          error: `Student ID "${input.studentId.trim()}" is already registered for this event.`,
-        };
-      }
-
-      const activeCount = eventRegistrations.filter(
-        (r) => r.eventId === event.id && r.status !== 'Cancelled'
-      ).length;
-      if (activeCount >= event.capacity) {
-        return { ok: false as const, error: 'This event has reached full capacity.' };
-      }
-
-      const registration: EventRegistration = {
-        id: generateId('evreg'),
-        referenceNumber: generateReferenceNumber('EVT'),
-        eventId: event.id,
-        eventTitle: event.title,
-        studentName: input.studentName.trim(),
-        studentId: input.studentId.trim(),
-        email: input.email.trim(),
-        phone: input.phone.trim(),
-        department: input.department.trim(),
-        academicYear: input.academicYear,
-        notes: input.notes.trim(),
-        status: 'Confirmed',
-        registeredAt: new Date().toISOString(),
-      };
-
-      const updated = [registration, ...eventRegistrations];
-      eventRegistrationsService.saveAll(updated);
-      setEventRegistrations(updated);
-      notify({
-        type: 'success',
-        title: 'Event Registration Confirmed',
-        message: `Reference ${registration.referenceNumber} confirmed.`,
-      });
-      return { ok: true as const, registration };
-    },
-    [eventRegistrations, events, notify]
-  );
-
   const updateEventRegistrationStatus = useCallback(
     (id: string, status: EventRegistration['status']) => {
-      const updated = eventRegistrations.map((r) => (r.id === id ? { ...r, status } : r));
-      eventRegistrationsService.saveAll(updated);
-      setEventRegistrations(updated);
-      notify({ type: 'success', title: `Registration marked ${status}` });
+      void (async () => {
+        try {
+          const response = await contentApi.admin.updateEventRegistrationStatus(id, status);
+          const registration = response.registration;
+          setEventRegistrations((prev) => prev.map((item) => (item.id === id ? registration : item)));
+          notify({ type: 'success', title: `Registration marked ${status}` });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
     },
-    [eventRegistrations, notify]
+    [handleAdminApiError, notify]
   );
 
   const deleteEventRegistration = useCallback(
     (id: string) => {
-      const updated = eventRegistrations.filter((r) => r.id !== id);
-      eventRegistrationsService.saveAll(updated);
-      setEventRegistrations(updated);
-      notify({ type: 'info', title: 'Event Registration Deleted' });
+      void (async () => {
+        try {
+          await contentApi.admin.deleteEventRegistration(id);
+          setEventRegistrations((prev) => prev.filter((item) => item.id !== id));
+          notify({ type: 'info', title: 'Event Registration Deleted' });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
     },
-    [eventRegistrations, notify]
+    [handleAdminApiError, notify]
   );
 
   // Projects
   const upsertProject = useCallback(
     (project: Omit<Project, 'id'> & { id?: string }) => {
-      let updated: Project[];
-      if (project.id) {
-        updated = projects.map((item) =>
-          item.id === project.id ? { ...item, ...project, id: project.id } : item
-        );
-      } else {
-        updated = [{ ...project, id: generateId('proj') }, ...projects];
-      }
-      projectsService.saveAll(updated);
-      setProjects(updated);
-      notify({
-        type: 'success',
-        title: project.id ? 'Project Updated' : 'Project Added',
-      });
+      void (async () => {
+        try {
+          let item: Project;
+          if (project.id) {
+            const response = await contentApi.admin.updateContentItem('projects', project.id, {
+              ...project,
+              id: project.id,
+            } as never);
+            item = response.item as unknown as Project;
+          } else {
+            const response = await contentApi.admin.createContentItem('projects', {
+              ...project,
+            } as never);
+            item = response.item as unknown as Project;
+          }
+          setProjects((prev) => (project.id ? prev.map((i) => (i.id === project.id ? item : i)) : [item, ...prev]));
+          notify({
+            type: 'success',
+            title: project.id ? 'Project Updated' : 'Project Added',
+          });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
     },
-    [notify, projects]
+    [handleAdminApiError, notify]
   );
 
   const deleteProject = useCallback(
     (id: string) => {
-      const target = projects.find((p) => p.id === id);
-      if (target?.image) void deleteMediaFile(target.image);
-      const updated = projects.filter((item) => item.id !== id);
-      projectsService.saveAll(updated);
-      setProjects(updated);
-      notify({ type: 'info', title: 'Project Deleted' });
+      void (async () => {
+        try {
+          await contentApi.admin.deleteContentItem('projects', id);
+          setProjects((prev) => prev.filter((item) => item.id !== id));
+          notify({ type: 'info', title: 'Project Deleted' });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
     },
-    [notify, projects]
+    [handleAdminApiError, notify]
   );
 
   // Gallery
   const upsertGalleryItem = useCallback(
     (item: Omit<GalleryItem, 'id'> & { id?: string }) => {
-      let updated: GalleryItem[];
-      if (item.id) {
-        updated = gallery.map((g) => (g.id === item.id ? { ...g, ...item, id: item.id } : g));
-      } else {
-        updated = [{ ...item, id: generateId('gal') }, ...gallery];
-      }
-      galleryService.saveAll(updated);
-      setGallery(updated);
-      notify({
-        type: 'success',
-        title: item.id ? 'Gallery Item Updated' : 'Gallery Item Added',
-      });
+      void (async () => {
+        try {
+          let updatedItem: GalleryItem;
+          if (item.id) {
+            const response = await contentApi.admin.updateContentItem('gallery', item.id, {
+              ...item,
+              id: item.id,
+            } as never);
+            updatedItem = response.item as unknown as GalleryItem;
+          } else {
+            const response = await contentApi.admin.createContentItem('gallery', {
+              ...item,
+            } as never);
+            updatedItem = response.item as unknown as GalleryItem;
+          }
+          setGallery((prev) =>
+            item.id ? prev.map((i) => (i.id === item.id ? updatedItem : i)) : [updatedItem, ...prev]
+          );
+          notify({
+            type: 'success',
+            title: item.id ? 'Gallery Item Updated' : 'Gallery Item Added',
+          });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
     },
-    [gallery, notify]
+    [handleAdminApiError, notify]
   );
 
   const deleteGalleryItem = useCallback(
     (id: string) => {
-      const target = gallery.find((g) => g.id === id);
-      if (target?.mediaUrl) void deleteMediaFile(target.mediaUrl);
-      if (target?.thumbnailUrl) void deleteMediaFile(target.thumbnailUrl);
-      const updated = gallery.filter((g) => g.id !== id);
-      galleryService.saveAll(updated);
-      setGallery(updated);
-      notify({ type: 'info', title: 'Gallery Item Removed' });
+      void (async () => {
+        try {
+          await contentApi.admin.deleteContentItem('gallery', id);
+          setGallery((prev) => prev.filter((item) => item.id !== id));
+          notify({ type: 'info', title: 'Gallery Item Removed' });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
     },
-    [gallery, notify]
+    [handleAdminApiError, notify]
   );
 
   // Contact Messages
   const submitContactMessage = useCallback(
-    (input: Omit<ContactMessage, 'id' | 'status' | 'submittedAt'>) => {
-      const message: ContactMessage = {
-        ...input,
-        id: generateId('msg'),
-        status: 'Unread',
-        submittedAt: new Date().toISOString(),
-      };
-      const updated = [message, ...contactMessages];
-      contactService.saveAll(updated);
-      setContactMessages(updated);
-      notify({
-        type: 'success',
-        title: 'Message Sent',
-        message: 'Your inquiry has been submitted for JJUTEXA administrators to review.',
-      });
-      return message;
+    async (input: Omit<ContactMessage, 'id' | 'status' | 'submittedAt'>) => {
+      try {
+        const { message } = await contentApi.submitContactMessage(input);
+        setContactMessages((prev) => [message, ...prev]);
+        notify({
+          type: 'success',
+          title: 'Message Sent',
+          message: 'Your inquiry has been submitted for JJUTEXA administrators to review.',
+        });
+        return message;
+      } catch (error) {
+        throw error;
+      }
     },
-    [contactMessages, notify]
+    [notify]
   );
 
   const updateContactStatus = useCallback(
     (id: string, status: ContactMessage['status']) => {
-      const updated = contactMessages.map((m) => (m.id === id ? { ...m, status } : m));
-      contactService.saveAll(updated);
-      setContactMessages(updated);
+      void (async () => {
+        try {
+          const response = await contentApi.admin.updateContactMessageStatus(id, status);
+          const message = response.message;
+          setContactMessages((prev) => prev.map((item) => (item.id === id ? message : item)));
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
     },
-    [contactMessages]
+    [handleAdminApiError]
   );
 
   const deleteContactMessage = useCallback(
     (id: string) => {
-      const updated = contactMessages.filter((m) => m.id !== id);
-      contactService.saveAll(updated);
-      setContactMessages(updated);
-      notify({ type: 'info', title: 'Contact Message Deleted' });
+      void (async () => {
+        try {
+          await contentApi.admin.deleteContactMessage(id);
+          setContactMessages((prev) => prev.filter((item) => item.id !== id));
+          notify({ type: 'info', title: 'Contact Message Deleted' });
+        } catch (error) {
+          handleAdminApiError(error);
+        }
+      })();
     },
-    [contactMessages, notify]
+    [handleAdminApiError, notify]
   );
 
   const value = useMemo<AppDataContextValue>(

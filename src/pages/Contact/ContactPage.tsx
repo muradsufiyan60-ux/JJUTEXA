@@ -31,7 +31,7 @@ export const ContactPage: React.FC = () => {
     { label: 'GitHub', url: settings.socialLinks.github, icon: ExternalLink },
   ].filter((item) => Boolean(item.url && item.url.trim()));
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
@@ -52,17 +52,21 @@ export const ContactPage: React.FC = () => {
       return;
     }
 
-    submitContactMessage({
-      name: name.trim(),
-      email: email.trim(),
-      subject: subject.trim(),
-      message: message.trim(),
-    });
-    setSent(true);
-    setName('');
-    setEmail('');
-    setSubject('');
-    setMessage('');
+    try {
+      await submitContactMessage({
+        name: name.trim(),
+        email: email.trim(),
+        subject: subject.trim(),
+        message: message.trim(),
+      });
+      setSent(true);
+      setName('');
+      setEmail('');
+      setSubject('');
+      setMessage('');
+    } catch {
+      setError('Your message could not be sent. Please try again shortly.');
+    }
   };
 
   return (

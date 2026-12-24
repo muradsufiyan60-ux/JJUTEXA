@@ -26,7 +26,6 @@ import {
   XCircle,
 } from 'lucide-react';
 import { AdminCharts } from '../../components/charts/AdminCharts';
-import { PrototypeNoticeBanner } from '../../components/common/PrototypeNoticeBanner';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { useAppData } from '../../contexts/AppDataContext';
 import { formatDateTime } from '../../utils/date';
@@ -287,8 +286,6 @@ export const AdminOverviewPage: React.FC = () => {
         </div>
       </section>
 
-      <PrototypeNoticeBanner compact />
-
       {/* Primary KPI cards */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {primaryStats.map((stat, index) => {
@@ -513,13 +510,10 @@ export const AdminOverviewPage: React.FC = () => {
               <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#3B8BFF]/20 text-[#8BC2FF]">
                 <HardDrive className="h-4 w-4" />
               </span>
-              Browser Storage Engine
+              PostgreSQL Storage
             </p>
             <p>
-              Structured records persist in <code className="rounded bg-white/10 px-1 py-0.5 text-[#8BC2FF]">localStorage</code>{' '}
-              (<code className="text-slate-200">jjutexa_v2_*</code>) while uploaded photos and
-              videos persist in <code className="rounded bg-white/10 px-1 py-0.5 text-[#8BC2FF]">IndexedDB</code>{' '}
-              (<code className="text-slate-200">jjutexa_media_db</code>).
+              Records and uploaded files persist in PostgreSQL.
             </p>
           </div>
 

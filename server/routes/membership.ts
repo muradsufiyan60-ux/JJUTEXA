@@ -4,6 +4,7 @@ import { db } from '../db/client.js';
 import { membershipApplications } from '../db/schema.js';
 import { asyncHandler, isNonEmptyString } from '../lib/http.js';
 import { hashPassword } from '../lib/password.js';
+import { ACADEMIC_YEARS } from '../lib/content.js';
 import { serializeApplication, serializePublicApplication } from '../lib/serialize.js';
 import { generateReferenceNumber } from '../../src/utils/id.js';
 import {
@@ -15,8 +16,6 @@ import {
 } from '../../src/utils/validation.js';
 
 export const membershipRouter = Router();
-
-const ACADEMIC_YEARS = ['1st Year', '2nd Year', '3rd Year', '4th Year', '5th Year', 'Graduate'];
 
 membershipRouter.get(
   '/summary',

@@ -9,6 +9,8 @@ import { authRouter } from './routes/auth.js';
 import { membershipRouter } from './routes/membership.js';
 import { memberRouter } from './routes/member.js';
 import { adminRouter } from './routes/admin.js';
+import { adminContentRouter } from './routes/adminContent.js';
+import { contentRouter } from './routes/content.js';
 import { photosRouter } from './routes/photos.js';
 import { ensureServerReady } from './lib/databaseSetup.js';
 import { uploadsDir } from './lib/uploads.js';
@@ -72,7 +74,9 @@ export function createApp() {
   app.use('/api/auth', authRouter);
   app.use('/api/membership', membershipRouter);
   app.use('/api/member', memberRouter);
+  app.use('/api/content', contentRouter);
   app.use('/api/admin', adminRouter);
+  app.use('/api/admin', adminContentRouter);
   app.use('/api/photos', photosRouter);
 
   app.use('/api', (_req, res) => {

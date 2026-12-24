@@ -387,7 +387,8 @@ export async function requireAdmin(
     return;
   }
   const forcedChangeAllowedPaths = new Set(['/session', '/change-password', '/logout']);
-  if (admin.mustChangePassword && !forcedChangeAllowedPaths.has(req.path)) {
+  const pathWithoutApiPrefix = req.path.replace(/^\/api\/?/, '');
+  if (admin.mustChangePassword && !forcedChangeAllowedPaths.has(pathWithoutApiPrefix)) {
     res.status(403).json({
       error:
         'You must change your initial administrator password before accessing administrative features.',

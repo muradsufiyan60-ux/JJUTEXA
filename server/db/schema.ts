@@ -145,6 +145,122 @@ export const memberPhotos = pgTable('member_photos', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+/**
+ * Server-persisted public website content.
+ *
+ * These tables replace the previous browser-only localStorage store so that
+ * administrator edits, media URLs, course enrollments, event registrations and
+ * contact messages are shared across devices and survive deployments.
+ */
+export const siteSettings = pgTable('site_settings', {
+  id: text('id').primaryKey(),
+  payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const leadershipMembers = pgTable(
+  'leadership_members',
+  {
+    id: text('id').primaryKey(),
+    sortOrder: integer('sort_order').notNull().default(0),
+    displayOrder: integer('display_order').notNull().default(0),
+    isPublished: boolean('is_published').notNull().default(true),
+    payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('leadership_members_order_idx').on(table.displayOrder, table.sortOrder)]
+);
+
+export const newsArticles = pgTable(
+  'news_articles',
+  {
+    id: text('id').primaryKey(),
+    slug: text('slug').notNull(),
+    status: text('status').notNull().default('Draft'),
+    publishedDate: text('published_date').notNull().default(''),
+    sortOrder: integer('sort_order').notNull().default(0),
+    payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('news_articles_status_idx').on(table.status)]
+);
+
+export const courses = pgTable(
+  'courses',
+  {
+    id: text('id').primaryKey(),
+    sortOrder: integer('sort_order').notNull().default(0),
+    isPublished: boolean('is_published').notNull().default(true),
+    payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('courses_published_idx').on(table.isPublished)]
+);
+
+export const courseEnrollments = pgTable(
+  'course_enrollments',
+  {
+    id: text('id').primaryKey(),
+    referenceNumber: text('reference_number').notNull().unique(),
+    courseId: text('course_id').notNull(),
+    status: text('status').notNull().default('Enrolled'),
+    payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+    enrolledAt: timestamp('enrolled_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('course_enrollments_course_idx').on(table.courseId)]
+);
+
+export const clubEvents = pgTable(
+  'club_events',
+  {
+    id: text('id').primaryKey(),
+    sortOrder: integer('sort_order').notNull().default(0),
+    eventStatus: text('event_status').notNull().default('Published'),
+    payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('club_events_status_idx').on(table.eventStatus)]
+);
+
+export const eventRegistrations = pgTable(
+  'event_registrations',
+  {
+    id: text('id').primaryKey(),
+    referenceNumber: text('reference_number').notNull().unique(),
+    eventId: text('event_id').notNull(),
+    status: text('status').notNull().default('Confirmed'),
+    payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+    registeredAt: timestamp('registered_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('event_registrations_event_idx').on(table.eventId)]
+);
+
+export const projects = pgTable('projects', {
+  id: text('id').primaryKey(),
+  sortOrder: integer('sort_order').notNull().default(0),
+  payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const galleryItems = pgTable('gallery_items', {
+  id: text('id').primaryKey(),
+  sortOrder: integer('sort_order').notNull().default(0),
+  payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const contactMessages = pgTable(
+  'contact_messages',
+  {
+    id: text('id').primaryKey(),
+    status: text('status').notNull().default('Unread'),
+    payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('contact_messages_status_idx').on(table.status)]
+);
+
 export type MembershipApplicationRow = typeof membershipApplications.$inferSelect;
 export type StudentCardRow = typeof studentCards.$inferSelect;
 export type AdminAccountRow = typeof adminAccounts.$inferSelect;

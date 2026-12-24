@@ -16,6 +16,9 @@ server/uploads/*
 *.local
 *.log
 
+# Vercel project link
+.vercel/
+
 # OS / Editor
 .DS_Store
 Thumbs.db

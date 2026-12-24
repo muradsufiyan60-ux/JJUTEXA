@@ -93,7 +93,7 @@ export const CourseDetailPage: React.FC = () => {
     course.status === 'Upcoming' ||
     course.status === 'Ongoing';
 
-  const handleEnroll = (e: React.FormEvent) => {
+  const handleEnroll = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
@@ -110,7 +110,7 @@ export const CourseDetailPage: React.FC = () => {
       return;
     }
 
-    const result = enrollInCourse({
+    const result = await enrollInCourse({
       courseId: course.id,
       studentName,
       studentId,

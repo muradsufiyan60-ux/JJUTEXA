@@ -218,6 +218,12 @@ The repository is ready to run as a complete app on Vercel:
   initial administrator and standard member ID cards.
 - Member profile photos are stored in PostgreSQL (`member_photos`), so uploads work on
   Vercel's read-only, ephemeral filesystem.
+- Website content (settings, leadership, news, courses, events, projects, gallery items),
+  course enrollments, event registrations, and contact messages are also stored in
+  PostgreSQL. Public reads use `/api/content`; administrators read and update all
+  records through `/api/admin/content` (plus the enrollment, registration, message, and
+  settings endpoints). Media uploads for content use `POST /api/admin/media` and are
+  served from `/api/photos/<id>`.
 
 Set these environment variables in the Vercel project (Production and Preview):
 

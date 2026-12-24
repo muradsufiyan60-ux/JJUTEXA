@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Upload, X } from 'lucide-react';
-import { saveMediaFile } from '../../services/mediaDb';
+import { contentApi } from '../../services/contentService';
 import { MediaImage } from './MediaImage';
 
 const PRESET_MEDIA = [
@@ -35,10 +35,10 @@ export const MediaInputField: React.FC<MediaInputFieldProps> = ({
     setError('');
     setUploading(true);
     try {
-      const ref = await saveMediaFile(file);
-      onChange(ref);
+      const url = await contentApi.uploadMedia(file);
+      onChange(url);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to store file in IndexedDB.');
+      setError(err instanceof Error ? err.message : 'Failed to upload file to the server.');
     } finally {
       setUploading(false);
     }

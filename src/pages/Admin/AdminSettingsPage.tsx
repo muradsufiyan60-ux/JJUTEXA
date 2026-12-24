@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { RotateCcw, Save } from 'lucide-react';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
 import { MediaInputField } from '../../components/common/MediaInputField';
-import { PrototypeNoticeBanner } from '../../components/common/PrototypeNoticeBanner';
 import { useAppData } from '../../contexts/AppDataContext';
 import type { WebsiteSettings } from '../../types';
 
@@ -44,8 +43,6 @@ export const AdminSettingsPage: React.FC = () => {
           Reset Demo Data
         </button>
       </div>
-
-      <PrototypeNoticeBanner />
 
       <form
         onSubmit={handleSave}
@@ -324,7 +321,7 @@ export const AdminSettingsPage: React.FC = () => {
         onClose={() => setResetOpen(false)}
         onConfirm={handleConfirmReset}
         title="Reset All Browser Demo Data?"
-        description="This will restore all membership applications, courses, news, events, projects, leadership, gallery uploads (IndexedDB), and settings in this browser back to initial JJUTEXA demonstration records."
+        description="This will restore all membership applications, courses, news, events, projects, leadership, gallery uploads, and settings to the initial JJUTEXA records."
         confirmLabel="Yes, Reset Demo Data"
       />
     </div>

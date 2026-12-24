@@ -90,7 +90,7 @@ export const EventsPage: React.FC = () => {
     setReceipt(null);
   };
 
-  const handleRegisterSubmit = (e: React.FormEvent) => {
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeEvent) return;
     setFormError('');
@@ -108,7 +108,7 @@ export const EventsPage: React.FC = () => {
       return;
     }
 
-    const res = registerForEvent({
+    const res = await registerForEvent({
       eventId: activeEvent.id,
       studentName,
       studentId,
